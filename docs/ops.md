@@ -174,7 +174,7 @@ timeout 300 docker run --rm --network none --user 1001:1001 --read-only --tmpfs 
 ```
 
    `--network none` applies to stdio servers unless `network: true`; remotes need the network but only mcpgrader runs in that container. Images (`node:22-bookworm-slim`, a Python 3.12 slim image) are pinned by digest. Exit 0 and 2 are accepted; anything else, or 124 from `timeout`, marks the server failed.
-7. Upload `out/<id>/` as artifact `grade-<id>`, retention 1 day.
+7. Upload `out/<id>/` as artifact `grade-<id>`, the only way to hand it to `aggregate`. The `cleanup` job deletes it when the run ends.
 
 Settings: `permissions: {}`, no `secrets:` passed to the reusable workflow, `timeout-minutes: 12` per job, `fail-fast: false`.
 
@@ -204,7 +204,7 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 7. A failed probe keeps the last good report on the site for 7 days with "last successful check <date>"; after that the row moves to "Not graded: failing since <date>".
 8. Run `mcpgrader batch --regrade data/servers` to write `index.json`, then append rows for `snapshot`-mode and paused servers in the batch index shape with a `note` (regrade drops note-only rows).
 9. `mcpgrader site data/servers --out site --title "MCP server leaderboard" --base-url /leaderboard/ --issues-url https://github.com/mcpgrader/leaderboard/issues/new --date <today>`.
-10. Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when publishing.
+10. Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when `publish` is on and `PUBLISH_ENABLED` is `true`. No `site` or `plan` artifact: the plan reaches `aggregate` as a job output.
 
 ### Minimum public grade
 
@@ -218,7 +218,7 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 - Guard: after the site is built, `aggregate.py` checks against an allowlist of published names (graded rows at or above the minimum, failing, kept and paused rows backed by stored public state, and requires-login rows). It fails the run, with a message that names no id, if the site has a `servers/<id>.html` or `og/<id>.png` outside it, the data dir has a `servers/<id>/` outside it, any index row is outside it, or any stored state, report or index row grades below the minimum. Nothing is committed or uploaded after a failure.
 - `--site` is emptied before each build. `aggregate.py` refuses a `--site` that is the working directory, the repository, the data directory or a parent of them.
 - Grade artifacts: `grade_one.py` uploads only `snapshot.json`, `error.txt` and an `index.json` reduced to error kinds. It no longer uploads `report.json` or `report.md`, and prints no grade or score. The grade is computed only in `aggregate`.
-- Residual: `grade-<id>` artifacts stay downloadable for 1 day (`retention-days: 1`) and contain the raw snapshot, without a grade. Anyone with mcpgrader could compute a grade from it.
+- Grade artifacts exist only while the run is going: the `cleanup` job deletes them when it ends (see [Artifacts](#artifacts)).
 - Residual, accepted: `servers.yaml` is public, so anyone comparing it with the site can see which enabled, graded servers are missing.
 - Open decision for the maintainer: the `data` branch keeps its git history, so a server that was public and later drops below the minimum stays visible in past commits. An orphan or squashed `data` branch would fix it. The push logic is unchanged.
 - `tests/test_min_public_grade.py` runs `aggregate.py` against a stub mcpgrader (`tests/stub_mcpgrader.py`) and checks all of the above. CI runs it with `python -m unittest discover -s tests`.
@@ -247,6 +247,34 @@ The daily run executes about 80 third-party packages. Treat it as arbitrary code
 - No secrets anywhere in phases 1 to 4. Grading jobs have `permissions: {}`. Only the aggregate job has `contents: write`, and it never runs package code.
 - No shared caches between servers or runs, so one package cannot poison what another job restores. CI fails if a workflow uses `actions/cache` or a `cache:` input.
 - Every action is pinned by commit SHA; Dependabot proposes updates.
+
+### Artifacts
+
+Until launch, no third-party grade or gradeable data may stay downloadable from this public repository. Artifacts of a public repository can be downloaded by any signed-in GitHub user.
+
+- `daily.yml` uploads only the `grade-<id>` artifacts (the snapshots `aggregate` needs) and, when publishing, the Pages artifact. A final `cleanup` job (`needs` every other job, `if: always()`, `actions: write`) deletes every artifact of the run through the REST API, retries, writes the number left to the job summary and fails if it is not 0. Artifacts are downloadable only while the run is going.
+- `ci.yml` uploads nothing.
+- `tests/test_workflow_artifacts.py` fails CI if `ci.yml` (or any new workflow) uploads an artifact, if a `site`, `plan` or `dry-run-site` artifact comes back, or if any uploading job in `daily.yml` is not awaited by that `cleanup` job.
+- Residual: if a run is cancelled before `cleanup` can start (for example the runner is lost), its artifacts stay until their 1-day retention ends. Delete them by hand: `gh api repos/mcpgrader/leaderboard/actions/runs/<run>/artifacts --jq '.artifacts[].id' | xargs -I{} gh api -X DELETE repos/mcpgrader/leaderboard/actions/artifacts/{}`.
+
+### Inspecting a run
+
+Real results are never downloaded from a run. To look at them, reproduce the run locally (Docker and the pinned mcpgrader):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install --require-hashes --only-binary=:all: -r scripts/requirements.txt
+sh scripts/install-mcpgrader.sh .bin                    # the pinned version
+.venv/bin/python scripts/plan.py --ids "" --out plan.json   # or --ids a,b for a few servers
+jq -c '.entries[]' plan.json | while read -r e; do
+  id="$(printf '%s' "$e" | jq -r .id)"; printf '%s' "$e" > entry.json
+  python3 scripts/grade_one.py --entry entry.json --out "artifacts/grade-$id" --mcpgrader .bin/mcpgrader
+done
+.venv/bin/python scripts/aggregate.py --plan plan.json --artifacts artifacts --data local-data \
+  --mcpgrader .bin/mcpgrader --site local-site --base-url /leaderboard/
+python3 -m http.server -d local-site
+```
+
+Keep the output local, or share it through the private `mcpgrader/mcpgrader-dev` repository. Never attach it to an issue or PR here.
 
 ### Untrusted artifacts
 
@@ -384,7 +412,7 @@ Actions settings: default `GITHUB_TOKEN` read-only, Actions may not create or ap
 
 - `validate`: JSON Schema over `servers.yaml`, then `scripts/validate.py`: unique ids matching `[a-z0-9-]+`, exactly one launch key, `https` for remotes, `opted_out` implies `enabled: false`, no re-added opted-out entry, no state fields, `network` and `install_scripts` changes flagged in the summary for review. Also `validate-submission` when `submissions/` changes.
 - `workflow-lint`: actionlint and zizmor over `.github/workflows`, plus the no-cache rule.
-- `dry-run`: the reusable `grade-one.yml` on three fixed canaries (`ref-time`, PyPI; `ref-memory`, npm; `deepwiki`, remote) and on up to 5 entries the PR adds or changes. No data writes, no publish, artifacts kept 1 day.
+- `dry-run`: the reusable `grade-one.yml` on three fixed canaries (`ref-time`, PyPI; `ref-memory`, npm; `deepwiki`, remote) and on up to 5 entries the PR adds or changes. No data writes, no publish, and no artifacts: the canaries are real servers.
 
 ## Rollout
 
@@ -394,7 +422,7 @@ Commit `servers.yaml` (state fields removed, new fields added), schema, scripts,
 
 ### Phase 2: dry run (manual dispatch, no publish)
 
-Add `daily.yml` and `grade-one.yml` with `workflow_dispatch` only and no `deploy` job. The aggregate job writes the site and data as a 1-day artifact and does not push to `data`. Run it a few times; classify `api-key` servers into `anonymous` or `snapshot` by PR; set `network` and `install_scripts` exceptions; tune timeouts. Logs and artifacts of a public repository are visible to anyone, so the job summary shows counts only, not grades. Done when two consecutive runs finish under 45 minutes with no unexplained failures.
+Add `daily.yml` and `grade-one.yml` with `workflow_dispatch` only and no `deploy` job. The aggregate job builds the site and data but uploads neither, and does not push to `data`. Run it a few times; classify `api-key` servers into `anonymous` or `snapshot` by PR; set `network` and `install_scripts` exceptions; tune timeouts. Logs and artifacts of a public repository are visible to anyone, so the job summary shows counts only, not grades. Done when two consecutive runs finish under 45 minutes with no unexplained failures.
 
 ### Phase 3: maintainer outreach
 
