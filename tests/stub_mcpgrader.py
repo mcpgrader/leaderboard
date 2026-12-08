@@ -3,7 +3,10 @@
 
 Handles `--version`, `batch --regrade <dir>` and `site <dir> --out <out>` (with the optional `--notice <text>`
 and repeatable `--page <slug>=<file>`, written to <out>/stub-args.json). The grade of a server is the `grade`
-field of its snapshot.json and its score the `score` field (default 50).
+field of its snapshot.json and its score the `score` field (default 50). The snapshot's optional `tools`
+(a list of {"hash": ...}) and `server_version` (default 1.0.0) are copied into report.json. The full command
+line of `site` is also recorded as `argv` in <out>/stub-args.json. A snapshot with `stub_exit` makes
+`batch --regrade` exit with that code, as the real binary does for a snapshot it cannot read.
 """
 
 import json
@@ -29,8 +32,10 @@ elif args[:2] == ["batch", "--regrade"]:
         if not snapshot.is_file():
             continue
         stored = json.loads(snapshot.read_text(encoding="utf-8"))
+        if stored.get("stub_exit"):
+            sys.exit(stored["stub_exit"])
         grade, score = stored["grade"], stored.get("score", 50)
-        report = {"grade": grade, "score": score, "version": "9.9.9", "tools": [], "server": {"version": "1.0.0"}, "rubric": 1}
+        report = {"grade": grade, "score": score, "version": "9.9.9", "tools": stored.get("tools", []), "server": {"version": stored.get("server_version", "1.0.0")}, "rubric": 1}
         write(child / "report.json", json.dumps(report))
         write(child / "report.md", f"# {child.name}\n")
         rows.append({"name": child.name, "grade": grade, "score": score, "target": {"type": "http", "url": "https://example.invalid"}})
@@ -48,6 +53,6 @@ elif args[:1] == ["site"]:
     write(out / "data" / "index.json", json.dumps(rows))
     notice = args[args.index("--notice") + 1] if "--notice" in args else None
     pages = [args[i + 1] for i, a in enumerate(args) if a == "--page"]
-    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages}))
+    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages, "argv": args}))
 else:
     sys.exit(1)

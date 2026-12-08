@@ -159,20 +159,7 @@ jobs:
         if: (github.event_name == 'schedule' || (inputs.push_data == true && inputs.ids == '')) && vars.PUBLISH_ENABLED == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          cd data-branch
-          old_tree="$(git rev-parse -q --verify 'HEAD^{tree}' || true)"
-          git checkout --quiet --orphan publish
-          git rm -r -f --cached --quiet . || true
-          git add -A data
-          if [ "$(git write-tree)" = "$old_tree" ]; then
-            echo "No changes to commit."
-            exit 0
-          fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --quiet -m "data: $(date -u +%Y-%m-%d)"
-          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --force origin publish:data
+        run: sh scripts/push_data.sh data-branch
       # No `site` artifact: to inspect a real run, build it locally (docs/ops.md, "Inspecting a run").
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: (github.event_name == 'schedule' || (inputs.publish == true && inputs.ids == '')) && vars.PUBLISH_ENABLED == 'true'

@@ -1,0 +1,91 @@
+# Testing
+
+The suite is `unittest` with the standard library and PyYAML. No test uses the network, Docker, npm or pip: registries, Docker and the grader are replaced by fakes. CI runs it as the `Unit tests` step of the `validate` job.
+
+## Run it
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install --require-hashes --only-binary=:all: -r scripts/requirements.txt
+.venv/bin/python -m unittest discover -s tests          # about 40 s
+.venv/bin/python -m unittest discover -s tests -p 'test_plan.py' -v   # one module
+```
+
+Also run the site golden test against a real mcpgrader (0.3.2 or later). Without `MCPGRADER` it is skipped, and says so:
+
+```bash
+MCPGRADER=/path/to/mcpgrader .venv/bin/python -m unittest discover -s tests
+```
+
+Other checks CI runs and the suite does not: `python3 scripts/validate.py servers.yaml`, `python3 -m py_compile scripts/*.py`, `shellcheck scripts/*.sh` and `actionlint`.
+
+## Coverage
+
+`coverage` is a developer tool and is not in `scripts/requirements.txt`. The scripts are mostly run as subprocesses, so `.coveragerc` turns on `patch = subprocess` (coverage 7.10 or later).
+
+```bash
+.venv/bin/pip install coverage
+.venv/bin/coverage run -m unittest discover -s tests     # about 2.5 minutes under coverage
+.venv/bin/coverage combine -q && .venv/bin/coverage report -m
+```
+
+| File | Before (30 tests) | After (298 tests) | Lines still not run |
+|---|---|---|---|
+| `scripts/aggregate.py` | 84% | 99% | 239, 388, 420, 424 (defensive `continue`s for rows that vanish between steps) |
+| `scripts/check_site_links.py` | new | 99% | 147 |
+| `scripts/common.py` | 80% | 100% | none |
+| `scripts/grade_one.py` | 0% | 98% | 147-148 (a git failure in `prepare_examples`), 217 (`__main__`) |
+| `scripts/plan.py` | 55% | 100% | none |
+| `scripts/stage.py` | 0% | 97% | 95-96, 109 (an unreadable `.package-lock.json`), 206 (`__main__`) |
+| `scripts/validate.py` | 0% | 99% | 167, 339, 344, 431 (a variant name check, two `check_unique` guards, `__main__`) |
+| Total | 39% | 99% (1367 statements, 16 missed) | |
+
+`scripts/push_data.sh` is a shell script and is not measured; `tests/test_push_data.py` runs it against a temporary bare remote. The golden test adds no coverage of its own.
+
+## Feature to test
+
+| Feature | Tests |
+|---|---|
+| `servers.yaml` schema: required and unknown fields, enums, launch and transport, auth and mode rules, opted-out and paused rules, secrets, variants, popularity, duplicate ids and launch targets | `tests/test_validate.py` (`EntrySchemaTest`, `FieldRulesTest`) |
+| Top-level settings: `min_public_grade`, `public_set`, `demo_max`, `demo_min_grade`, `demo_exclude` | `TopLevelSettingsTest` |
+| `env` allowlist (`ENV_ALLOWED`) | `EnvAllowlistTest` |
+| `--base`: opt-out cannot be undone, `network`, `install_scripts` and `env` diffs in stdout and the job summary | `BaseComparisonTest` |
+| The repository's own `servers.yaml` is valid | `RepositoryFileTest` |
+| `plan.py` selection: `--ids`, paused, opted-out, requires-login, docker, `demo_exclude` in demo only, `--changed-from`, `--max-changed` | `tests/test_plan.py` (`SelectionTest`, `ChangedFromTest`), `tests/test_demo_set.py` |
+| `plan.py` version pinning, unresolved entries, registry response limits (registry mocked) | `PinningTest`, `FetchJsonTest` |
+| `stage.py` TOML for npm, PyPI and remote, `user_agent` for remotes, integrity, version, `bin` and path-escape checks | `tests/test_stage.py` |
+| `grade_one.py` sandbox: `--network none` unless `network: true`, read-only root, only the documented mounts, no capabilities, install scripts off | `tests/test_grade_one.py` (`SandboxArgvTest`, argv captured with `subprocess.run` patched) |
+| `grade_one.py` error kinds: install failure, grading failure, timeouts, missing docker, bad package, bad entry | `ErrorKindsTest` |
+| `grade_one.py` uploads only `snapshot.json`, `error.txt` and the reduced `index.json`; no grade or score is printed; symlinks are not followed | `UploadedFilesTest` |
+| `aggregate.py` min public grade in full mode, and the demo set (top N, A only, exclusion, no padding, ties, drop-out on a grade fall) | `tests/test_min_public_grade.py`, `tests/test_demo_set.py`, `tests/test_aggregate.py` (`DemoRulesTest`, `FullModeTest`) |
+| `aggregate.py` paused and requires-login rows in full and demo | `FullModeTest`, `DemoRulesTest` |
+| `aggregate.py` failures: 7-day keep, failing since, bad artifacts, symlinks | `FailureHandlingTest` |
+| `aggregate.py` `history.jsonl` append and same-day replacement, `last_checked`, `last_changed`, snapshot rewrite rules | `HistoryAndStateTest` |
+| `aggregate.py` arguments passed to `mcpgrader site` (`--notice`, `--page`, `--site-url`, `--policy-url`, ...) | `SiteArgumentsTest` |
+| `aggregate.py` `--site` refusal | `SiteRefusalTest`, `tests/test_min_public_grade.py` |
+| `aggregate.py` allowlist guard: every failure path, and no id in its message | `GuardTest` |
+| A real site from a real mcpgrader: policy pages, links resolve, no hidden id anywhere, notice in demo | `tests/test_site_golden.py` (needs `MCPGRADER`) |
+| `check_site_links.py` | `tests/test_check_site_links.py`; also run on the dry-run site in `ci.yml` |
+| `push_data.sh`: one parentless commit holding only `data/`, unchanged tree skips, first push, token handling | `tests/test_push_data.py` |
+| Workflows: artifacts deleted by `cleanup`, publish gates, schedule, pinned actions, link check wired in | `tests/test_workflow_artifacts.py` |
+
+## Known gaps
+
+- Docker is never started. The sandbox tests check the command line that would be run, not what Docker does with it.
+- Real registries are not contacted. The npm and PyPI response shapes are what the fakes return.
+- `scripts/install-mcpgrader.sh` has no test (it downloads). CI runs shellcheck only.
+- The golden test is skipped unless `MCPGRADER` is set, and `ci.yml` does not set it. The binary the dry-run job installs is used for the link check, not for the golden test.
+- The stub mcpgrader used by most `aggregate.py` tests reports only a grade, a score, tools and a version. Rules that depend on real report fields (rubric and rule versions, `regrade` history lines) are covered only by the golden test and not asserted there.
+- `push_data.sh` is tested against a local remote, which ignores the `http.extraheader` credential, so the GitHub token exchange itself is untested. The script uses `base64 -w0` (GNU); the test puts a shim for it on `PATH` so it also runs on macOS.
+- The link checker looks at `href` and `src` only: not `srcset`, CSS `url()`, `<meta>` image URLs or `<base>`. It does not fetch external links.
+- Timeouts are simulated with `subprocess.TimeoutExpired`; no test waits for a real one.
+- Concurrent runs (the `concurrency` group in `daily.yml`) and a real `git push` race are not tested.
+- `actionlint` and `zizmor` run in CI only. The tests read the workflow YAML; they do not run the workflows.
+
+## Bugs the tests found
+
+Each has a regression test and a minimal fix.
+
+- `common.is_public_grade("")` returned true: an empty string is `in "ABCDF"`, and `"".index` is 0, so an empty grade counted as an A. `None` and non-strings were also true. The docstring says unreadable grades are not public. Fixed in `scripts/common.py`.
+- `plan.py` crashed for every server when one registry response was not a JSON object (or had wrong nested types), instead of listing that one server under `unresolved`. Fixed in `fetch_json` and the `except` in `main`.
+- `validate.py` ended in a traceback instead of a problem list when a variant was not a mapping or had no `launch`, and `--base` crashed on a row without `launch`. Fixed in `targets()`.
+- `push_data.sh` (moved out of `daily.yml`): `set -u` does not stop a pipeline inside `$(...)`, so a missing `GITHUB_TOKEN` was silently an empty token. The script now stops before the push. The token handling is otherwise unchanged.

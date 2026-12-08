@@ -113,5 +113,10 @@ jobs:
             --artifacts "$RUNNER_TEMP/artifacts" --data "$RUNNER_TEMP/data" \
             --mcpgrader "$RUNNER_TEMP/bin/mcpgrader" --site "$RUNNER_TEMP/site" \
             --base-url "$BASE_URL" --title "MCP server leaderboard (dry run)"
+      - name: Check the site's links
+        env:
+          BASE_URL: /leaderboard/
+        run: |
+          python3 scripts/check_site_links.py "$RUNNER_TEMP/site" --base-url "$BASE_URL"
       # No artifact: the canaries are real third-party servers, and nothing graded from real data may stay
       # downloadable from this public repository (docs/ops.md, "Artifacts").
