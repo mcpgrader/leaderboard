@@ -497,11 +497,12 @@ class SiteArgumentsTest(AggregateCase):
         self.assertEqual(self.value("--date"), "2026-12-09")
         self.assertEqual(self.argv()[:1], ["site"])
 
-    def test_defaults_leave_out_base_and_site_url_and_point_at_the_repository(self):
+    def test_defaults_leave_out_base_site_and_policy_url_and_point_at_the_repository(self):
         self.aggregate()
         self.assertNotIn("--base-url", self.argv())
         self.assertNotIn("--site-url", self.argv())
-        self.assertEqual(self.value("--policy-url"), "https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md")
+        # The policy pages come from docs/site; mcpgrader's built-in policy card is left out.
+        self.assertNotIn("--policy-url", self.argv())
         self.assertEqual(self.value("--issues-url"), "https://github.com/mcpgrader/leaderboard/issues/new")
         self.assertEqual(self.value("--title"), "MCP server leaderboard")
 
