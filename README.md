@@ -2,7 +2,7 @@
 
 A leaderboard of popular [MCP](https://modelcontextprotocol.io) servers, graded A to F by [mcpgrader](https://github.com/mcpgrader/mcpgrader). It covers about 100 vendor-maintained and widely used servers. Each is graded offline from what it publishes: its tool list and the other list calls. Tools are never called.
 
-**Status: not published yet.** There is no site and no scheduled run. The repository holds the source list, the policy and the workflows that will build the site, and a maintainer starts every run by hand. Servers have not been told about their grades, and nothing is public until they have had time to respond.
+**Live demo: [mcpgrader.github.io/leaderboard](https://mcpgrader.github.io/leaderboard/).** It shows only a selection of servers that grade A on the latest daily run (06:00 UTC), not a full ranking. No grade below A is published. A full ranking is a later phase, and before it any grade below A gets a 14-day private notice to its maintainers. See [Methodology](https://mcpgrader.github.io/leaderboard/methodology.html) and [Maintainers and corrections](https://mcpgrader.github.io/leaderboard/maintainers.html).
 
 ## How grades are computed
 
