@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """A stand-in for the mcpgrader binary, for tests/test_min_public_grade.py.
 
-Handles `--version`, `batch --regrade <dir>` and `site <dir> --out <out>`. The grade of a server is
-the `grade` field of its snapshot.json.
+Handles `--version`, `batch --regrade <dir>` and `site <dir> --out <out>` (with the optional `--notice <text>`
+and repeatable `--page <slug>=<file>`, written to <out>/stub-args.json). The grade of a server is the `grade`
+field of its snapshot.json and its score the `score` field (default 50).
 """
 
 import json
@@ -27,11 +28,12 @@ elif args[:2] == ["batch", "--regrade"]:
         snapshot = child / "snapshot.json"
         if not snapshot.is_file():
             continue
-        grade = json.loads(snapshot.read_text(encoding="utf-8"))["grade"]
-        report = {"grade": grade, "score": 50, "version": "9.9.9", "tools": [], "server": {"version": "1.0.0"}, "rubric": 1}
+        stored = json.loads(snapshot.read_text(encoding="utf-8"))
+        grade, score = stored["grade"], stored.get("score", 50)
+        report = {"grade": grade, "score": score, "version": "9.9.9", "tools": [], "server": {"version": "1.0.0"}, "rubric": 1}
         write(child / "report.json", json.dumps(report))
         write(child / "report.md", f"# {child.name}\n")
-        rows.append({"name": child.name, "grade": grade, "score": 50, "target": {"type": "http", "url": "https://example.invalid"}})
+        rows.append({"name": child.name, "grade": grade, "score": score, "target": {"type": "http", "url": "https://example.invalid"}})
     write(root / "index.json", json.dumps(rows))
 elif args[:1] == ["site"]:
     source, out = Path(args[1]), Path(args[args.index("--out") + 1])
@@ -44,5 +46,8 @@ elif args[:1] == ["site"]:
     if os.environ.get("STUB_EXTRA_PAGE"):
         write(out / "servers" / f"{os.environ['STUB_EXTRA_PAGE']}.html", "<html></html>")
     write(out / "data" / "index.json", json.dumps(rows))
+    notice = args[args.index("--notice") + 1] if "--notice" in args else None
+    pages = [args[i + 1] for i, a in enumerate(args) if a == "--page"]
+    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages}))
 else:
     sys.exit(1)

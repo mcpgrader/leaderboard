@@ -37,7 +37,7 @@ Open an issue from the [templates](https://github.com/mcpgrader/leaderboard/issu
 | `docs/ops.md` | The design of the daily run, the data branch and the site |
 | `scripts/` | The validator and the helpers the workflows use. All run locally |
 | `.github/workflows/ci.yml` | `validate`, `workflow-lint` and `dry-run`, the required checks |
-| `.github/workflows/daily.yml` | The grading run. Manual only for now: the schedule is commented out until it is approved |
+| `.github/workflows/daily.yml` | The grading run, daily at 06:00 UTC. A scheduled run pushes data and deploys only while the `PUBLISH_ENABLED` variable is `true` |
 
 State (latest snapshot, report, history of each server) is written to a separate `data` branch by the run, never to `main`.
 

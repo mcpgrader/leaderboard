@@ -37,6 +37,12 @@ servers:
 | Field | Required | Meaning |
 |---|---|---|
 | `min_public_grade` | no, default `D` | Lowest grade letter (`A` to `F`) that is published. A server graded below it is not shown anywhere and is not counted: no site row, page, social card, history, `index.json` entry or count. Its stored directory, including its history, is deleted, so the history starts again when the server reaches the minimum |
+| `public_set` | no, default `full` | `demo` or `full`. In `demo` the published set is the graded servers whose current grade is at least `demo_min_grade`, minus `demo_exclude`, sorted by score (highest first) then id, cut to `demo_max`. It is never padded with lower grades. Requires-login, paused, failing and kept rows are not published (there is no 7-day keep in `demo`: one failed probe drops a server for that day, and it returns when it grades again). A server is also dropped unless it was checked in this run, so a run with `ids=` or a docker-launched server that is not planned drops everything it did not grade; the workflow therefore never pushes or deploys a run with `ids`. `demo_exclude` servers are never planned, so they are never probed. A server that leaves the set has its stored directory deleted, including `history.jsonl`: the file holds a published server's per-day grades only while it is in the set. The `data` branch is replaced by a single orphan commit on each push, so its git history is discarded too. In `full`, every server at or above `min_public_grade` is published as before |
+| `demo_max` | no, default `10` | Most servers published in `demo` mode (a whole number, at least 1) |
+| `demo_min_grade` | no, default `A` | Lowest grade letter that is published in `demo` mode |
+| `demo_exclude` | no, default none | Mapping of server id to a reason. An excluded server is never published in `demo` mode. The reasons are public |
+
+Grade artifacts hold the snapshot of every planned server until the `cleanup` job at the end of the run deletes them (a window of minutes). `cleanup` runs on success, failure and cancel (`if: always()`).
 
 ## Fields
 
@@ -89,6 +95,7 @@ Servers of one vendor that are different software with different tools (the four
 ## Checks (`scripts/validate.py`)
 
 - `min_public_grade`, when present, is one letter from `A` to `F`.
+- `public_set` is `demo` or `full`, `demo_max` is a whole number of at least 1, `demo_min_grade` is one letter from `A` to `F`, and every `demo_exclude` key is an id in `servers` with a non-empty reason.
 - Unique ids, matching `a-z0-9` with single dashes. No duplicate YAML keys.
 - Required fields, known fields only, and the enums above.
 - `launch` has exactly one key, and it matches `transport`. Names match the npm, PyPI and Docker naming rules.

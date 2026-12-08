@@ -51,6 +51,31 @@ class WorkflowArtifacts(unittest.TestCase):
         self.assertIn("-X DELETE", script)
         self.assertIn("exit 1", script, "cleanup must fail when artifacts are left")
 
+    def test_scheduled_run_is_gated_by_publish_enabled(self):
+        workflow = load("daily.yml")
+        triggers = workflow.get("on", workflow.get(True))
+        self.assertEqual(triggers["schedule"], [{"cron": "0 6 * * *"}])
+        aggregate = workflow["jobs"]["aggregate"]["steps"]
+        pushes = [s for s in aggregate if "orphan" in str(s.get("name", ""))]
+        self.assertEqual(len(pushes), 1)
+        self.assertIn("push --force origin publish:data", pushes[0]["run"])
+        self.assertNotIn("--amend", pushes[0]["run"])
+        conditions = {
+            "push": str(pushes[0].get("if", "")),
+            "pages artifact": " ".join(str(s.get("if", "")) for s in aggregate if str(s.get("uses", "")).startswith("actions/upload-pages-artifact@")),
+            "deploy": str(workflow["jobs"]["deploy"].get("if", "")),
+        }
+        for what, condition in conditions.items():
+            with self.subTest(step=what):
+                self.assertIn("vars.PUBLISH_ENABLED == 'true'", condition)
+                self.assertIn("github.event_name == 'schedule'", condition)
+        self.assertIn("inputs.push_data == true", conditions["push"])
+        for what, flag in (("push", "push_data"), ("pages artifact", "publish"), ("deploy", "publish")):
+            self.assertIn(f"(inputs.{flag} == true && inputs.ids == '')", conditions[what], "a partial run must not push or deploy")
+        for what in ("pages artifact", "deploy"):
+            self.assertIn("inputs.publish == true", conditions[what])
+            self.assertIn("&& vars.PUBLISH_ENABLED == 'true'", conditions[what], "a manual publish also needs PUBLISH_ENABLED")
+
     def test_no_site_or_plan_artifact(self):
         for name in ("daily.yml", "ci.yml"):
             text = (WORKFLOWS / name).read_text(encoding="utf-8")

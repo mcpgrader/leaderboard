@@ -84,6 +84,38 @@ def min_public_grade(path: str | Path) -> str:
     return value
 
 
+PUBLIC_SETS = ("demo", "full")
+DEFAULT_DEMO_MAX = 10
+DEFAULT_DEMO_MIN_GRADE = "A"
+
+
+def public_set_config(path: str | Path) -> dict:
+    """The publishing mode from servers.yaml: `mode` (demo or full), `max`, `min_grade` and `exclude` (id to reason).
+
+    Raises ValueError with the path as a prefix when a value is invalid. Without `public_set` the mode is full.
+    """
+    doc = load_yaml(path)
+    doc = doc if isinstance(doc, dict) else {}
+    mode = doc.get("public_set", "full")
+    if mode not in PUBLIC_SETS:
+        raise ValueError(f"{path}: public_set must be one of {', '.join(PUBLIC_SETS)}")
+    cap = doc.get("demo_max", DEFAULT_DEMO_MAX)
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
+        raise ValueError(f"{path}: demo_max must be a whole number of at least 1")
+    grade = doc.get("demo_min_grade", DEFAULT_DEMO_MIN_GRADE)
+    if not isinstance(grade, str) or grade not in tuple(GRADE_LETTERS):
+        raise ValueError(f"{path}: demo_min_grade must be one of {', '.join(GRADE_LETTERS)}")
+    exclude = doc.get("demo_exclude") or {}
+    if not isinstance(exclude, dict):
+        raise ValueError(f"{path}: demo_exclude must be a mapping of id to reason")
+    for ident, reason in exclude.items():
+        if not isinstance(ident, str) or not ID_RE.match(ident):
+            raise ValueError(f"{path}: demo_exclude has an invalid id {ident!r}")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"{path}: demo_exclude.{ident} needs a reason")
+    return {"mode": mode, "max": cap, "min_grade": grade, "exclude": dict(exclude)}
+
+
 def is_public_grade(grade, minimum: str) -> bool:
     """True when `grade` (a letter, optionally with a sign) is at or above `minimum`. Anything unreadable is not public."""
     letter = grade.strip()[:1].upper() if isinstance(grade, str) else ""

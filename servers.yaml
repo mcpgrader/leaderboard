@@ -1,5 +1,13 @@
 # mcpgrader leaderboard source list, collected 2026-12-08. One row per vendor product; see docs/schema.md for the fields and SOURCES.md for how each number was obtained.
 min_public_grade: D
+public_set: demo
+demo_max: 10
+demo_min_grade: A
+demo_exclude:
+  # Hosted services whose terms of use have not been cleared for publishing results. Listed again
+  # once a maintainer has read them in full or the vendor has agreed.
+  microsoft-learn: "Hosted service; its terms of use have not yet been reviewed for publishing results."
+  deepwiki: "Hosted service; its terms of use have not yet been reviewed for publishing results."
 servers:
 - id: playwright
   name: Playwright
