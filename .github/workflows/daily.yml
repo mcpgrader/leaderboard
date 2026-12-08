@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ids:
-        description: "Comma list of server ids to grade (default: every graded server)"
+        description: "Comma list of server ids to grade (default: every graded server). A run with ids never pushes or deploys"
         type: string
         default: ""
       publish:
@@ -156,7 +156,7 @@ jobs:
             --site-url "$SITE_URL"
       # The data branch is a single orphan commit: no history of past grades. Only its tip is read above.
       - name: Replace the data branch with one orphan commit
-        if: (github.event_name == 'schedule' || inputs.push_data == true) && vars.PUBLISH_ENABLED == 'true'
+        if: (github.event_name == 'schedule' || (inputs.push_data == true && inputs.ids == '')) && vars.PUBLISH_ENABLED == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -175,13 +175,13 @@ jobs:
           git -c "http.extraheader=AUTHORIZATION: basic $auth" push --force origin publish:data
       # No `site` artifact: to inspect a real run, build it locally (docs/ops.md, "Inspecting a run").
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: (github.event_name == 'schedule' || inputs.publish == true) && vars.PUBLISH_ENABLED == 'true'
+        if: (github.event_name == 'schedule' || (inputs.publish == true && inputs.ids == '')) && vars.PUBLISH_ENABLED == 'true'
         with:
           path: site
 
   deploy:
     needs: aggregate
-    if: (github.event_name == 'schedule' || inputs.publish == true) && vars.PUBLISH_ENABLED == 'true'
+    if: (github.event_name == 'schedule' || (inputs.publish == true && inputs.ids == '')) && vars.PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

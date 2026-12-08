@@ -70,6 +70,8 @@ class WorkflowArtifacts(unittest.TestCase):
                 self.assertIn("vars.PUBLISH_ENABLED == 'true'", condition)
                 self.assertIn("github.event_name == 'schedule'", condition)
         self.assertIn("inputs.push_data == true", conditions["push"])
+        for what, flag in (("push", "push_data"), ("pages artifact", "publish"), ("deploy", "publish")):
+            self.assertIn(f"(inputs.{flag} == true && inputs.ids == '')", conditions[what], "a partial run must not push or deploy")
         for what in ("pages artifact", "deploy"):
             self.assertIn("inputs.publish == true", conditions[what])
             self.assertIn("&& vars.PUBLISH_ENABLED == 'true'", conditions[what], "a manual publish also needs PUBLISH_ENABLED")

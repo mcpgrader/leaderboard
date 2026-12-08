@@ -93,7 +93,7 @@ jobs:
         run: |
           changed=""
           if [ -f "$RUNNER_TEMP/base-servers.yaml" ]; then changed="$RUNNER_TEMP/base-servers.yaml"; fi
-          "$RUNNER_TEMP/venv/bin/python" scripts/plan.py --ids ref-time,ref-memory,deepwiki \
+          "$RUNNER_TEMP/venv/bin/python" scripts/plan.py --ids ref-time,ref-memory \
             ${changed:+--changed-from "$changed" --max-changed 5} --out "$RUNNER_TEMP/plan.json"
       - name: Grade
         run: |

@@ -16,8 +16,15 @@ pinned="$(sed -n 's/^binary_sha256_linux_x86_64=//p' "$root/mcpgrader.version")"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-curl -fsSL "https://raw.githubusercontent.com/mcpgrader/mcpgrader/$tag/install.sh" -o "$tmp/install.sh"
-sh "$tmp/install.sh" --version "$tag" --dir "$dir"
+# GitHub's release downloads fail now and then (403/500), so retry the whole install a few times.
+curl -fsSL --retry 5 --retry-all-errors "https://raw.githubusercontent.com/mcpgrader/mcpgrader/$tag/install.sh" -o "$tmp/install.sh"
+n=1
+until sh "$tmp/install.sh" --version "$tag" --dir "$dir"; do
+  [ "$n" -ge 4 ] && { echo "mcpgrader install failed $n times" >&2; exit 1; }
+  echo "install failed, retrying in $((n * 10)) s" >&2
+  sleep $((n * 10))
+  n=$((n + 1))
+done
 
 if [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
   actual="$(sha256sum "$dir/mcpgrader" | cut -d' ' -f1)"

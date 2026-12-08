@@ -2,12 +2,13 @@
 """Turn servers.yaml into the grading plan: one entry per server with a pinned version.
 
     python3 scripts/plan.py --out plan.json                       # every graded, enabled server
-    python3 scripts/plan.py --ids ref-time,deepwiki --out plan.json
+    python3 scripts/plan.py --ids ref-time,ref-memory --out plan.json
     python3 scripts/plan.py --ids ref-time --changed-from base.yaml --max-changed 5 --out plan.json
 
 Only entries with `enabled: true`, `mode: graded` and an npm, PyPI or URL launch are
 planned. npm and PyPI versions are resolved from the registries now, so every probe of
-a run uses the same version. plan.json has `entries` (the matrix) and `unresolved`
+a run uses the same version. In `public_set: demo` mode the ids in `demo_exclude` are never planned,
+so they are never probed. plan.json has `entries` (the matrix) and `unresolved`
 (id and reason, for entries whose version could not be pinned).
 """
 
@@ -29,6 +30,7 @@ from common import (
     is_enabled,
     launch_kind,
     load_servers,
+    public_set_config,
 )
 
 MAX_RESPONSE = 8 * 1024 * 1024
@@ -124,6 +126,8 @@ def main() -> int:
     elif not wanted:
         wanted = [e["id"] for e in entries]
 
+    config = public_set_config(args.servers)
+    skipped = set(config["exclude"]) if config["mode"] == "demo" else set()
     plan = {"entries": [], "unresolved": []}
     seen = set()
     for ident in wanted:
@@ -131,7 +135,7 @@ def main() -> int:
             continue
         seen.add(ident)
         entry = by_id[ident]
-        if not is_enabled(entry) or entry.get("mode") != "graded" or launch_kind(entry) == "docker":
+        if ident in skipped or not is_enabled(entry) or entry.get("mode") != "graded" or launch_kind(entry) == "docker":
             continue
         try:
             plan["entries"].append(plan_entry(entry))

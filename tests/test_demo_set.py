@@ -8,7 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_min_public_grade import AGGREGATE, STUB, plan_entry
+from test_min_public_grade import AGGREGATE, HERE, STUB, plan_entry
+
+PLAN = HERE.parent / "scripts" / "plan.py"
 
 HEADER = """\
 min_public_grade: D
@@ -169,6 +171,78 @@ class DemoSetTest(unittest.TestCase):
         self.grade("srv-b", "B", 80)
         output = self.aggregate(ok=False, STUB_EXTRA_PAGE="srv-b")
         self.assertNotIn("srv-b", output)
+
+    def test_old_layout_leftovers_are_removed(self):
+        self.configure(["srv-a"])
+        self.grade("srv-a", "A", 90)
+        self.aggregate("2026-12-08")
+        root = self.data / "data"
+        (root / "servers" / "stray.txt").write_text("x", encoding="utf-8")
+        (root / "servers" / "old-dir").mkdir()
+        (root / "servers" / "old-dir" / "snapshot.json").write_text("{}", encoding="utf-8")
+        (root / "old.json").write_text("x", encoding="utf-8")
+        (root / "servers" / "srv-a" / "notes.txt").write_text("x", encoding="utf-8")
+        (root / "servers" / "srv-a" / "sub").mkdir()
+        self.aggregate("2026-12-09")
+        self.assertEqual(sorted(p.name for p in root.iterdir()), ["meta.json", "servers"])
+        self.assertEqual(sorted(p.name for p in (root / "servers").iterdir()), ["index.json", "srv-a"])
+        self.assertEqual(
+            sorted(p.name for p in (root / "servers" / "srv-a").iterdir()),
+            ["history.jsonl", "report.json", "report.md", "snapshot.json", "state.json"])
+
+    def test_stored_dir_of_an_id_no_longer_listed_is_removed(self):
+        self.configure(["srv-a", "srv-gone"])
+        self.grade("srv-a", "A", 90)
+        self.grade("srv-gone", "A", 80)
+        self.aggregate("2026-12-08")
+        self.configure(["srv-a"])
+        output = self.aggregate("2026-12-09")
+        self.assertEqual(self.published(), ["srv-a"])
+        self.assertNotIn("srv-gone", output)
+
+    def test_failed_probe_of_a_stored_a_server_drops_it_for_the_day(self):
+        self.configure(["srv-a", "srv-b"])
+        self.grade("srv-a", "A", 90)
+        self.grade("srv-b", "A", 80)
+        self.aggregate("2026-12-08")
+        (self.artifacts / "grade-srv-b" / "snapshot.json").unlink()
+        output = self.aggregate("2026-12-09")
+        self.assertEqual(self.published(), ["srv-a"])
+        self.assertNotIn("srv-b", output)
+        self.grade("srv-b", "A", 80)
+        self.aggregate("2026-12-10")
+        self.assertEqual(self.published(), ["srv-a", "srv-b"])
+
+    def test_zero_a_servers_builds_an_empty_site(self):
+        self.configure(["srv-b", "srv-c"])
+        self.grade("srv-b", "B", 90)
+        self.grade("srv-c", "C", 80)
+        output = self.aggregate()
+        self.assertEqual(self.published(), [])
+        self.assertEqual(json.loads((self.data / "data" / "servers" / "index.json").read_text(encoding="utf-8")), [])
+        self.assertIn("- graded: 0", output)
+
+    def test_stale_last_checked_is_not_published(self):
+        self.configure(["srv-a", "srv-b"])
+        self.grade("srv-a", "A", 90)
+        self.grade("srv-b", "A", 80)
+        self.aggregate("2026-12-08")
+        self.configure(["srv-a", "srv-b"])
+        (self.root / "plan.json").write_text(
+            json.dumps({"entries": [plan_entry("srv-a")], "unresolved": []}), encoding="utf-8")
+        self.aggregate("2026-12-09")
+        self.assertEqual(self.published(), ["srv-a"])
+
+    def test_plan_skips_excluded_servers(self):
+        self.configure(["srv-a", "srv-x"], exclude={"srv-x": "Not cleared"})
+        out = self.root / "planned.json"
+        for mode, expected in (("demo", ["srv-a"]), ("full", ["srv-a", "srv-x"])):
+            self.configure(["srv-a", "srv-x"], mode=mode, exclude={"srv-x": "Not cleared"})
+            done = subprocess.run(
+                [sys.executable, str(PLAN), "--servers", str(self.root / "servers.yaml"), "--ids", "srv-a,srv-x",
+                 "--out", str(out)], capture_output=True, text=True, check=False)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual([e["id"] for e in json.loads(out.read_text(encoding="utf-8"))["entries"]], expected)
 
     def test_notice_and_pages_are_passed_in_demo_mode_only(self):
         self.configure(["srv-a"])

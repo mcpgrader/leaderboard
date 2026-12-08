@@ -19,8 +19,8 @@ directory and history removed, and a server with no stored public state gets no 
 count (even when its probe fails).
 
 In `public_set: demo` mode the published set is the graded servers whose current grade is at least
-`demo_min_grade`, minus `demo_exclude`, by score then id, at most `demo_max`. Requires-login, paused,
-failing and kept rows are not published. A server outside the set has its directory and history removed.
+`demo_min_grade`, minus `demo_exclude`, by score then id, at most `demo_max`, and only if it was checked
+in this run (`last_checked` is today). Requires-login, paused, failing and kept rows are not published. A server outside the set has its directory and history removed.
 
 An id outside the published set is never printed. After the site is built a guard checks --data and
 --site against an allowlist of published ids and fails the run if anything else is there.
@@ -52,8 +52,8 @@ ERROR_KINDS = {
     "method_not_allowed", "timeout", "process_exited", "spawn_failed", "other",
 }
 REQUIRES_LOGIN_NOTE = "Requires login: submit a snapshot"
-TEXT_SUFFIXES = {".html", ".json", ".jsonl", ".md", ".txt", ".xml", ".svg", ".js", ".css", ".yaml", ".yml", ".toml"}
-GUARD_MAX_READ = 20 * 1024 * 1024
+STATE_FILES = {"snapshot.json", "report.json", "report.md", "state.json", "history.jsonl", "error.txt"}
+DATA_ROOT_FILES = {"meta.json"}
 SITE_PAGES_DIR = Path(__file__).resolve().parent.parent / "docs" / "site"
 DEMO_NOTICE = (
     "Demo: a small selection of MCP servers that currently grade A, re-checked daily. "
@@ -231,7 +231,8 @@ class Run:
             entry = self.rows.get(child.name)
             if not child.is_dir() or entry is None or not is_enabled(entry) or entry.get("mode") != "graded":
                 continue
-            if child.name in self.demo_exclude or self.state(child.name).get("status") != "graded":
+            state = self.state(child.name)
+            if child.name in self.demo_exclude or state.get("status") != "graded" or state.get("last_checked") != self.today:
                 continue
             report = read_json(child / "report.json")
             if not isinstance(report, dict) or not is_public_grade(report.get("grade"), self.minimum):
@@ -506,16 +507,47 @@ class Run:
                 if path.suffix == suffix or path.is_dir():
                     if path.stem not in public:
                         problems = True
+        for item in self.root.iterdir():
+            if item.name != "servers" and item.name not in DATA_ROOT_FILES:
+                problems = True
+            elif item.name in DATA_ROOT_FILES and (item.is_symlink() or not item.is_file()):
+                problems = True
         for child in self.servers.iterdir() if self.servers.is_dir() else []:
-            if child.is_dir():
-                if child.name not in public:
+            if child.is_symlink() or not child.is_dir():
+                if child.name != "index.json" or child.is_symlink():
                     problems = True
-                for name in ("state.json", "report.json"):
-                    data = read_json(child / name)
-                    if isinstance(data, dict) and data.get("grade") is not None and not is_public_grade(data["grade"], self.minimum):
-                        problems = True
+                continue
+            if child.name not in public:
+                problems = True
+            for item in child.iterdir():
+                if item.is_symlink() or not item.is_file() or item.name not in STATE_FILES:
+                    problems = True
+            for name in ("state.json", "report.json"):
+                data = read_json(child / name)
+                if isinstance(data, dict) and data.get("grade") is not None and not is_public_grade(data["grade"], self.minimum):
+                    problems = True
         if problems:
             raise SystemExit("error: the data or the site holds output for a server that is not published")
+
+    def clean_layout(self) -> None:
+        """Remove leftovers of an older layout: only meta.json, servers/index.json and server dirs with known files stay."""
+        def remove(path: Path) -> None:
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path, ignore_errors=True)
+            else:
+                path.unlink(missing_ok=True)
+
+        for item in self.root.iterdir():
+            if item.name != "servers" and item.name not in DATA_ROOT_FILES:
+                remove(item)
+        for child in self.servers.iterdir():
+            if child.is_symlink() or not child.is_dir():
+                if child.name != "index.json" or child.is_symlink():
+                    remove(child)
+                continue
+            for item in child.iterdir():
+                if item.is_symlink() or not item.is_file() or item.name not in STATE_FILES:
+                    remove(item)
 
     def check_site_path(self) -> None:
         site = Path(self.args.site).resolve()
@@ -536,6 +568,7 @@ class Run:
         index = self.build_index()
         write_json(self.servers / "index.json", index, indent=2)
         self.write_meta(probed)
+        self.clean_layout()
         self.site()
         self.guard(index)
 
