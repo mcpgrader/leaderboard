@@ -357,24 +357,75 @@ Only for a vendor-official package whose vendor supports key auth for MCP, with 
 ### Issue forms
 
 - `regrade.yml`: request a re-grade (id, reason). A maintainer runs `daily.yml` with `ids`.
-- `false-positive.yml`: dispute a finding (server, rule id, finding, why). The name is fixed: `mcpgrader site` appends `?template=false-positive.yml` to `--issues-url`.
+- `false-positive.yml`: "Dispute a finding or grade" (server, optional rule id, finding, why). It keeps the `false-positive` label and no `dispute` label exists. The file name is fixed: `mcpgrader site` appends `?template=false-positive.yml` to `--issues-url`.
 - `add-server.yml`: add my server. The form asks for the same fields as `servers.yaml`; a PR is preferred.
-- `opt-out.yml`: remove my server. Asks for proof of maintainership.
-- `config.yml`: blank issues off; link to `POLICY.md`.
+- `remove-server.yml`: request removal of a server (label `opt-out`). Asks for proof of maintainership.
+- `config.yml`: blank issues off; links to private vulnerability reporting, the published pages (maintainers, notice process, methodology) and `POLICY.md`.
 
 PRs against `servers.yaml` run `validate` (schema plus cross-field rules) and `dry-run`.
 
-### Published policy (`POLICY.md`)
+### Published policy (`POLICY.md` and `docs/site/`)
+
+`POLICY.md` is the short version. The full text is five pages in `docs/site/` (`methodology`, `disclaimer`, `maintainers`, `notice-process`, `privacy`). The site generator renders them and links them from the footer and every server page. Edit the Markdown, never the output. Links between them use `<slug>.html`.
 
 - Every grade is reproducible: each server page prints the exact command with pinned versions.
-- Disputes get a reply within 7 days. A confirmed false positive is fixed in mcpgrader, with a regression case, and the server is regraded.
-- Opt-out is honoured within 7 days. The entry stays as `enabled: false, opted_out: true` so it is not added again; its data and pages are removed from the next build, and history is deleted on request.
+- We aim to respond to disputes, re-grades and removal requests within 3 business days. A confirmed false positive is fixed in mcpgrader, with a regression case, and the server is regraded.
+- A removal request from a maintainer is honoured, and the server is hidden while it is reviewed. The entry stays as `enabled: false, opted_out: true` so it is not added again; its data and pages are removed from the next build, and history is deleted on request.
 - Servers are probed at most once a day, with an identifying User-Agent on HTTP, and tools are never called.
 - Security findings are described as "suspicious", never "malicious".
 
 ### Before the first public run
 
 Each maintainer gets a preview before anything is published (phase 3): an issue in the server's repository with the grade, the report summary and the reproduce command, and 14 days to respond. If the report has a security error, contact goes through the vendor's private security channel first, never a public issue. Progress is tracked in one checklist issue in this repository.
+
+## Runbooks
+
+Commands use the `gh` CLI. Repository settings are changed by the maintainer by hand (see [Approval gates](#approval-gates)).
+
+<!-- demo-mode notes go here -->
+
+### Add a server
+
+1. Open a pull request that adds a row to `servers.yaml`. Fields are in [schema.md](schema.md).
+2. Validate it locally:
+
+   ```bash
+   .venv/bin/python scripts/validate.py
+   ```
+
+3. CI runs `validate`, `workflow-lint` and `dry-run`. The `dry-run` job grades the three canaries and up to 5 entries the pull request adds or changes. It writes no data and publishes nothing.
+4. Explain any `network: true` or `install_scripts: true` in the pull request. They are reviewed case by case.
+5. After merge, the server is graded on the next daily run. For an earlier first grade, run `gh workflow run daily.yml -f ids=<id>`.
+
+### Remove a server
+
+1. Open a pull request that sets `enabled: false` and `opted_out: true` on the row. This is the usual route, because CI then rejects anyone who re-adds the same id, package or URL. Deleting the row also removes the server, but nothing stops it being added again.
+2. After merge, the next daily run prunes its directory on the `data` branch and its page on the site.
+3. To remove it from the site now, run the daily workflow by hand with publish on (see the takedown below). Leave `ids` empty so the whole site is rebuilt.
+
+### Takedown within 24 hours
+
+Use this when a maintainer asks for removal, or when something must come down at once.
+
+1. Acknowledge the request. We aim to respond within 3 business days, and a takedown is faster.
+2. Merge the pull request from [Remove a server](#remove-server). If checks hold it up and the request is urgent, merge with the maintainer's bypass.
+3. Rebuild and deploy:
+
+   ```bash
+   gh workflow run daily.yml -f publish=true -f push_data=true
+   ```
+
+   `publish` also needs the repository variable `PUBLISH_ENABLED` to be `true`. Approve the deployment in the `github-pages` environment.
+4. Check that `https://mcpgrader.github.io/leaderboard/servers/<id>.html` returns 404, and that `data/servers/<id>/` is gone from the `data` branch.
+5. Last resort, if the deploy cannot run: set `PUBLISH_ENABLED` to false, then unpublish Pages (Settings, Pages, Unpublish site, or `gh api -X DELETE repos/mcpgrader/leaderboard/pages`). The whole site is down until Pages is enabled again and a run deploys.
+6. Tell the requester when it is done. Copies elsewhere (caches, search engines, social cards) are not under our control.
+
+### Pause publishing
+
+- Set the repository variable `PUBLISH_ENABLED` to `false` (Settings, Secrets and variables, Actions, Variables). On scheduled runs this stops both the Pages deploy and the push to the `data` branch. Grading still runs.
+- This does not take the live site down. To do that, unpublish Pages as in step 5 of the takedown.
+- To stop grading too, disable `daily.yml` on the Actions page.
+- To resume, set `PUBLISH_ENABLED` back to `true`.
 
 ## Rate and etiquette
 

@@ -1,12 +1,12 @@
-name: Remove a server (opt out)
-description: Ask for your server to be removed from the leaderboard. Honoured within 7 days.
-title: "Opt out: "
+name: Request removal of a server
+description: Ask for your server to be removed from the leaderboard. The server is hidden while we review the request.
+title: "Removal: "
 labels: ["opt-out"]
 body:
   - type: markdown
     attributes:
       value: |
-        An opt-out is honoured within 7 days. The entry stays in servers.yaml as `enabled: false, opted_out: true` so it is not added again. Its data and pages are removed from the next build, and its history is deleted on request.
+        A removal request from a maintainer is honoured. We aim to respond within 3 business days, and the server is hidden from the site while we review it. The entry stays in servers.yaml as `enabled: false, opted_out: true` so it is not added again. Its data and pages are removed from the next build, and its history is deleted on request.
   - type: input
     id: server
     attributes:
