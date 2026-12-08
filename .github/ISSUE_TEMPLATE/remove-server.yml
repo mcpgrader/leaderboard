@@ -1,12 +1,12 @@
 name: Request removal of a server
-description: Ask for your server to be removed from the leaderboard. The server is hidden while we review the request.
+description: Ask for your server to be removed from the leaderboard. The server is hidden within 24 hours.
 title: "Removal: "
 labels: ["opt-out"]
 body:
   - type: markdown
     attributes:
       value: |
-        A removal request from a maintainer is honoured. We aim to respond within 3 business days, and the server is hidden from the site while we review it. The entry stays in servers.yaml as `enabled: false, opted_out: true` so it is not added again. Its data and pages are removed from the next build, and its history is deleted on request.
+        A removal request from a maintainer is honoured. The server is hidden from the site within 24 hours and stays hidden while we review the request. We aim to reply within 3 business days. The entry stays in servers.yaml as `enabled: false, opted_out: true` so it is not added again. Its data and pages are removed from the next build, and its history is deleted on request.
   - type: input
     id: server
     attributes:

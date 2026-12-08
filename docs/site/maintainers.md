@@ -1,6 +1,6 @@
 # Maintainers and corrections
 
-This page is for the people who maintain a server on the leaderboard. We aim to respond to every request within 3 business days.
+This page is for the people who maintain a server on the leaderboard. We aim to respond to every request within 3 business days. A removal request is acted on sooner: the server is hidden within 24 hours.
 
 ## Dispute a finding or a grade
 
@@ -21,9 +21,13 @@ Use [I maintain this server](https://github.com/mcpgrader/leaderboard/issues/new
 Use [Remove a server](https://github.com/mcpgrader/leaderboard/issues/new?template=remove-server.yml). We ask for proof that you maintain it.
 
 - A removal request from a maintainer is honoured.
-- The server is hidden from the site while the request is reviewed.
+- The server is hidden from the site within 24 hours of the request, and stays hidden while the request is reviewed.
 - The entry stays in `servers.yaml` as opted out, so it is not added again.
 - You can ask for the stored data of the server to be deleted too.
+
+## Servers that need a login
+
+During the demo, servers that need a login are not shown, and submitted snapshots are on hold. The [snapshot form](https://github.com/mcpgrader/leaderboard/issues/new?template=snapshot.yml) stays open, but we do not promise that a snapshot will be graded or shown now.
 
 ## Add a server
 

@@ -12,7 +12,7 @@ The method, the rubric and every rule are in the mcpgrader documentation: [docs/
 
 [POLICY.md](POLICY.md) is the short version:
 
-- The leaderboard is a demo. It shows only servers that currently grade A, the top 10 by score. No grade below A is published, and any grade below A gets 14 days of private notice first.
+- The leaderboard is a demo. It shows only servers that grade A on the latest run, the top 10 by score. No grade below A is published. When a later full ranking starts, any grade below A gets 14 days of private notice first.
 - Findings are reproducible, and security findings say "suspicious", never "malicious".
 - We aim to respond to disputes, re-grades and removal requests within 3 business days.
 - A removal request from a maintainer is honoured, and kept as `opted_out` so the server is not added again.

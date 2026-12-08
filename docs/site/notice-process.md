@@ -1,10 +1,10 @@
 # Notice process
 
-The leaderboard is a demo and shows only servers that grade A. A full ranking is a later phase. This page says how maintainers are told before any grade below A is published.
+The leaderboard is a demo and shows only servers that grade A. During the demo, no grade below A is published, so no notice is sent for one. The notice below applies when grades below A are published, which is the later full-ranking phase.
 
 ## The rule
 
-No grade below A is published until the maintainers have had 14 days of private notice. The 14 days start when the notice is sent. Nothing about the grade is public in that time.
+When the full ranking starts, no grade below A is published until the maintainers have had 14 days of private notice. The 14 days start when the notice is sent. Nothing about the grade is public in that time.
 
 ## Who is contacted, in order
 

@@ -11,11 +11,11 @@ This page says what the leaderboard grades, how a grade is computed and how to r
 
 ## Demo mode
 
-The leaderboard is a demo. It shows only servers that currently grade A, the top 10 by score.
+The leaderboard is a demo. It shows only servers that grade A on the latest daily run, the top 10 by score. The list is never padded, so it can be shorter than 10.
 
-- Servers that need a login are not shown.
+- Servers that need a login are not shown. Paused servers and servers whose probe failed that day are not shown either.
 - A server that drops below A drops out of the list on the next run.
-- No grade below A is published. A full ranking is a later phase, and any grade below A gets a 14-day private notice to its maintainers first. See [Notice process](notice-process.html).
+- No grade below A is published during the demo. A full ranking is a later phase. When it starts, any grade below A gets a 14-day private notice to its maintainers first. See [Notice process](notice-process.html).
 
 ## How often, and which version
 

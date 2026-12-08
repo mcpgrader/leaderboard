@@ -8,15 +8,15 @@ The leaderboard stores public data about public servers. No personal data is col
 |---|---|
 | Snapshots | The server's public tool metadata: name, version, tools and their schemas |
 | Reports | The grade, score, findings and the reproduce command |
-| History | One line per day for each server: date, version, grade, score |
+| History | One line per day for each published server: date, version, grade, score. It is kept while the server is in the published set and deleted when the server leaves it |
 | State | The last check, the detected version and the pinned package |
 
 ## Where and for how long
 
 - The data lives on the `data` branch of the [leaderboard repository](https://github.com/mcpgrader/leaderboard).
-- The branch keeps only the latest state, as a single squashed commit. No history of past grades is kept beyond what the site shows.
-- Run artifacts are deleted at the end of every run.
-- Logs show counts only. They name no server and show no grade.
+- Each update replaces the branch with one new commit, so git history is discarded. Only the latest state is kept, plus the per-day history lines described above.
+- Each run uploads snapshots of every probed server as temporary artifacts. They exist only while the run is going, usually a few minutes, and a cleanup job deletes them when the run ends, including when it fails or is cancelled.
+- Job names and script output can include server ids. They never show grades or scores.
 
 ## What is probed
 
