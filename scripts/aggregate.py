@@ -22,6 +22,11 @@ In `public_set: demo` mode the published set is the graded servers whose current
 `demo_min_grade`, minus `demo_exclude`, in rank order (see `rank_key`), at most `demo_max`, and only if it was checked
 in this run (`last_checked` is today). Requires-login, paused, failing and kept rows are not published. A server outside the set has its directory and history removed.
 
+A server already in the published set whose probe fails today (or whose version cannot be resolved) stays
+published with its last good report for up to `grace_days` consecutive failed days (servers.yaml, default 0).
+Its row shows the date of the last good check, and nothing is added to its history. The next failure drops it;
+a successful check resets the count. A server not already published gets no grace.
+
 An id outside the published set is never printed. After the site is built a guard checks --data and
 --site against an allowlist of published ids and fails the run if anything else is there.
 """
@@ -218,6 +223,8 @@ class Run:
         self.demo = config["mode"] == "demo"
         self.demo_max = config["max"]
         self.demo_exclude = set(config["exclude"])
+        self.grace_days = config["grace_days"]
+        self.grace: set[str] = set()
         self.minimum = config["min_grade"] if self.demo else min_public_grade(args.servers)
         self.published: set[str] | None = None
         self.kept: set[str] = set()
@@ -259,7 +266,9 @@ class Run:
             if not child.is_dir() or entry is None or not is_enabled(entry) or entry.get("mode") != "graded":
                 continue
             state = self.state(child.name)
-            if child.name in self.demo_exclude or state.get("status") != "graded" or state.get("last_checked") != self.today:
+            if child.name in self.demo_exclude or state.get("status") != "graded":
+                continue
+            if state.get("last_checked") != self.today and child.name not in self.grace:
                 continue
             report = read_json(child / "report.json")
             if not isinstance(report, dict) or not is_public_grade(report.get("grade"), self.minimum):
@@ -374,8 +383,33 @@ class Run:
             "m": mcpgrader, "src": "regrade" if rules_changed and previous else "probe", "st": "ok",
         })
 
+    def keep_in_grace(self, ident: str) -> bool:
+        """Demo mode: keep a published server whose probe failed, for up to `grace_days` consecutive failed days.
+
+        The stored report and last good date stay as they are, no error file or history line is written.
+        """
+        directory = self.dir(ident)
+        previous = self.state(ident)
+        if (
+            ident in self.demo_exclude or previous.get("status") != "graded" or not self.public_state(ident)
+            or not (directory / "snapshot.json").is_file() or not (directory / "report.json").is_file()
+        ):
+            return False
+        failing_since = previous.get("failing_since") or self.today
+        if days_between(failing_since, self.today) + 1 > self.grace_days:
+            return False
+        (directory / "error.txt").unlink(missing_ok=True)
+        write_json(directory / "state.json", dict(previous, failing_since=failing_since))
+        self.grace.add(ident)
+        self.kept.add(ident)
+        return True
+
     def fail(self, ident: str, reason: str, kind: str | None) -> None:
-        if self.demo or not self.public_state(ident):
+        if self.demo:
+            if not self.keep_in_grace(ident):
+                self.hide(ident)
+            return
+        if not self.public_state(ident):
             self.hide(ident)
             return
         previous = self.state(ident)
@@ -430,6 +464,12 @@ class Run:
             row["category"] = entry["category"]
         if isinstance(entry.get("official"), bool):
             row["official"] = entry["official"]
+        if row["name"] in self.grace and state.get("last_checked"):
+            good = datetime.date.fromisoformat(state["last_checked"])
+            row["note"] = (
+                "The latest check didn't complete. "
+                f"Showing the last good result from {good.day} {good.strftime('%b %Y')}."
+            )
         for key, field in (("lastChecked", "last_checked"), ("lastChanged", "last_changed"),
                            ("detectedVersion", "detected_version"), ("source", "source"),
                            ("reproduce", "reproduce")):
@@ -552,6 +592,8 @@ class Run:
                     problems = True
                 continue
             if child.name not in public:
+                problems = True
+            elif self.demo and self.state(child.name).get("last_checked") != self.today and child.name not in self.grace:
                 problems = True
             for item in child.iterdir():
                 if item.is_symlink() or not item.is_file() or item.name not in STATE_FILES:

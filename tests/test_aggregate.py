@@ -595,7 +595,7 @@ class GuardTest(unittest.TestCase):
         self.write(run.servers / "index.json", json.dumps(index))
         self.write(site / "data" / "index.json", json.dumps(index))
         self.write(run.root / "meta.json", "{}")
-        for name, content in (("state.json", {"grade": "A", "status": "graded"}), ("report.json", {"grade": "A"}),
+        for name, content in (("state.json", {"grade": "A", "status": "graded", "last_checked": "2026-12-09"}), ("report.json", {"grade": "A"}),
                               ("snapshot.json", {}), ("history.jsonl", "")):
             self.write(run.servers / "srv-a" / name, json.dumps(content) if not isinstance(content, str) else content)
         self.write(site / "servers" / "srv-a.html", "<html></html>")
@@ -665,6 +665,14 @@ class GuardTest(unittest.TestCase):
     def _probe(self):
         run, _ = self.build()
         return run, Path(run.args.site)
+
+    def test_demo_guard_allows_a_server_in_grace_and_rejects_one_past_it(self):
+        run, index = self.build(demo=True)
+        self.write(run.servers / "srv-a" / "state.json",
+                   json.dumps({"grade": "A", "status": "graded", "last_checked": "2026-12-07", "failing_since": "2026-12-08"}))
+        self.fails(run, index)
+        run.grace = {"srv-a"}
+        run.guard(index)
 
     def test_a_grade_below_the_minimum_in_the_index_is_judged_by_the_minimum(self):
         run, index = self.build()

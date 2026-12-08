@@ -87,10 +87,12 @@ def min_public_grade(path: str | Path) -> str:
 PUBLIC_SETS = ("demo", "full")
 DEFAULT_DEMO_MAX = 10
 DEFAULT_DEMO_MIN_GRADE = "A"
+DEFAULT_GRACE_DAYS = 0
+MAX_GRACE_DAYS = 14
 
 
 def public_set_config(path: str | Path) -> dict:
-    """The publishing mode from servers.yaml: `mode` (demo or full), `max`, `min_grade` and `exclude` (id to reason).
+    """The publishing mode from servers.yaml: `mode` (demo or full), `max`, `min_grade`, `grace_days` and `exclude` (id to reason).
 
     Raises ValueError with the path as a prefix when a value is invalid. Without `public_set` the mode is full.
     """
@@ -105,6 +107,9 @@ def public_set_config(path: str | Path) -> dict:
     grade = doc.get("demo_min_grade", DEFAULT_DEMO_MIN_GRADE)
     if not isinstance(grade, str) or grade not in tuple(GRADE_LETTERS):
         raise ValueError(f"{path}: demo_min_grade must be one of {', '.join(GRADE_LETTERS)}")
+    grace = doc.get("grace_days", DEFAULT_GRACE_DAYS)
+    if isinstance(grace, bool) or not isinstance(grace, int) or not 0 <= grace <= MAX_GRACE_DAYS:
+        raise ValueError(f"{path}: grace_days must be a whole number from 0 to {MAX_GRACE_DAYS}")
     exclude = doc.get("demo_exclude") or {}
     if not isinstance(exclude, dict):
         raise ValueError(f"{path}: demo_exclude must be a mapping of id to reason")
@@ -113,7 +118,7 @@ def public_set_config(path: str | Path) -> dict:
             raise ValueError(f"{path}: demo_exclude has an invalid id {ident!r}")
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError(f"{path}: demo_exclude.{ident} needs a reason")
-    return {"mode": mode, "max": cap, "min_grade": grade, "exclude": dict(exclude)}
+    return {"mode": mode, "max": cap, "min_grade": grade, "grace_days": grace, "exclude": dict(exclude)}
 
 
 def is_public_grade(grade, minimum: str) -> bool:

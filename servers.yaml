@@ -3,6 +3,7 @@ min_public_grade: D
 public_set: demo
 demo_max: 10
 demo_min_grade: A
+grace_days: 3
 demo_exclude:
   # Hosted services whose terms of use have not been cleared for publishing results. Listed again
   # once a maintainer has read them in full or the vendor has agreed.

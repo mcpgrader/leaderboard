@@ -40,6 +40,7 @@ servers:
 | `public_set` | no, default `full` | `demo` or `full`. In `demo` the published set is the graded servers whose current grade is at least `demo_min_grade`, minus `demo_exclude`, in rank order (`rank_key` in aggregate.py: unrounded score, then findings by severity, then tokens), cut to `demo_max`; servers tied with the last place on every signal are all included. It is never padded with lower grades. Requires-login, paused, failing and kept rows are not published (there is no 7-day keep in `demo`: one failed probe drops a server for that day, and it returns when it grades again). A server is also dropped unless it was checked in this run, so a run with `ids=` or a docker-launched server that is not planned drops everything it did not grade; the workflow therefore never pushes or deploys a run with `ids`. `demo_exclude` servers are never planned, so they are never probed. A server that leaves the set has its stored directory deleted, including `history.jsonl`: the file holds a published server's per-day grades only while it is in the set. The `data` branch is replaced by a single orphan commit on each push, so its git history is discarded too. In `full`, every server at or above `min_public_grade` is published as before |
 | `demo_max` | no, default `10` | Most servers published in `demo` mode (a whole number, at least 1) |
 | `demo_min_grade` | no, default `A` | Lowest grade letter that is published in `demo` mode |
+| `grace_days` | no, default `0` (`servers.yaml` sets `3`) | Whole number from 0 to 14. In `demo` mode, a server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade for up to this many consecutive failed days. Its row shows the date of the last good check, and nothing is added to its `history.jsonl`. The next failed day drops it and deletes its directory. A successful check resets the count. A regrade below `demo_min_grade` drops it at once, and a server that is not already published never gets grace. `0` means no grace |
 | `demo_exclude` | no, default none | Mapping of server id to a reason. An excluded server is never published in `demo` mode. The reasons are public |
 
 Grade artifacts hold the snapshot of every planned server until the `cleanup` job at the end of the run deletes them (a window of minutes). `cleanup` runs on success, failure and cancel (`if: always()`).
@@ -95,7 +96,7 @@ Servers of one vendor that are different software with different tools (the four
 ## Checks (`scripts/validate.py`)
 
 - `min_public_grade`, when present, is one letter from `A` to `F`.
-- `public_set` is `demo` or `full`, `demo_max` is a whole number of at least 1, `demo_min_grade` is one letter from `A` to `F`, and every `demo_exclude` key is an id in `servers` with a non-empty reason.
+- `public_set` is `demo` or `full`, `demo_max` is a whole number of at least 1, `demo_min_grade` is one letter from `A` to `F`, and `grace_days` is a whole number from 0 to 14, and every `demo_exclude` key is an id in `servers` with a non-empty reason.
 - Unique ids, matching `a-z0-9` with single dashes. No duplicate YAML keys.
 - Required fields, known fields only, and the enums above.
 - `launch` has exactly one key, and it matches `transport`. Names match the npm, PyPI and Docker naming rules.

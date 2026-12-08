@@ -97,25 +97,33 @@ class SiteGoldenTest(unittest.TestCase):
         assert grades == {"alpha-weather": "A", "bravo-clock": "A", HIDDEN_F: "F"}, f"fixture grades changed: {grades}"
         return out
 
-    def build(self, mode: str, base_url: str):
-        """Run aggregate.py for the fixture. Returns (site directory, data directory)."""
-        work = Path(tempfile.mkdtemp(dir=self.root))
+    def build(self, mode: str, base_url: str, work: Path | None = None, date: str = "2026-12-09", failing=()):
+        """Run aggregate.py for the fixture. Returns (site directory, data directory, output).
+
+        Pass the `work` directory of an earlier build to run again on its data; `failing` ids upload no snapshot."""
+        again = work is not None
+        work = work or Path(tempfile.mkdtemp(dir=self.root))
+        self.work = work
         rows = [server_row(i) for i in PUBLIC] + [
             server_row(HIDDEN_F, name=HIDDEN_NAMES[HIDDEN_F]),
             server_row(HIDDEN_LOGIN, "requires-login", name=HIDDEN_NAMES[HIDDEN_LOGIN]),
         ]
-        (work / "servers.yaml").write_text(dump_servers(rows, public_set=mode, min_public_grade="D"), encoding="utf-8")
+        (work / "servers.yaml").write_text(dump_servers(rows, public_set=mode, min_public_grade="D", grace_days=3), encoding="utf-8")
         plan = {"entries": [plan_entry(i) for i in (*PUBLIC, HIDDEN_F)], "unresolved": []}
         (work / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        shutil.rmtree(work / "artifacts", ignore_errors=True)
         for ident in (*PUBLIC, HIDDEN_F):
             artifact = work / "artifacts" / f"grade-{ident}"
             artifact.mkdir(parents=True)
-            shutil.copyfile(self.snapshots / ident / "snapshot.json", artifact / "snapshot.json")
+            if ident not in failing:
+                shutil.copyfile(self.snapshots / ident / "snapshot.json", artifact / "snapshot.json")
+            else:
+                (artifact / "error.txt").write_text("the server did not start\n", encoding="utf-8")
         data, site = work / "data", work / "site"
-        data.mkdir()
+        data.mkdir(exist_ok=again)
         args = [sys.executable, str(support.SCRIPTS / "aggregate.py"), "--servers", str(work / "servers.yaml"),
                 "--plan", str(work / "plan.json"), "--artifacts", str(work / "artifacts"), "--data", str(data),
-                "--mcpgrader", MCPGRADER, "--site", str(site), "--date", "2026-12-09",
+                "--mcpgrader", MCPGRADER, "--site", str(site), "--date", date,
                 "--site-url", "https://example.invalid/leaderboard/"]
         if base_url:
             args += ["--base-url", base_url]
@@ -179,6 +187,26 @@ class SiteGoldenTest(unittest.TestCase):
         self.assert_hidden_absent({HIDDEN_F, HIDDEN_LOGIN}, site, data, output)
         stored = sorted(p.name for p in (data / "data" / "servers").iterdir() if p.is_dir())
         self.assertEqual(stored, sorted(PUBLIC))
+
+    def test_demo_mode_shows_a_server_in_grace_as_last_checked_earlier(self):
+        self.build("demo", "")
+        work = self.work
+        for date in ("2026-12-10", "2026-12-11"):
+            site, data, output = self.build("demo", "", work=work, date=date, failing=(PUBLIC[1],))
+        self.assert_site_is_sound(site, "")
+        failed = PUBLIC[1]
+        self.assertEqual(sorted(p.stem for p in (site / "servers").glob("*.html")), sorted(PUBLIC))
+        listed = {r["name"]: r for r in json.loads((site / "data" / "index.json").read_text(encoding="utf-8"))}
+        self.assertEqual((listed[failed]["grade"], listed[failed]["lastChecked"]), ("A", "2026-12-09"))
+        self.assertEqual(listed[PUBLIC[0]]["lastChecked"], "2026-12-11")
+        index = (site / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<time datetime="2026-12-09">2d ago</time><span class="sr-only">, last successful check</span>', index)
+        page = (site / "servers" / f"{failed}.html").read_text(encoding="utf-8")
+        self.assertIn('Last checked</dt><dd class="mt-0.5"><time datetime="2026-12-09">9 Dec</time>', page)
+        lines = (data / "data" / "servers" / failed / "history.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([json.loads(line)["d"] for line in lines], ["2026-12-09"])
+        self.assertFalse((data / "data" / "servers" / failed / "error.txt").exists())
+        self.assert_hidden_absent({HIDDEN_F, HIDDEN_LOGIN}, site, data, output)
 
     def test_demo_mode_with_a_base_url(self):
         site, data, output = self.build("demo", "/leaderboard/")

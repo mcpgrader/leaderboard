@@ -201,7 +201,7 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 4. Download each `grade-<id>` artifact into its own directory and validate it (see [Untrusted artifacts](#untrusted-artifacts)).
 5. Copy each valid `snapshot.json`, with `stderr_tail` set to `""`, into a staging batch directory and run `mcpgrader batch --regrade staging`. The job's own `report.json` and index row are discarded; the grade always comes from the trusted binary.
 6. Compare with stored state; on a material change copy snapshot and reports into `data/servers/<id>/`. Write `state.json`, append `history.jsonl`.
-7. A failed probe is not published. In demo mode the server drops out for that day. The 7-day "kept" handling applies only to the full ranking.
+7. A failed probe is not published. In demo mode a server that was already published stays for up to `grace_days` failed days (see [Grace period](#grace-period)), then drops out. The 7-day "kept" handling applies only to the full ranking.
 8. Run `mcpgrader batch --regrade data/servers` to write `index.json`, then append rows for `snapshot`-mode and paused servers in the batch index shape with a `note` (regrade drops note-only rows).
 9. `mcpgrader site data/servers --out site --title "MCP server leaderboard" --base-url /leaderboard/ --issues-url https://github.com/mcpgrader/leaderboard/issues/new --date <today>`.
 10. Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when `publish` is on and `PUBLISH_ENABLED` is `true`. No `site` or `plan` artifact: the plan reaches `aggregate` as a job output.
@@ -391,9 +391,19 @@ The leaderboard launches as a demo. Keys in `servers.yaml` (see [schema.md](sche
 | `public_set` | `demo` publishes only the demo set. `full` publishes the full ranking |
 | `demo_max` | Most servers shown, the top N by score. The list is never padded |
 | `demo_min_grade` | Lowest grade shown in demo mode (`A`) |
+| `grace_days` | Consecutive failed days a published server stays shown with its last good grade (`3`; `0` turns it off) |
 | `demo_exclude` | Ids that are not probed at all. Today `microsoft-learn` and `deepwiki`, whose hosted-service terms have not been reviewed |
 
-In demo mode only servers that grade A on today's run are published. Requires-login, paused and failing servers are not published, and a server whose probe fails drops out for that day. Submitted snapshots are on hold. No grade below A is published, so the 14-day notice does not apply yet.
+In demo mode only servers that grade A on today's run are published. Requires-login, paused and failing servers are not published, and a server that was not published before and fails its probe is not published (see [Grace period](#grace-period) for one that was). Submitted snapshots are on hold. No grade below A is published, so the 14-day notice does not apply yet.
+
+#### Grace period
+
+A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade for up to `grace_days` consecutive failed days. This keeps one flaky night from emptying the list.
+
+- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker. The server page shows "Last checked <date>". mcpgrader 0.3.3 does not render a `note` on a graded row, so there is no other text.
+- Nothing is added to its public `history.jsonl` on those days. It keeps its rank by its last good report and counts toward `demo_max`, so better servers that graded today can push it out.
+- On the `grace_days + 1`th failed day in a row it drops out and its directory is deleted. A successful check resets the count.
+- A real regrade below `demo_min_grade` drops it at once. A server that was never published gets no grace.
 
 - **Switch to full:** set `public_set: full` by PR. Before that, send the 14-day notices (see [Before the first public run](#before-the-first-public-run)).
 - **Orphan data branch:** each push replaces `data` with one orphan commit, so git history is discarded. `history.jsonl` per published server is kept while it is in the set and deleted when it leaves. The branch does not exist until the first push, and no ruleset is set on it. If a ruleset is ever added, it must allow force pushes by GitHub Actions, or the push fails.
