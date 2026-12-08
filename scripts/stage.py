@@ -22,8 +22,8 @@ import sys
 from pathlib import Path
 
 from common import (
-    ANONYMOUS_PLACEHOLDER, BIN_RE, ENV_RE, ENV_VALUE_RE, ID_RE, NPM_RE, PYPI_RE, USER_AGENT, VERSION_RE,
-    env_name_problem,
+    ANONYMOUS_PLACEHOLDER, BIN_RE, ENV_RE, ID_RE, NPM_RE, PYPI_RE, USER_AGENT, VERSION_RE,
+    env_name_problem, env_value_problem,
 )
 
 PROBE_TIMEOUT = 90
@@ -60,8 +60,10 @@ def check_entry(entry: dict) -> None:
     fixed = entry.get("env", {})
     if not (
         isinstance(fixed, dict)
-        and all(isinstance(k, str) and env_name_problem(k) is None for k in fixed)
-        and all(isinstance(v, str) and ENV_VALUE_RE.match(v) for v in fixed.values())
+        and all(
+            isinstance(k, str) and env_name_problem(k) is None and env_value_problem(k, v) is None
+            for k, v in fixed.items()
+        )
     ):
         raise StageError("invalid env")
 

@@ -56,7 +56,7 @@ servers:
 | `bin` | no | Executable name when the package has several, or it differs from the package name |
 | `network` | no, default `false` | `true` lets a stdio server reach the network while it is graded. Reviewed per entry |
 | `install_scripts` | no, default `false` | `true` allows npm install scripts and PyPI source builds. Reviewed per entry |
-| `env` | no | Fixed, non-secret settings for a graded stdio server, a mapping of name to value. Values are short plain strings (letters, digits and `_ . : / -`, at most 64). Not for credentials, and not for `PATH`, `HOME`, `LD_*`, `DYLD_*`, `NODE_*` or `PYTHON*`. Reviewed per entry |
+| `env` | no | Fixed, non-secret settings for a graded stdio server, a mapping of name to value. Only the exact names and values listed in `ENV_ALLOWED` in `scripts/common.py` are accepted (today `GIT_PYTHON_REFRESH: quiet`). A new variable is added there by a reviewed pull request, with a reason |
 | `anonymous_env` | no | Names of variables set to the placeholder `mcpgrader-no-credentials` for a graded `api-key` server that refuses to start without them |
 | `variants` | no | Other ways to run the same product, see below |
 | `popularity` | yes | How the entry was selected and ranked, see `SOURCES.md` |

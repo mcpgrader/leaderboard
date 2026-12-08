@@ -20,7 +20,7 @@ from common import (
     BIN_RE,
     DOCKER_RE,
     ENV_RE,
-    ENV_VALUE_RE,
+    env_value_problem,
     ID_RE,
     NPM_RE,
     PYPI_RE,
@@ -261,14 +261,14 @@ def check_entry(index: int, entry, report: Report) -> None:
     if "env" in entry:
         fixed = entry["env"]
         if not isinstance(fixed, dict) or not fixed:
-            report.add(where, "env must be a non-empty mapping of variable names to short plain values")
+            report.add(where, "env must be a non-empty mapping of allowed variable names to allowed values")
         else:
             for name, value in fixed.items():
                 problem = env_name_problem(name) if isinstance(name, str) else "names are strings"
                 if problem:
                     report.add(where, f"env name `{name}`: {problem}")
-                if not (isinstance(value, str) and ENV_VALUE_RE.match(value)):
-                    report.add(where, f"env `{name}` must be a short plain value (letters, digits and _ . : / -)")
+                elif problem := env_value_problem(name, value):
+                    report.add(where, f"env `{name}`: {problem}")
         if transport != "stdio" or mode != "graded":
             report.add(where, "env only applies to graded stdio servers")
 

@@ -63,7 +63,7 @@ The draft holds `last_checked`, `last_changed` and `detected_version` as `null`.
 | `bin` | package name | Executable name when it differs from the package name |
 | `network` | `false` | `true` lets the stdio server reach the network while it is graded. Reviewed per entry |
 | `install_scripts` | `false` | `true` allows npm install scripts or PyPI source builds. Reviewed per entry |
-| `env` | none | Fixed, non-secret variables set for a graded stdio server (short plain values; never `PATH`, `HOME`, `LD_*`, `NODE_*`, `PYTHON*`). Reviewed per entry |
+| `env` | none | Fixed, non-secret variables for a graded stdio server. Only the exact names and values in `ENV_ALLOWED` (`scripts/common.py`); a new one is added there by a reviewed pull request |
 | `anonymous_env` | none | Placeholder variables for `anonymous` servers that refuse to start without them, value `mcpgrader-no-credentials` |
 | `vendor` | none | Groups rows of one vendor on the site (see open questions) |
 
@@ -247,11 +247,14 @@ Residual risk: a package that escapes the container could forge any artifact in 
 
 GitHub-hosted runners have no built-in egress filter. What is practical:
 - Package code runs with `--network none` unless `network: true` was reviewed.
+- The install container needs the registry but runs only npm or uv, with install scripts and source builds off.
+- Remote probing sends only what mcpgrader already sends: `initialize`, `tools/list` (timed 5 times plus a second list), the other list calls, the read-only raw session, and up to 5 `OPTIONS`. Never `tools/call` or `ping`, and never through `mcp-remote`.
+- Optional in phase 2: an egress audit action in audit mode, to see what install steps reach.
 - The entries below are the reviewed per-entry exceptions in `servers.yaml`. Keep this list in step with the file.
 
 | Entry | Exception | Why |
 |---|---|---|
-| `svelte` | `network: true` | At start it fetches the public docs index `https://svelte.dev/docs/experimental/sections.json` and crashes (`fetch failed`) without it. No credentials are involved |
+| `svelte` | `network: true` | At start it fetches the public docs index `https://svelte.dev/docs/experimental/sections.json` and crashes (`fetch failed`) without it. No credentials are involved. The version is resolved fresh each day, so a new upstream release gets the same egress without a new review: re-check this entry when its version changes |
 | `ref-git` | `env: GIT_PYTHON_REFRESH: quiet` | GitPython raises `ImportError` at start when no `git` executable exists, and the pinned Python image has none. Its tools are listed, never called |
 | `kubernetes-containers` | `args: [--config, /tmp/example/k8s.toml]` | It exits at start without a kubeconfig context. The fixture is a dummy cluster with no credentials, written by `scripts/grade_one.py` |
 | `motherduck` | `args: [--db-path, ":memory:", --read-write]` | An in-memory database is refused without `--read-write` |
@@ -265,9 +268,6 @@ Paused (`enabled: false`), because no safe setting makes them start in the sandb
 | `chroma` | `chroma-mcp` 0.2.6 pins `mcp` 1.6.0, which fails to import against the current pydantic (`cannot import name 'eval_type_backport'`) |
 | `gcloud` | `gcloud executable not found`: it wraps the gcloud CLI, which the image lacks |
 | `pulumi` | It creates `dist/.cache` inside its own package at start, and the package is mounted read-only |
-- The install container needs the registry but runs only npm or uv, with install scripts and source builds off.
-- Remote probing sends only what mcpgrader already sends: `initialize`, `tools/list` (timed 5 times plus a second list), the other list calls, the read-only raw session, and up to 5 `OPTIONS`. Never `tools/call` or `ping`, and never through `mcp-remote`.
-- Optional in phase 2: an egress audit action in audit mode, to see what install steps reach.
 
 ### Timeouts and pinning
 

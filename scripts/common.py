@@ -16,19 +16,28 @@ DOCKER_RE = re.compile(r"^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$")
 VERSION_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.+!_-]{0,63}$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 BIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-# `env` in servers.yaml: fixed, non-secret settings for a graded stdio server. Short plain values only,
-# and nothing that changes what code runs (PATH, loader, interpreter or Node options).
-ENV_VALUE_RE = re.compile(r"^[A-Za-z0-9_.:/-]{1,64}$")
-ENV_RESERVED_PREFIXES = ("LD_", "DYLD_", "NODE_", "PYTHON")
-ENV_RESERVED = {"PATH", "HOME", "BASH_ENV", "ENV", "SHELL", "IFS", "TMPDIR"}
+# `env` in servers.yaml: fixed, non-secret settings for a graded stdio server. Only the exact names and
+# values below are allowed. A denylist cannot keep up with variables that change what code runs or where
+# traffic goes (loaders, interpreters, git config, proxies, CA bundles, package indexes), so a new
+# variable is added here by a reviewed pull request, with the reason in a comment.
+ENV_ALLOWED: dict[str, frozenset[str]] = {
+    # GitPython raises ImportError at import when no git executable exists; "quiet" only silences that.
+    "GIT_PYTHON_REFRESH": frozenset({"quiet"}),
+}
 
 
 def env_name_problem(name: str) -> str | None:
     """Why `name` cannot be set through `env`, or None."""
-    if not ENV_RE.match(name):
-        return "names use A-Z, 0-9 and _"
-    if name in ENV_RESERVED or name.startswith(ENV_RESERVED_PREFIXES):
-        return "this variable changes how code is loaded or run"
+    if name not in ENV_ALLOWED:
+        return "not in ENV_ALLOWED in scripts/common.py (add it there by pull request, with a reason)"
+    return None
+
+
+def env_value_problem(name: str, value) -> str | None:
+    """Why `value` cannot be given to `name` through `env`, or None. Call after env_name_problem."""
+    allowed = ENV_ALLOWED.get(name, frozenset())
+    if not isinstance(value, str) or value not in allowed:
+        return f"allowed values: {', '.join(sorted(allowed)) or 'none'}"
     return None
 
 
