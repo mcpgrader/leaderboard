@@ -208,15 +208,19 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 
 ### Minimum public grade
 
-`min_public_grade` in `servers.yaml` (default `D`) keeps servers graded below it out of everything the repository publishes or commits.
+`min_public_grade` in `servers.yaml` (default `D`) keeps servers graded below it out of everything the repository publishes or commits. There is no private store: everything committed to `data` is public. So a server is published only while it has stored evidence of a public grade, and a server with no stored public state gets no row, directory or count.
 
-- `aggregate.py` regrades each snapshot, and a server graded below the minimum is hidden: its `servers/<id>/` directory in the data checkout (history included) is removed, and no state or history line is written. History starts again when the server reaches the minimum.
-- A hidden server is absent from `servers/index.json` in every form (graded, failed, kept, not probed, paused, requires-login), so `mcpgrader site` builds no row, page, social card or `data/index.json` entry for it.
-- It is not counted anywhere (`counts`, job summary, stdout), there is no "hidden" counter, and its id is never printed.
-- `build_index` regrades every stored snapshot. A stored server that now grades below the minimum is removed there too, and any index row below the minimum is dropped, as a second safety net.
-- Guard: after the site is built, `aggregate.py` scans the data directory and the site output for the ids of hidden servers (`servers/<id>.html`, `og/<id>.png`, `"<id>"` in JSON, file or directory names) and fails the run if one is found. The message names no id. Nothing is committed or uploaded after a failure. The site directory is emptied before each build.
+- `aggregate.py` regrades each snapshot. A server graded below the minimum has its `servers/<id>/` directory in the data checkout (history included) removed, and no state or history line is written. History starts again when the server reaches the minimum.
+- A failed probe or an unresolved version of a server with no stored public state (new, or removed because it went below the minimum) writes nothing: no directory, state, history, `error.txt` or row, and no count. Only servers with a previous public grade get the failing and kept handling.
+- Paused rows are emitted only for servers with stored public state. Never-graded paused servers are not listed. Requires-login rows come from `servers.yaml`, never have grades, and stay.
+- `build_index` regrades every stored snapshot and fails the run if that regrade fails, so stale reports cannot pass through. Any stored directory whose `report.json` or `state.json` grade is below the minimum is removed, and any index row below the minimum is dropped.
+- Counts (`graded`, `kept`, `failed`, `requires-login`, `paused`) come only from rows actually published. There is no "hidden" or "not probed" counter, and no id is printed.
+- Guard: after the site is built, `aggregate.py` checks against an allowlist of published names (graded rows at or above the minimum, failing, kept and paused rows backed by stored public state, and requires-login rows). It fails the run, with a message that names no id, if the site has a `servers/<id>.html` or `og/<id>.png` outside it, the data dir has a `servers/<id>/` outside it, any index row is outside it, or any stored state, report or index row grades below the minimum. Nothing is committed or uploaded after a failure.
+- `--site` is emptied before each build. `aggregate.py` refuses a `--site` that is the working directory, the repository, the data directory or a parent of them.
 - Grade artifacts: `grade_one.py` uploads only `snapshot.json`, `error.txt` and an `index.json` reduced to error kinds. It no longer uploads `report.json` or `report.md`, and prints no grade or score. The grade is computed only in `aggregate`.
-- Residual: `grade-<id>` artifacts stay downloadable for 1 day (`retention-days: 1`) and contain the raw snapshot, without a grade. Anyone with mcpgrader could compute a grade from it. A server that is not probed in a run (not in the plan) is counted as "not probed", like any server without stored data.
+- Residual: `grade-<id>` artifacts stay downloadable for 1 day (`retention-days: 1`) and contain the raw snapshot, without a grade. Anyone with mcpgrader could compute a grade from it.
+- Residual, accepted: `servers.yaml` is public, so anyone comparing it with the site can see which enabled, graded servers are missing.
+- Open decision for the maintainer: the `data` branch keeps its git history, so a server that was public and later drops below the minimum stays visible in past commits. An orphan or squashed `data` branch would fix it. The push logic is unchanged.
 - `tests/test_min_public_grade.py` runs `aggregate.py` against a stub mcpgrader (`tests/stub_mcpgrader.py`) and checks all of the above. CI runs it with `python -m unittest discover -s tests`.
 
 ### 5. Deploy

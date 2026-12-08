@@ -6,6 +6,7 @@ the `grade` field of its snapshot.json.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,6 +41,8 @@ elif args[:1] == ["site"]:
         write(out / "servers" / f"{row['name']}.html", f"<html>{row['name']}</html>")
         (out / "og").mkdir(parents=True, exist_ok=True)
         (out / "og" / f"{row['name']}.png").write_bytes(b"\x89PNG")
+    if os.environ.get("STUB_EXTRA_PAGE"):
+        write(out / "servers" / f"{os.environ['STUB_EXTRA_PAGE']}.html", "<html></html>")
     write(out / "data" / "index.json", json.dumps(rows))
 else:
     sys.exit(1)
