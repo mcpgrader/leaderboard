@@ -1,0 +1,17 @@
+# Local grading and site output
+/site/
+/artifacts/
+/data-branch/
+plan.json
+*.local.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/

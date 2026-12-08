@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Policy
+    url: https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md
+    about: How findings, disputes and opt-outs are handled.
+  - name: How grades are computed
+    url: https://github.com/mcpgrader/mcpgrader/blob/main/docs/grading.md
+    about: The grading method and every rule.

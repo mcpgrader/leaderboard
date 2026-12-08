@@ -1,0 +1,43 @@
+name: Disagree with a finding
+description: A finding on a server page is wrong. Describe it so it can be reproduced.
+title: "False positive: "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Findings are reproducible: each server page prints the exact command. We reply within 7 days. A confirmed false positive is fixed in mcpgrader with a regression case, and the server is graded again.
+        Do not report a vulnerability in a server here. Use the vendor's private security channel.
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: The id from servers.yaml, or the link to the server's page.
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      description: For example SEC003 or QUAL005.
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Paste the finding text from the server page, and the tool it names.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+      description: What the tool or server actually does, with a link to the source if you can.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Server version
+      description: The version shown on the page, if you know it.

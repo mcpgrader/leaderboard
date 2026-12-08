@@ -1,0 +1,119 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PyYAML
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r scripts/requirements.txt
+      - name: Fetch servers.yaml from the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git fetch --quiet --depth=1 "$REPO_URL" "$BASE_SHA"
+          git show "$BASE_SHA:servers.yaml" > "$RUNNER_TEMP/base-servers.yaml" || rm -f "$RUNNER_TEMP/base-servers.yaml"
+      - name: Validate servers.yaml
+        run: |
+          base=""
+          if [ -f "$RUNNER_TEMP/base-servers.yaml" ]; then base="$RUNNER_TEMP/base-servers.yaml"; fi
+          "$RUNNER_TEMP/venv/bin/python" scripts/validate.py servers.yaml ${base:+--base "$base"}
+
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${archive}" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/actionlint"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/actionlint" actionlint
+          "$RUNNER_TEMP/actionlint/actionlint" -color
+      - name: zizmor
+        run: pipx run zizmor==1.33.1 --offline --persona=regular --min-severity=low .github/workflows
+      - name: No caches in workflows
+        run: |
+          if grep -rnE 'actions/ca[c]he|^[[:space:]-]*ca[c]he:' .github/workflows; then
+            echo "Workflows must not use actions/cache or a cache option (see docs/ops.md)." >&2
+            exit 1
+          fi
+
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PyYAML
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r scripts/requirements.txt
+      - name: Install mcpgrader
+        run: sh scripts/install-mcpgrader.sh "$RUNNER_TEMP/bin"
+      - name: Fetch servers.yaml from the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git fetch --quiet --depth=1 "$REPO_URL" "$BASE_SHA"
+          git show "$BASE_SHA:servers.yaml" > "$RUNNER_TEMP/base-servers.yaml" || rm -f "$RUNNER_TEMP/base-servers.yaml"
+      - name: Plan the canaries and the changed entries
+        run: |
+          changed=""
+          if [ -f "$RUNNER_TEMP/base-servers.yaml" ]; then changed="$RUNNER_TEMP/base-servers.yaml"; fi
+          "$RUNNER_TEMP/venv/bin/python" scripts/plan.py --ids ref-time,ref-memory,deepwiki \
+            ${changed:+--changed-from "$changed" --max-changed 5} --out "$RUNNER_TEMP/plan.json"
+      - name: Grade
+        run: |
+          mkdir -p "$RUNNER_TEMP/artifacts"
+          jq -c '.entries[]' "$RUNNER_TEMP/plan.json" | while read -r entry; do
+            id="$(printf '%s' "$entry" | jq -r .id)"
+            printf '%s' "$entry" > "$RUNNER_TEMP/entry.json"
+            python3 scripts/grade_one.py --entry "$RUNNER_TEMP/entry.json" \
+              --out "$RUNNER_TEMP/artifacts/grade-$id" --mcpgrader "$RUNNER_TEMP/bin/mcpgrader"
+          done
+      - name: Build the site
+        env:
+          BASE_URL: /leaderboard/
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          "$RUNNER_TEMP/venv/bin/python" scripts/aggregate.py --plan "$RUNNER_TEMP/plan.json" \
+            --artifacts "$RUNNER_TEMP/artifacts" --data "$RUNNER_TEMP/data" \
+            --mcpgrader "$RUNNER_TEMP/bin/mcpgrader" --site "$RUNNER_TEMP/site" \
+            --base-url "$BASE_URL" --title "MCP server leaderboard (dry run)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dry-run-site
+          path: |
+            ${{ runner.temp }}/site
+            ${{ runner.temp }}/data
+          retention-days: 1

@@ -1,0 +1,2101 @@
+# mcpgrader leaderboard source list, collected 2026-12-08. One row per vendor product; see docs/schema.md for the fields and SOURCES.md for how each number was obtained.
+servers:
+- id: playwright
+  name: Playwright
+  maintainer: Microsoft
+  official: true
+  category: browser-automation
+  homepage: https://github.com/microsoft/playwright-mcp
+  repo: https://github.com/microsoft/playwright-mcp
+  transport: stdio
+  launch:
+    npm: "@playwright/mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 11236580
+    github_stars: 40699
+    score: 124.6
+    evidence: "npm @playwright/mcp@0.0.86: 11,236,580 downloads last week; GitHub microsoft/playwright-mcp 40,699 stars, last push 2026-12-07"
+- id: chrome-devtools
+  name: "Chrome DevTools"
+  maintainer: "Google / Chrome DevTools"
+  official: true
+  category: browser-automation
+  homepage: https://github.com/ChromeDevTools/chrome-devtools-mcp
+  repo: https://github.com/ChromeDevTools/chrome-devtools-mcp
+  transport: stdio
+  launch:
+    npm: chrome-devtools-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 3264435
+    github_stars: 61787
+    score: 121.0
+    evidence: "npm chrome-devtools-mcp@1.15.0: 3,264,435 downloads last week; GitHub ChromeDevTools/chrome-devtools-mcp 61,787 stars, last push 2026-12-07; listed in official MCP Registry as io.github.ChromeDevTools/chrome-devtools-mcp"
+- id: ref-filesystem
+  name: "Filesystem (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: files-storage
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    npm: "@modelcontextprotocol/server-filesystem"
+  args: ["/tmp/example/fs"]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 1344048
+    github_stars: 92635
+    score: 119.0
+    evidence: "npm @modelcontextprotocol/server-filesystem@2.4.2: 1,344,048 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05; listed in official MCP Registry as io.github.modelcontextprotocol/server-filesystem"
+- id: context7
+  name: Context7
+  maintainer: Upstash
+  official: true
+  category: docs-knowledge
+  homepage: https://context7.com
+  repo: https://github.com/upstash/context7
+  transport: stdio
+  launch:
+    npm: "@upstash/context7-mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 1566033
+    github_stars: 66060
+    score: 118.1
+    evidence: "npm @upstash/context7-mcp@4.9.7: 1,566,033 downloads last week; GitHub upstash/context7 66,060 stars, last push 2026-12-07"
+- id: ref-everything
+  name: "Everything (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: dev-tools
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    npm: "@modelcontextprotocol/server-everything"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 328610
+    github_stars: 92635
+    score: 112.8
+    evidence: "npm @modelcontextprotocol/server-everything@2.4.1: 328,610 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05; listed in official MCP Registry as io.github.modelcontextprotocol/server-everything"
+- id: ref-memory
+  name: "Memory (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: ai-ml
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    npm: "@modelcontextprotocol/server-memory"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 204828
+    github_stars: 92635
+    score: 110.8
+    evidence: "npm @modelcontextprotocol/server-memory@2.2.3: 204,828 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05; listed in official MCP Registry as io.github.modelcontextprotocol/server-memory"
+- id: ref-sequential-thinking
+  name: "Sequential Thinking (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: ai-ml
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    npm: "@modelcontextprotocol/server-sequential-thinking"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 198033
+    github_stars: 92635
+    score: 110.6
+    evidence: "npm @modelcontextprotocol/server-sequential-thinking@2.2.1: 198,033 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05; listed in official MCP Registry as io.github.modelcontextprotocol/server-sequential-thinking"
+- id: markitdown
+  name: MarkItDown
+  maintainer: Microsoft
+  official: true
+  category: files-storage
+  homepage: https://github.com/microsoft/markitdown
+  repo: https://github.com/microsoft/markitdown
+  transport: stdio
+  launch:
+    pypi: markitdown-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 87894
+    github_stars: 200271
+    score: 110.5
+    evidence: "PyPI markitdown-mcp 0.0.1a9: 87894 downloads last week; GitHub microsoft/markitdown 200,271 stars, last push 2026-12-03"
+- id: ref-fetch
+  name: "Fetch (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: search-web
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    pypi: mcp-server-fetch
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 191547
+    github_stars: 92635
+    score: 110.5
+    evidence: "PyPI mcp-server-fetch 2026.12.5: 191547 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05"
+- id: ref-time
+  name: "Time (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: other
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    pypi: mcp-server-time
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 116810
+    github_stars: 92635
+    score: 108.3
+    evidence: "PyPI mcp-server-time 2026.12.5: 116810 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05"
+- id: ref-git
+  name: "Git (reference)"
+  maintainer: "Model Context Protocol"
+  official: true
+  category: source-control
+  homepage: https://github.com/modelcontextprotocol/servers
+  repo: https://github.com/modelcontextprotocol/servers
+  transport: stdio
+  launch:
+    pypi: mcp-server-git
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 103017
+    github_stars: 92635
+    score: 107.8
+    evidence: "PyPI mcp-server-git 2026.12.5: 103017 downloads last week; GitHub modelcontextprotocol/servers 92,635 stars, last push 2026-12-05"
+- id: github
+  name: GitHub
+  maintainer: GitHub
+  official: true
+  category: source-control
+  homepage: https://github.com/github/github-mcp-server
+  repo: https://github.com/github/github-mcp-server
+  transport: remote
+  launch:
+    url: https://api.githubcopilot.com/mcp/
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local-docker
+      name: "GitHub (local, Docker)"
+      transport: stdio
+      launch:
+        docker: ghcr.io/github/github-mcp-server
+      args: []
+      auth: api-key
+      auth_env: [GITHUB_PERSONAL_ACCESS_TOKEN]
+  popularity:
+    registry: false
+    github_stars: 35058
+    score: 102.2
+    evidence: "GitHub code search for the endpoint host/URL: 74,496 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; GitHub github/github-mcp-server 35,058 stars, last push 2026-12-07"
+- id: desktop-commander
+  name: "Desktop Commander"
+  maintainer: wonderwhy-er
+  official: false
+  category: files-storage
+  homepage: https://desktopcommander.app
+  repo: https://github.com/wonderwhy-er/DesktopCommanderMCP
+  transport: stdio
+  launch:
+    npm: "@wonderwhy-er/desktop-commander"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 1397581
+    github_stars: 10565
+    score: 101.7
+    evidence: "npm @wonderwhy-er/desktop-commander@0.3.5: 1,397,581 downloads last week; GitHub wonderwhy-er/DesktopCommanderMCP 10,565 stars, last push 2026-12-04; listed in official MCP Registry as io.github.wonderwhy-er/desktop-commander"
+- id: azure
+  name: "Azure MCP"
+  maintainer: Microsoft
+  official: true
+  category: cloud-infra
+  homepage: https://learn.microsoft.com/azure/developer/azure-mcp-server/
+  repo: https://github.com/microsoft/mcp
+  transport: stdio
+  launch:
+    npm: "@azure/mcp"
+  args: [server, start]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 262991
+    github_stars: 3920
+    score: 98.1
+    evidence: "npm @azure/mcp@3.0.2: 262,991 downloads last week; GitHub microsoft/mcp 3,920 stars, last push 2026-12-08"
+- id: genai-toolbox
+  name: "MCP Toolbox for Databases"
+  maintainer: Google
+  official: true
+  category: database
+  homepage: https://googleapis.github.io/genai-toolbox/
+  repo: https://github.com/googleapis/mcp-toolbox
+  transport: stdio
+  launch:
+    npm: "@toolbox-sdk/server"
+  args: ["--prebuilt", postgres, "--stdio"]
+  auth: api-key
+  auth_env: []
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 53121
+    github_stars: 17156
+    score: 97.6
+    evidence: "npm @toolbox-sdk/server@1.19.0: 53,121 downloads last week; GitHub googleapis/mcp-toolbox 17,156 stars, last push 2026-12-08"
+- id: aws-api
+  name: "AWS API"
+  maintainer: "AWS Labs"
+  official: true
+  category: cloud-infra
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.aws-api-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 89988
+    github_stars: 10004
+    score: 97.5
+    evidence: "PyPI awslabs.aws-api-mcp-server 1.6.1: 89988 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: perplexity
+  name: Perplexity
+  maintainer: Perplexity
+  official: true
+  category: search-web
+  homepage: https://docs.perplexity.ai/guides/mcp-server
+  repo: https://github.com/perplexityai/modelcontextprotocol
+  transport: stdio
+  launch:
+    npm: "@perplexity-ai/mcp-server"
+  args: []
+  auth: api-key
+  auth_env: [PERPLEXITY_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 263126
+    github_stars: 2686
+    score: 96.5
+    evidence: "npm @perplexity-ai/mcp-server@1.5.0: 263,126 downloads last week; GitHub perplexityai/modelcontextprotocol 2,686 stars, last push 2026-12-05; listed in official MCP Registry as ai.perplexity/mcp-server"
+- id: aws-documentation
+  name: "AWS Documentation"
+  maintainer: "AWS Labs"
+  official: true
+  category: docs-knowledge
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.aws-documentation-mcp-server
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 71107
+    github_stars: 10004
+    score: 96.5
+    evidence: "PyPI awslabs.aws-documentation-mcp-server 1.2.8: 71107 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: aws-pricing
+  name: "AWS Pricing"
+  maintainer: "AWS Labs"
+  official: true
+  category: cloud-infra
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.aws-pricing-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 70862
+    github_stars: 10004
+    score: 96.5
+    evidence: "PyPI awslabs.aws-pricing-mcp-server 1.1.3: 70862 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: apify
+  name: Apify
+  maintainer: Apify
+  official: true
+  category: search-web
+  homepage: https://docs.apify.com/platform/integrations/mcp
+  repo: https://github.com/apify/apify-mcp-server
+  transport: stdio
+  launch:
+    npm: "@apify/actors-mcp-server"
+  args: []
+  auth: api-key
+  auth_env: [APIFY_TOKEN]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 32946
+    github_stars: 19721
+    score: 96.1
+    evidence: "npm @apify/actors-mcp-server@0.23.5: 32,946 downloads last week; GitHub apify/apify-mcp-server 19,721 stars, last push 2026-12-07"
+- id: aws-cloudwatch
+  name: "AWS CloudWatch"
+  maintainer: "AWS Labs"
+  official: true
+  category: observability
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.cloudwatch-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 59171
+    github_stars: 10004
+    score: 95.7
+    evidence: "PyPI awslabs.cloudwatch-mcp-server 0.3.2: 59171 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: firecrawl
+  name: Firecrawl
+  maintainer: Firecrawl
+  official: true
+  category: search-web
+  homepage: https://docs.firecrawl.dev/mcp-server
+  repo: https://github.com/firecrawl/firecrawl-mcp-server
+  transport: stdio
+  launch:
+    npm: firecrawl-mcp
+  args: []
+  auth: api-key
+  auth_env: [FIRECRAWL_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 72535
+    github_stars: 8016
+    score: 95.6
+    evidence: "npm firecrawl-mcp@3.42.0: 72,535 downloads last week; GitHub firecrawl/firecrawl-mcp-server 8,016 stars, last push 2026-12-07; listed in official MCP Registry as io.github.firecrawl/firecrawl-mcp-server"
+- id: azure-devops
+  name: "Azure DevOps"
+  maintainer: Microsoft
+  official: true
+  category: source-control
+  homepage: https://github.com/microsoft/azure-devops-mcp
+  repo: https://github.com/microsoft/azure-devops-mcp
+  transport: stdio
+  launch:
+    npm: "@azure-devops/mcp"
+  args: [example-org]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 216277
+    github_stars: 2108
+    score: 94.6
+    evidence: "npm @azure-devops/mcp@2.11.1: 216,277 downloads last week; GitHub microsoft/azure-devops-mcp 2,108 stars, last push 2026-12-05"
+- id: figma-developer-mcp
+  name: "Framelink Figma"
+  maintainer: GLips
+  official: false
+  category: dev-tools
+  homepage: https://www.framelink.ai/
+  repo: https://github.com/GLips/Figma-Context-MCP
+  transport: stdio
+  launch:
+    npm: figma-developer-mcp
+  args: ["--stdio"]
+  auth: api-key
+  auth_env: [FIGMA_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 146653
+    github_stars: 16404
+    score: 93.8
+    evidence: "npm figma-developer-mcp@0.13.2: 146,653 downloads last week; GitHub GLips/Figma-Context-MCP 16,404 stars, last push 2026-11-15"
+- id: blender
+  name: Blender
+  maintainer: ahujasid
+  official: false
+  category: other
+  homepage: https://github.com/ahujasid/mcp-for-blender
+  repo: https://github.com/ahujasid/mcp-for-blender
+  transport: stdio
+  launch:
+    pypi: blender-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 63256
+    github_stars: 37773
+    score: 93.8
+    evidence: "PyPI blender-mcp 2.0.0: 63256 downloads last week; GitHub ahujasid/mcp-for-blender 37,773 stars, last push 2026-12-04"
+- id: mongodb
+  name: MongoDB
+  maintainer: MongoDB
+  official: true
+  category: database
+  homepage: https://www.mongodb.com/docs/mcp-server/
+  repo: https://github.com/mongodb-js/mongodb-mcp-server
+  transport: stdio
+  launch:
+    npm: mongodb-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [MDB_MCP_CONNECTION_STRING]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 256047
+    github_stars: 1170
+    score: 92.8
+    evidence: "npm mongodb-mcp-server@3.4.0: 256,047 downloads last week; GitHub mongodb-js/mongodb-mcp-server 1,170 stars, last push 2026-12-07; listed in official MCP Registry as io.github.mongodb-js/mongodb-mcp-server"
+- id: aws-serverless
+  name: "AWS Serverless"
+  maintainer: "AWS Labs"
+  official: true
+  category: cloud-infra
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.aws-serverless-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 26404
+    github_stars: 10004
+    score: 92.2
+    evidence: "PyPI awslabs.aws-serverless-mcp-server 0.2.4: 26404 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: aws-bedrock-kb-retrieval
+  name: "AWS Bedrock KB Retrieval"
+  maintainer: "AWS Labs"
+  official: true
+  category: ai-ml
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.bedrock-kb-retrieval-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 22190
+    github_stars: 10004
+    score: 91.5
+    evidence: "PyPI awslabs.bedrock-kb-retrieval-mcp-server 1.1.3: 22190 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: next-devtools
+  name: "Next.js DevTools"
+  maintainer: Vercel
+  official: true
+  category: dev-tools
+  homepage: https://github.com/vercel/next-devtools-mcp
+  repo: https://github.com/vercel/next-devtools-mcp
+  transport: stdio
+  launch:
+    npm: next-devtools-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 244644
+    github_stars: 836
+    score: 91.1
+    evidence: "npm next-devtools-mcp@0.4.2: 244,644 downloads last week; GitHub vercel/next-devtools-mcp 836 stars, last push 2026-11-28; listed in official MCP Registry as io.github.vercel/next-devtools-mcp"
+- id: exa
+  name: Exa
+  maintainer: Exa
+  official: true
+  category: search-web
+  homepage: https://docs.exa.ai/reference/exa-mcp
+  repo: https://github.com/exa-labs/exa-mcp-server
+  transport: stdio
+  launch:
+    npm: exa-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [EXA_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 37148
+    github_stars: 5309
+    score: 91.0
+    evidence: "npm exa-mcp-server@3.5.1: 37,148 downloads last week; GitHub exa-labs/exa-mcp-server 5,309 stars, last push 2026-12-02"
+- id: aws-eks
+  name: "AWS EKS"
+  maintainer: "AWS Labs"
+  official: true
+  category: cloud-infra
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.eks-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 17344
+    github_stars: 10004
+    score: 90.4
+    evidence: "PyPI awslabs.eks-mcp-server 0.2.5: 17344 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: google-analytics
+  name: "Google Analytics"
+  maintainer: Google
+  official: true
+  category: observability
+  homepage: https://github.com/googleanalytics/google-analytics-mcp
+  repo: https://github.com/googleanalytics/google-analytics-mcp
+  transport: stdio
+  launch:
+    pypi: analytics-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 39539
+    github_stars: 3945
+    score: 89.9
+    evidence: "PyPI analytics-mcp 1.1.1: 39539 downloads last week; GitHub googleanalytics/google-analytics-mcp 3,945 stars, last push 2026-12-07"
+- id: serena
+  name: Serena
+  maintainer: oraios
+  official: false
+  category: dev-tools
+  homepage: https://github.com/oraios/serena
+  repo: https://github.com/oraios/serena
+  transport: stdio
+  launch:
+    pypi: serena-agent
+  args: [start-mcp-server]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 30692
+    github_stars: 32041
+    score: 89.9
+    evidence: "PyPI serena-agent 2.1.0: 30692 downloads last week; GitHub oraios/serena 32,041 stars, last push 2026-12-04"
+- id: nx
+  name: Nx
+  maintainer: Nx
+  official: true
+  category: dev-tools
+  homepage: https://github.com/nrwl/nx-console
+  repo: https://github.com/nrwl/nx-console
+  transport: stdio
+  launch:
+    npm: nx-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 102308
+    github_stars: 1417
+    score: 89.6
+    evidence: "npm nx-mcp@0.25.4: 102,308 downloads last week; GitHub nrwl/nx-console 1,417 stars, last push 2026-12-07; listed in official MCP Registry as io.github.nrwl/nx-mcp"
+- id: mobile-mcp
+  name: "Mobile MCP"
+  maintainer: "Mobile Next"
+  official: false
+  category: browser-automation
+  homepage: https://github.com/mobile-next/mobile-mcp
+  repo: https://github.com/mobile-next/mobile-mcp
+  transport: stdio
+  launch:
+    npm: "@mobilenext/mobile-mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 65111
+    github_stars: 11176
+    score: 88.6
+    evidence: "npm @mobilenext/mobile-mcp@1.0.21: 65,111 downloads last week; GitHub mobile-next/mobile-mcp 11,176 stars, last push 2026-12-06; listed in official MCP Registry as io.github.mobile-next/mobile-mcp"
+- id: aws-ecs
+  name: "AWS ECS"
+  maintainer: "AWS Labs"
+  official: true
+  category: cloud-infra
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.ecs-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 11128
+    github_stars: 10004
+    score: 88.5
+    evidence: "PyPI awslabs.ecs-mcp-server 0.1.39: 11128 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: postgres-mcp
+  name: "Postgres MCP Pro"
+  maintainer: crystaldba
+  official: false
+  category: database
+  homepage: https://github.com/crystaldba/postgres-mcp
+  repo: https://github.com/crystaldba/postgres-mcp
+  transport: stdio
+  launch:
+    pypi: postgres-mcp
+  args: []
+  auth: api-key
+  auth_env: [DATABASE_URI]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 140562
+    github_stars: 3525
+    score: 87.0
+    evidence: "PyPI postgres-mcp 0.3.0: 140562 downloads last week; GitHub crystaldba/postgres-mcp 3,525 stars, last push 2026-11-30"
+- id: clickhouse
+  name: ClickHouse
+  maintainer: ClickHouse
+  official: true
+  category: database
+  homepage: https://github.com/ClickHouse/mcp-clickhouse
+  repo: https://github.com/ClickHouse/mcp-clickhouse
+  transport: stdio
+  launch:
+    pypi: mcp-clickhouse
+  args: []
+  auth: api-key
+  auth_env: [CLICKHOUSE_HOST, CLICKHOUSE_USER, CLICKHOUSE_PASSWORD]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 83042
+    github_stars: 922
+    score: 86.8
+    evidence: "PyPI mcp-clickhouse 0.9.0: 83042 downloads last week; GitHub ClickHouse/mcp-clickhouse 922 stars, last push 2026-12-07; listed in official MCP Registry as io.github.ClickHouse/mcp-clickhouse"
+- id: xcodebuild
+  name: XcodeBuildMCP
+  maintainer: "Sentry / Cameron Cooke"
+  official: false
+  category: dev-tools
+  homepage: https://github.com/getsentry/MobileBuildMCP
+  repo: https://github.com/getsentry/MobileBuildMCP
+  transport: stdio
+  launch:
+    npm: xcodebuildmcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 70346
+    github_stars: 6631
+    score: 86.7
+    evidence: "npm xcodebuildmcp@2.7.0: 70,346 downloads last week; GitHub getsentry/MobileBuildMCP 6,631 stars, last push 2026-12-07; listed in official MCP Registry as com.xcodebuildmcp/XcodeBuildMCP"
+- id: tavily
+  name: Tavily
+  maintainer: Tavily
+  official: true
+  category: search-web
+  homepage: https://docs.tavily.com/documentation/mcp
+  repo: https://github.com/tavily-ai/tavily-mcp
+  transport: stdio
+  launch:
+    npm: tavily-mcp
+  args: []
+  auth: api-key
+  auth_env: [TAVILY_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 22415
+    github_stars: 2512
+    score: 85.5
+    evidence: "npm tavily-mcp@0.2.22: 22,415 downloads last week; GitHub tavily-ai/tavily-mcp 2,512 stars, last push 2026-11-18; listed in official MCP Registry as io.github.tavily-ai/tavily-mcp"
+- id: aws-dynamodb
+  name: "AWS DynamoDB"
+  maintainer: "AWS Labs"
+  official: true
+  category: database
+  homepage: https://awslabs.github.io/mcp/
+  repo: https://github.com/awslabs/mcp
+  transport: stdio
+  launch:
+    pypi: awslabs.dynamodb-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AWS_PROFILE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 5430
+    github_stars: 10004
+    score: 85.4
+    evidence: "PyPI awslabs.dynamodb-mcp-server 2.1.11: 5430 downloads last week; GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: chroma
+  name: Chroma
+  maintainer: Chroma
+  official: true
+  category: database
+  homepage: https://github.com/chroma-core/chroma-mcp
+  repo: https://github.com/chroma-core/chroma-mcp
+  transport: stdio
+  launch:
+    pypi: chroma-mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 88201
+    github_stars: 605
+    score: 85.3
+    evidence: "PyPI chroma-mcp 0.2.6: 88201 downloads last week; GitHub chroma-core/chroma-mcp 605 stars, last push 2025-09-17"
+- id: brightdata
+  name: "Bright Data"
+  maintainer: "Bright Data"
+  official: true
+  category: search-web
+  homepage: https://github.com/brightdata/brightdata-mcp
+  repo: https://github.com/brightdata/brightdata-mcp
+  transport: stdio
+  launch:
+    npm: "@brightdata/mcp"
+  args: []
+  auth: api-key
+  auth_env: [API_TOKEN]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 17758
+    github_stars: 2803
+    score: 85.0
+    evidence: "npm @brightdata/mcp@4.12.0: 17,758 downloads last week; GitHub brightdata/brightdata-mcp 2,803 stars, last push 2026-12-06"
+- id: brave-search
+  name: "Brave Search"
+  maintainer: Brave
+  official: true
+  category: search-web
+  homepage: https://brave.com/search/api/
+  repo: https://github.com/brave/brave-search-mcp-server
+  transport: stdio
+  launch:
+    npm: "@brave/brave-search-mcp-server"
+  args: []
+  auth: api-key
+  auth_env: [BRAVE_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 28826
+    github_stars: 1621
+    score: 84.7
+    evidence: "npm @brave/brave-search-mcp-server@2.2.0: 28,826 downloads last week; GitHub brave/brave-search-mcp-server 1,621 stars, last push 2026-12-06; listed in official MCP Registry as io.github.brave/brave-search-mcp-server"
+- id: cloudflare
+  name: "Cloudflare API"
+  vendor: cloudflare
+  maintainer: Cloudflare
+  official: true
+  category: cloud-infra
+  homepage: https://github.com/cloudflare/mcp-server-cloudflare
+  repo: https://github.com/cloudflare/mcp-server-cloudflare
+  transport: remote
+  launch:
+    url: https://mcp.cloudflare.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: 4521
+    score: 84.5
+    evidence: "GitHub code search for the endpoint host/URL: 9,952 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; GitHub cloudflare/mcp-server-cloudflare 4,521 stars, last push 2026-10-22"
+- id: excel
+  name: Excel
+  maintainer: haris-musa
+  official: false
+  category: productivity
+  homepage: https://github.com/haris-musa/excel-mcp-server
+  repo: https://github.com/haris-musa/excel-mcp-server
+  transport: stdio
+  launch:
+    pypi: excel-mcp-server
+  args: [stdio]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 60168
+    github_stars: 4413
+    score: 84.2
+    evidence: "PyPI excel-mcp-server 2.3.9: 60168 downloads last week; GitHub haris-musa/excel-mcp-server 4,413 stars, last push 2026-12-07; listed in official MCP Registry as io.github.haris-musa/excel-mcp-server"
+- id: svelte
+  name: Svelte
+  maintainer: Svelte
+  official: true
+  category: dev-tools
+  homepage: https://github.com/sveltejs/ai-tools
+  repo: https://github.com/sveltejs/ai-tools
+  transport: stdio
+  launch:
+    npm: "@sveltejs/mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 80878
+    github_stars: 351
+    score: 82.5
+    evidence: "npm @sveltejs/mcp@0.1.31: 80,878 downloads last week; GitHub sveltejs/ai-tools 351 stars, last push 2026-12-05"
+- id: browsermcp
+  name: "Browser MCP"
+  maintainer: BrowserMCP
+  official: false
+  category: browser-automation
+  homepage: https://browsermcp.io
+  repo: https://github.com/BrowserMCP/mcp
+  transport: stdio
+  launch:
+    npm: "@browsermcp/mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 22388
+    github_stars: 7461
+    score: 82.2
+    evidence: "npm @browsermcp/mcp@2.5.0: 22,388 downloads last week; GitHub BrowserMCP/mcp 7,461 stars, last push 2026-11-12"
+- id: aws-knowledge
+  name: "AWS Knowledge"
+  maintainer: AWS
+  official: true
+  category: docs-knowledge
+  homepage: https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server
+  repo: https://github.com/awslabs/mcp
+  transport: remote
+  launch:
+    url: https://knowledge-mcp.global.api.aws
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: 10004
+    score: 81.6
+    evidence: "GitHub code search for the endpoint host/URL: 2,292 matching files; vendor-hosted remote; unauthenticated probe HTTP 200 (initialize/tools list served without credentials); GitHub awslabs/mcp 10,004 stars, last push 2026-12-07"
+- id: microsoft-learn
+  name: "Microsoft Learn"
+  maintainer: Microsoft
+  official: true
+  category: docs-knowledge
+  homepage: https://learn.microsoft.com/training/support/mcp
+  repo: https://github.com/MicrosoftDocs/mcp
+  transport: remote
+  launch:
+    url: https://learn.microsoft.com/api/mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: 2034
+    score: 81.4
+    evidence: "GitHub code search for the endpoint host/URL: 10,656 matching files; vendor-hosted remote; unauthenticated probe HTTP 200 (initialize/tools list served without credentials); GitHub MicrosoftDocs/mcp 2,034 stars, last push 2026-11-13"
+- id: kubernetes-containers
+  name: "Kubernetes (containers org)"
+  maintainer: containers
+  official: false
+  category: cloud-infra
+  homepage: https://github.com/containers/kubernetes-mcp-server
+  repo: https://github.com/containers/kubernetes-mcp-server
+  transport: stdio
+  launch:
+    npm: kubernetes-mcp-server
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 55893
+    github_stars: 2306
+    score: 81.1
+    evidence: "npm kubernetes-mcp-server@0.2.0: 55,893 downloads last week; GitHub containers/kubernetes-mcp-server 2,306 stars, last push 2026-12-08; listed in official MCP Registry as io.github.containers/kubernetes-mcp-server"
+- id: cloudflare-docs
+  name: "Cloudflare Docs"
+  vendor: cloudflare
+  maintainer: Cloudflare
+  official: true
+  category: docs-knowledge
+  homepage: https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/
+  repo: https://github.com/cloudflare/mcp-server-cloudflare
+  transport: remote
+  launch:
+    url: https://docs.mcp.cloudflare.com/mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: 4521
+    score: 81.0
+    evidence: "GitHub code search for the endpoint host/URL: 4,448 matching files; vendor-hosted remote; unauthenticated probe HTTP 200 (initialize/tools list served without credentials); GitHub cloudflare/mcp-server-cloudflare 4,521 stars, last push 2026-10-22; listed in official MCP Registry as com.cloudflare.mcp/mcp"
+- id: gcloud
+  name: gcloud
+  maintainer: Google
+  official: true
+  category: cloud-infra
+  homepage: https://github.com/googleapis/gcloud-mcp
+  repo: https://github.com/googleapis/gcloud-mcp
+  transport: stdio
+  launch:
+    npm: "@google-cloud/gcloud-mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 20625
+    github_stars: 962
+    score: 81.0
+    evidence: "npm @google-cloud/gcloud-mcp@0.5.3: 20,625 downloads last week; GitHub googleapis/gcloud-mcp 962 stars, last push 2026-10-17"
+- id: executeautomation-playwright
+  name: "ExecuteAutomation Playwright"
+  maintainer: executeautomation
+  official: false
+  category: browser-automation
+  homepage: https://github.com/executeautomation/mcp-playwright
+  repo: https://github.com/executeautomation/mcp-playwright
+  transport: stdio
+  launch:
+    npm: "@executeautomation/playwright-mcp-server"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 11822
+    github_stars: 5686
+    score: 78.3
+    evidence: "npm @executeautomation/playwright-mcp-server@1.0.12: 11,822 downloads last week; GitHub executeautomation/mcp-playwright 5,686 stars, last push 2025-12-13"
+- id: cloudflare-bindings
+  name: "Cloudflare Workers Bindings"
+  vendor: cloudflare
+  maintainer: Cloudflare
+  official: true
+  category: cloud-infra
+  homepage: https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/
+  repo: https://github.com/cloudflare/mcp-server-cloudflare
+  transport: remote
+  launch:
+    url: https://bindings.mcp.cloudflare.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: 4521
+    score: 77.6
+    evidence: "GitHub code search for the endpoint host/URL: 2,024 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; GitHub cloudflare/mcp-server-cloudflare 4,521 stars, last push 2026-10-22; listed in official MCP Registry as com.cloudflare.mcp/mcp"
+- id: qdrant
+  name: Qdrant
+  maintainer: Qdrant
+  official: true
+  category: database
+  homepage: https://github.com/qdrant/mcp-server-qdrant
+  repo: https://github.com/qdrant/mcp-server-qdrant
+  transport: stdio
+  launch:
+    pypi: mcp-server-qdrant
+  args: []
+  auth: api-key
+  auth_env: [QDRANT_URL]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 5573
+    github_stars: 1585
+    score: 77.5
+    evidence: "PyPI mcp-server-qdrant 0.8.1: 5573 downloads last week; GitHub qdrant/mcp-server-qdrant 1,585 stars, last push 2026-12-04"
+- id: neo4j-cypher
+  name: "Neo4j Cypher"
+  maintainer: Neo4j
+  official: true
+  category: database
+  homepage: https://github.com/neo4j-contrib/mcp-neo4j
+  repo: https://github.com/neo4j-contrib/mcp-neo4j
+  transport: stdio
+  launch:
+    pypi: mcp-neo4j-cypher
+  args: []
+  auth: api-key
+  auth_env: [NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 8979
+    github_stars: 996
+    score: 77.5
+    evidence: "PyPI mcp-neo4j-cypher 0.6.0: 8979 downloads last week; GitHub neo4j-contrib/mcp-neo4j 996 stars, last push 2026-09-09; listed in official MCP Registry as io.github.neo4j-contrib/mcp-neo4j-cypher"
+- id: resend
+  name: Resend
+  maintainer: Resend
+  official: true
+  category: communication
+  homepage: https://github.com/resend/resend-mcp
+  repo: https://github.com/resend/resend-mcp
+  transport: stdio
+  launch:
+    npm: resend-mcp
+  args: []
+  auth: api-key
+  auth_env: [RESEND_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 14867
+    github_stars: 589
+    score: 77.4
+    evidence: "npm resend-mcp@2.31.0: 14,867 downloads last week; GitHub resend/resend-mcp 589 stars, last push 2026-12-07"
+- id: cloudflare-observability
+  name: "Cloudflare Observability"
+  vendor: cloudflare
+  maintainer: Cloudflare
+  official: true
+  category: observability
+  homepage: https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/
+  repo: https://github.com/cloudflare/mcp-server-cloudflare
+  transport: remote
+  launch:
+    url: https://observability.mcp.cloudflare.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: 4521
+    score: 77.2
+    evidence: "GitHub code search for the endpoint host/URL: 1,856 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; GitHub cloudflare/mcp-server-cloudflare 4,521 stars, last push 2026-10-22; listed in official MCP Registry as com.cloudflare.mcp/mcp"
+- id: kubernetes-flux159
+  name: "Kubernetes (Flux159)"
+  maintainer: Flux159
+  official: false
+  category: cloud-infra
+  homepage: https://github.com/Flux159/mcp-server-kubernetes
+  repo: https://github.com/Flux159/mcp-server-kubernetes
+  transport: stdio
+  launch:
+    npm: mcp-server-kubernetes
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 30768
+    github_stars: 1615
+    score: 77.0
+    evidence: "npm mcp-server-kubernetes@4.2.5: 30,768 downloads last week; GitHub Flux159/mcp-server-kubernetes 1,615 stars, last push 2026-12-07"
+- id: duckduckgo
+  name: "DuckDuckGo Search"
+  maintainer: nickclyde
+  official: false
+  category: search-web
+  homepage: https://github.com/nickclyde/duckduckgo-mcp-server
+  repo: https://github.com/nickclyde/duckduckgo-mcp-server
+  transport: stdio
+  launch:
+    pypi: duckduckgo-mcp-server
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 26227
+    github_stars: 1601
+    score: 76.2
+    evidence: "PyPI duckduckgo-mcp-server 0.7.0: 26227 downloads last week; GitHub nickclyde/duckduckgo-mcp-server 1,601 stars, last push 2026-09-04"
+- id: netlify
+  name: Netlify
+  maintainer: Netlify
+  official: true
+  category: cloud-infra
+  homepage: https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/
+  repo: https://github.com/netlify/netlify-mcp
+  transport: stdio
+  launch:
+    npm: "@netlify/mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 77386
+    github_stars: 75
+    score: 75.7
+    evidence: "npm @netlify/mcp@1.22.1: 77,386 downloads last week; GitHub netlify/netlify-mcp 75 stars, last push 2026-12-07"
+- id: launchdarkly
+  name: LaunchDarkly
+  maintainer: LaunchDarkly
+  official: true
+  category: dev-tools
+  homepage: https://github.com/launchdarkly/mcp-server
+  repo: https://github.com/launchdarkly/mcp-server
+  transport: stdio
+  launch:
+    npm: "@launchdarkly/mcp-server"
+  args: [start]
+  auth: api-key
+  auth_env: [LAUNCHDARKLY_ACCESS_TOKEN]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 210475
+    github_stars: 27
+    score: 75.7
+    evidence: "npm @launchdarkly/mcp-server@0.7.2: 210,475 downloads last week; GitHub launchdarkly/mcp-server 27 stars, last push 2026-12-08"
+- id: motherduck
+  name: "MotherDuck DuckDB"
+  maintainer: MotherDuck
+  official: true
+  category: database
+  homepage: https://github.com/motherduckdb/mcp-server-motherduck
+  repo: https://github.com/motherduckdb/mcp-server-motherduck
+  transport: stdio
+  launch:
+    pypi: mcp-server-motherduck
+  args: ["--db-path", ":memory:"]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 9026
+    github_stars: 547
+    score: 74.9
+    evidence: "PyPI mcp-server-motherduck 1.1.1: 9026 downloads last week; GitHub motherduckdb/mcp-server-motherduck 547 stars, last push 2026-11-14; listed in official MCP Registry as io.github.motherduckdb/mcp-server-motherduck"
+- id: mysql
+  name: "MySQL (designcomputer)"
+  maintainer: designcomputer
+  official: false
+  category: database
+  homepage: https://github.com/designcomputer/mysql_mcp_server
+  repo: https://github.com/designcomputer/mysql_mcp_server
+  transport: stdio
+  launch:
+    pypi: mysql_mcp_server
+  args: []
+  auth: api-key
+  auth_env: [MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 19697
+    github_stars: 1425
+    score: 74.5
+    evidence: "PyPI mysql_mcp_server 0.4.5: 19697 downloads last week; GitHub designcomputer/mysql_mcp_server 1,425 stars, last push 2026-10-28"
+- id: mui
+  name: MUI
+  maintainer: MUI
+  official: true
+  category: dev-tools
+  homepage: https://github.com/mui/mui-public
+  repo: https://github.com/mui/mui-public
+  transport: stdio
+  launch:
+    npm: "@mui/mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 22390
+    github_stars: 108
+    score: 71.9
+    evidence: "npm @mui/mcp@0.1.11: 22,390 downloads last week; GitHub mui/mui-public 108 stars, last push 2026-12-07"
+- id: obsidian
+  name: Obsidian
+  maintainer: MarkusPfundstein
+  official: false
+  category: docs-knowledge
+  homepage: https://github.com/MarkusPfundstein/mcp-obsidian
+  repo: https://github.com/MarkusPfundstein/mcp-obsidian
+  transport: stdio
+  launch:
+    pypi: mcp-obsidian
+  args: []
+  auth: api-key
+  auth_env: [OBSIDIAN_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 3164
+    github_stars: 4570
+    score: 71.6
+    evidence: "PyPI mcp-obsidian 0.2.3: 3164 downloads last week; GitHub MarkusPfundstein/mcp-obsidian 4,570 stars, last push 2026-08-31; listed in official MCP Registry as io.github.moreno-omar/mcp-obsidian"
+- id: redis
+  name: Redis
+  maintainer: Redis
+  official: true
+  category: database
+  homepage: https://github.com/redis/mcp-redis
+  repo: https://github.com/redis/mcp-redis
+  transport: stdio
+  launch:
+    pypi: redis-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [REDIS_HOST]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 3221
+    github_stars: 646
+    score: 71.2
+    evidence: "PyPI redis-mcp-server 0.5.1: 3221 downloads last week; GitHub redis/mcp-redis 646 stars, last push 2026-12-07"
+- id: mapbox
+  name: Mapbox
+  maintainer: Mapbox
+  official: true
+  category: dev-tools
+  homepage: https://github.com/mapbox/mcp-server
+  repo: https://github.com/mapbox/mcp-server
+  transport: stdio
+  launch:
+    npm: "@mapbox/mcp-server"
+  args: []
+  auth: api-key
+  auth_env: [MAPBOX_ACCESS_TOKEN]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 4692
+    github_stars: 377
+    score: 70.5
+    evidence: "npm @mapbox/mcp-server@0.19.0: 4,692 downloads last week; GitHub mapbox/mcp-server 377 stars, last push 2026-12-07"
+- id: auth0
+  name: Auth0
+  maintainer: Okta
+  official: true
+  category: security
+  homepage: https://github.com/auth0/auth0-mcp-server
+  repo: https://github.com/auth0/auth0-mcp-server
+  transport: stdio
+  launch:
+    npm: "@auth0/auth0-mcp-server"
+  args: [run]
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 9803
+    github_stars: 125
+    score: 68.9
+    evidence: "npm @auth0/auth0-mcp-server@0.1.0-beta.19: 9,803 downloads last week; GitHub auth0/auth0-mcp-server 125 stars, last push 2026-12-07"
+- id: heroku
+  name: Heroku
+  maintainer: Heroku
+  official: true
+  category: cloud-infra
+  homepage: https://github.com/heroku/heroku-mcp-server
+  repo: https://github.com/heroku/heroku-mcp-server
+  transport: stdio
+  launch:
+    npm: "@heroku/mcp-server"
+  args: []
+  auth: api-key
+  auth_env: [HEROKU_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 9924
+    github_stars: 83
+    score: 67.2
+    evidence: "npm @heroku/mcp-server@1.2.15: 9,924 downloads last week; GitHub heroku/heroku-mcp-server 83 stars, last push 2026-12-08"
+- id: pinecone
+  name: Pinecone
+  maintainer: Pinecone
+  official: true
+  category: database
+  homepage: https://github.com/pinecone-io/pinecone-mcp
+  repo: https://github.com/pinecone-io/pinecone-mcp
+  transport: stdio
+  launch:
+    npm: "@pinecone-database/mcp"
+  args: []
+  auth: api-key
+  auth_env: [PINECONE_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 8581
+    github_stars: 72
+    score: 66.0
+    evidence: "npm @pinecone-database/mcp@0.4.0: 8,581 downloads last week; GitHub pinecone-io/pinecone-mcp 72 stars, last push 2026-12-07"
+- id: contentful
+  name: Contentful
+  maintainer: Contentful
+  official: true
+  category: docs-knowledge
+  homepage: https://github.com/contentful/contentful-mcp-server
+  repo: https://github.com/contentful/contentful-mcp-server
+  transport: stdio
+  launch:
+    npm: "@contentful/mcp-server"
+  args: []
+  auth: api-key
+  auth_env: [CONTENTFUL_MANAGEMENT_ACCESS_TOKEN]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 7013
+    github_stars: 64
+    score: 64.6
+    evidence: "npm @contentful/mcp-server@1.24.9: 7,013 downloads last week; GitHub contentful/contentful-mcp-server 64 stars, last push 2026-12-07"
+- id: twilio
+  name: Twilio
+  maintainer: Twilio
+  official: true
+  category: communication
+  homepage: https://github.com/twilio-labs/mcp
+  repo: https://github.com/twilio-labs/mcp
+  transport: stdio
+  launch:
+    npm: "@twilio-alpha/mcp"
+  args: []
+  auth: api-key
+  auth_env: [TWILIO_ACCOUNT_SID]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 3764
+    github_stars: 115
+    score: 64.4
+    evidence: "npm @twilio-alpha/mcp@0.7.0: 3,764 downloads last week; GitHub twilio-labs/mcp 115 stars, last push 2026-02-14"
+- id: prometheus
+  name: Prometheus
+  maintainer: pab1it0
+  official: false
+  category: observability
+  homepage: https://github.com/pab1it0/prometheus-mcp-server
+  repo: https://github.com/pab1it0/prometheus-mcp-server
+  transport: stdio
+  launch:
+    pypi: prometheus-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [PROMETHEUS_URL]
+  mode: requires-login
+  enabled: true
+  popularity:
+    pypi_weekly: 4316
+    github_stars: 527
+    score: 63.6
+    evidence: "PyPI prometheus-mcp-server 1.6.2: 4316 downloads last week; GitHub pab1it0/prometheus-mcp-server 527 stars, last push 2026-11-14"
+- id: airtable
+  name: Airtable
+  maintainer: domdomegg
+  official: false
+  category: productivity
+  homepage: https://github.com/domdomegg/airtable-mcp-server
+  repo: https://github.com/domdomegg/airtable-mcp-server
+  transport: stdio
+  launch:
+    npm: airtable-mcp-server
+  args: []
+  auth: api-key
+  auth_env: [AIRTABLE_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    npm_weekly: 4890
+    github_stars: 456
+    score: 63.5
+    evidence: "npm airtable-mcp-server@1.14.0: 4,890 downloads last week; GitHub domdomegg/airtable-mcp-server 456 stars, last push 2026-12-06; listed in official MCP Registry as io.github.domdomegg/airtable-mcp-server"
+- id: shopify-dev
+  name: "Shopify Dev"
+  maintainer: Shopify
+  official: true
+  category: payments-commerce
+  homepage: https://shopify.dev/docs/apps/build/devmcp
+  repo: null
+  transport: stdio
+  launch:
+    npm: "@shopify/dev-mcp"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 124337
+    github_stars: null
+    score: 58.9
+    evidence: "npm @shopify/dev-mcp@1.19.3: 124,337 downloads last week"
+- id: deepwiki
+  name: DeepWiki
+  maintainer: Cognition
+  official: true
+  category: docs-knowledge
+  homepage: https://docs.devin.ai/work-with-devin/deepwiki-mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.deepwiki.com/mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 56.7
+    evidence: "GitHub code search for the endpoint host/URL: 74,240 matching files; vendor-hosted remote; unauthenticated probe HTTP 200 (initialize/tools list served without credentials)"
+- id: linear
+  name: Linear
+  maintainer: Linear
+  official: true
+  category: project-management
+  homepage: https://linear.app/docs/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.linear.app/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 53.2
+    evidence: "GitHub code search for the endpoint host/URL: 33,408 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as app.linear/linear"
+- id: notion
+  name: Notion
+  maintainer: Notion
+  official: true
+  category: docs-knowledge
+  homepage: https://developers.notion.com/docs/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.notion.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: "Notion (local)"
+      transport: stdio
+      launch:
+        npm: "@notionhq/notion-mcp-server"
+      args: []
+      auth: api-key
+      auth_env: [NOTION_TOKEN]
+  popularity:
+    registry: true
+    github_stars: null
+    score: 51.2
+    evidence: "GitHub code search for the endpoint host/URL: 20,800 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.notion/mcp"
+- id: atlassian-rovo
+  name: "Atlassian Rovo"
+  maintainer: Atlassian
+  official: true
+  category: project-management
+  homepage: https://www.atlassian.com/platform/remote-mcp-server
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.atlassian.com/v1/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 49.8
+    evidence: "GitHub code search for the endpoint host/URL: 15,184 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.atlassian/atlassian-mcp-server"
+- id: figma
+  name: "Figma (remote)"
+  maintainer: Figma
+  official: true
+  category: dev-tools
+  homepage: https://help.figma.com/hc/en-us/articles/32132100833559
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.figma.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 49.4
+    evidence: "GitHub code search for the endpoint host/URL: 13,888 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.figma.mcp/mcp"
+- id: sentry
+  name: Sentry
+  maintainer: Sentry
+  official: true
+  category: observability
+  homepage: https://docs.sentry.io/product/sentry-mcp/
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.sentry.dev/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: "Sentry (local)"
+      transport: stdio
+      launch:
+        npm: "@sentry/mcp-server"
+      args: []
+      auth: api-key
+      auth_env: [SENTRY_ACCESS_TOKEN]
+  popularity:
+    registry: true
+    github_stars: null
+    score: 49.3
+    evidence: "GitHub code search for the endpoint host/URL: 13,536 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as io.github.getsentry/sentry-mcp"
+- id: supabase
+  name: Supabase
+  maintainer: Supabase
+  official: true
+  category: database
+  homepage: https://supabase.com/docs/guides/getting-started/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.supabase.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: "Supabase (local)"
+      transport: stdio
+      launch:
+        npm: "@supabase/mcp-server-supabase"
+      args: []
+      auth: api-key
+      auth_env: [SUPABASE_ACCESS_TOKEN]
+  popularity:
+    registry: true
+    github_stars: null
+    score: 49.2
+    evidence: "GitHub code search for the endpoint host/URL: 13,328 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.supabase/mcp"
+- id: slack
+  name: Slack
+  maintainer: Slack
+  official: true
+  category: communication
+  homepage: https://docs.slack.dev/ai/mcp-server
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.slack.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 47.1
+    evidence: "GitHub code search for the endpoint host/URL: 8,192 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: stripe-remote
+  name: "Stripe (remote)"
+  maintainer: Stripe
+  official: true
+  category: payments-commerce
+  homepage: https://docs.stripe.com/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.stripe.com
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 46.8
+    evidence: "GitHub code search for the endpoint host/URL: 7,616 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.stripe/mcp"
+- id: vercel
+  name: Vercel
+  maintainer: Vercel
+  official: true
+  category: cloud-infra
+  homepage: https://vercel.com/docs/mcp/vercel-mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.vercel.com
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 45.4
+    evidence: "GitHub code search for the endpoint host/URL: 5,536 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: asana
+  name: Asana
+  maintainer: Asana
+  official: true
+  category: project-management
+  homepage: https://developers.asana.com/docs/using-asanas-mcp-server
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.asana.com/v2/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 45.1
+    evidence: "GitHub code search for the endpoint host/URL: 5,160 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: huggingface
+  name: "Hugging Face"
+  maintainer: "Hugging Face"
+  official: true
+  category: ai-ml
+  homepage: https://huggingface.co/settings/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://huggingface.co/mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 44.0
+    evidence: "GitHub code search for the endpoint host/URL: 3,972 matching files; vendor-hosted remote; unauthenticated probe HTTP 200 (initialize/tools list served without credentials); listed in official MCP Registry as co.huggingface/hf-mcp-server"
+- id: neon-remote
+  name: "Neon (remote)"
+  maintainer: Neon
+  official: true
+  category: database
+  homepage: https://neon.com/docs/ai/neon-mcp-server
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.neon.tech/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 43.9
+    evidence: "GitHub code search for the endpoint host/URL: 3,932 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.neon/mcp"
+- id: grafana
+  name: Grafana
+  maintainer: "Grafana Labs"
+  official: true
+  category: observability
+  homepage: https://github.com/grafana/mcp-grafana
+  repo: https://github.com/grafana/mcp-grafana
+  transport: stdio
+  launch:
+    docker: mcp/grafana
+  args: ["-t", stdio]
+  auth: api-key
+  auth_env: [GRAFANA_URL, GRAFANA_SERVICE_ACCOUNT_TOKEN]
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: 3740
+    score: 43.7
+    evidence: "Docker image launch; no download count collected; GitHub grafana/mcp-grafana 3,740 stars, last push 2026-12-07"
+- id: posthog
+  name: PostHog
+  maintainer: PostHog
+  official: true
+  category: observability
+  homepage: https://posthog.com/docs/model-context-protocol
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.posthog.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 42.8
+    evidence: "GitHub code search for the endpoint host/URL: 3,040 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.posthog/mcp"
+- id: zapier
+  name: Zapier
+  maintainer: Zapier
+  official: true
+  category: productivity
+  homepage: https://zapier.com/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.zapier.com/api/mcp/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 42.7
+    evidence: "GitHub code search for the endpoint host/URL: 2,944 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: canva
+  name: Canva
+  maintainer: Canva
+  official: true
+  category: productivity
+  homepage: https://mcp.canva.com/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.canva.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 42.3
+    evidence: "GitHub code search for the endpoint host/URL: 2,696 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.canva.mcp/mcp"
+- id: intercom
+  name: Intercom
+  maintainer: Intercom
+  official: true
+  category: crm-sales
+  homepage: https://mcp.intercom.com/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.intercom.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 41.6
+    evidence: "GitHub code search for the endpoint host/URL: 2,312 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: hubspot
+  name: HubSpot
+  maintainer: HubSpot
+  official: true
+  category: crm-sales
+  homepage: https://developers.hubspot.com/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.hubspot.com/
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: "HubSpot (local)"
+      transport: stdio
+      launch:
+        npm: "@hubspot/mcp-server"
+      args: []
+      auth: api-key
+      auth_env: [PRIVATE_APP_ACCESS_TOKEN]
+  popularity:
+    registry: false
+    github_stars: null
+    score: 41.3
+    evidence: "GitHub code search for the endpoint host/URL: 2,124 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: google-workspace-dev-docs
+  name: "Google Developer Knowledge"
+  maintainer: Google
+  official: true
+  category: docs-knowledge
+  homepage: https://developers.google.com/knowledge/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://developerknowledge.googleapis.com/mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 41.0
+    evidence: "GitHub code search for the endpoint host/URL: 1,986 matching files; vendor-hosted remote; unauthenticated probe HTTP 200 (initialize/tools list served without credentials); listed in official MCP Registry as com.googleapis.developerknowledge/mcp"
+- id: datadog
+  name: Datadog
+  maintainer: Datadog
+  official: true
+  category: observability
+  homepage: https://docs.datadoghq.com/bits_ai/mcp_server/
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.datadoghq.com/api/unstable/mcp-server/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 40.9
+    evidence: "GitHub code search for the endpoint host/URL: 1,966 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: render
+  name: Render
+  maintainer: Render
+  official: true
+  category: cloud-infra
+  homepage: https://render.com/docs/mcp-server
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.render.com/mcp
+  args: []
+  auth: api-key
+  auth_env: [RENDER_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 40.6
+    evidence: "GitHub code search for the endpoint host/URL: 1,828 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 (initialize/tools list served without credentials)"
+- id: pulumi
+  name: Pulumi
+  maintainer: Pulumi
+  official: true
+  category: cloud-infra
+  homepage: https://www.npmjs.com/package/@pulumi/mcp-server
+  repo: null
+  transport: stdio
+  launch:
+    npm: "@pulumi/mcp-server"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    npm_weekly: 1678
+    github_stars: null
+    score: 40.3
+    evidence: "npm @pulumi/mcp-server@0.2.0: 1,678 downloads last week"
+- id: paypal
+  name: PayPal
+  maintainer: PayPal
+  official: true
+  category: payments-commerce
+  homepage: https://docs.paypal.ai/developer/tools/ai/mcp-quickstart
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.paypal.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: "PayPal (local)"
+      transport: stdio
+      launch:
+        npm: "@paypal/mcp"
+      args: ["--tools=all"]
+      auth: api-key
+      auth_env: [PAYPAL_ACCESS_TOKEN, PAYPAL_ENVIRONMENT]
+  popularity:
+    registry: true
+    github_stars: null
+    score: 40.2
+    evidence: "GitHub code search for the endpoint host/URL: 1,672 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.paypal.mcp/mcp"
+- id: monday
+  name: monday.com
+  maintainer: monday.com
+  official: true
+  category: project-management
+  homepage: https://developer.monday.com/apps/docs/mondaycom-mcp-integration
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.monday.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: "monday.com (local)"
+      transport: stdio
+      launch:
+        npm: "@mondaydotcomorg/monday-api-mcp"
+      args: []
+      auth: api-key
+      auth_env: [MONDAY_TOKEN]
+  popularity:
+    registry: true
+    github_stars: null
+    score: 40.0
+    evidence: "GitHub code search for the endpoint host/URL: 1,590 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as com.monday/monday.com"
+- id: box-remote
+  name: "Box (remote)"
+  maintainer: Box
+  official: true
+  category: files-storage
+  homepage: https://developer.box.com/guides/box-mcp/
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.box.com
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: null
+    score: 38.6
+    evidence: "GitHub code search for the endpoint host/URL: 1,158 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata"
+- id: elastic
+  name: Elasticsearch
+  maintainer: Elastic
+  official: true
+  category: database
+  homepage: https://github.com/elastic/mcp-server-elasticsearch
+  repo: https://github.com/elastic/mcp-server-elasticsearch
+  transport: stdio
+  launch:
+    docker: docker.elastic.co/mcp/elasticsearch
+  args: [stdio]
+  auth: api-key
+  auth_env: [ES_URL, ES_API_KEY]
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: false
+    github_stars: 742
+    score: 36.7
+    evidence: "Docker image launch; no download count collected; GitHub elastic/mcp-server-elasticsearch 742 stars, last push 2026-12-07"
+- id: pagerduty-remote
+  name: "PagerDuty (remote)"
+  maintainer: PagerDuty
+  official: true
+  category: observability
+  homepage: https://developer.pagerduty.com/docs/mcp-server-integration-guide
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.pagerduty.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  popularity:
+    registry: true
+    github_stars: null
+    score: 36.6
+    evidence: "GitHub code search for the endpoint host/URL: 716 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as io.github.PagerDuty/pagerduty-mcp"

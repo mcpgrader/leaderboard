@@ -1,0 +1,29 @@
+name: Request a re-grade
+description: Ask for a server to be graded again, for example after you released a fix.
+title: "Re-grade: "
+labels: ["regrade"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Servers are probed at most once a day. A maintainer can start an extra run for one server.
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: The id from servers.yaml, or the link to the server's page on the leaderboard.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why a new grade is needed
+      description: For example the version you released and what it changes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: maintainer
+    attributes:
+      label: Your role
+      options:
+        - label: I maintain this server

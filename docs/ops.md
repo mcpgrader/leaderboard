@@ -1,0 +1,392 @@
+# Leaderboard operations design
+
+This document describes how the `mcpgrader/leaderboard` repository grades about 112 public MCP servers every day, stores the results, and publishes a static site. It is a design: nothing here is enabled until the approval gates in [Rollout](#rollout) are passed.
+
+## Approval gates
+
+Three actions need explicit approval from the maintainer before they happen. No workflow, script or contributor may do them on its own.
+
+1. **Repository or environment secrets.** None exist in phases 1 to 4. Adding any secret (for example a vendor API key) is a separate decision.
+2. **Enabling GitHub Pages** and the first deploy to it.
+3. **The first scheduled run.** The `schedule:` trigger is not in any workflow file until the phase 4 pull request adds it.
+
+Repository settings (branch rulesets, Actions settings) are changed by the maintainer by hand. Workflows never change settings.
+
+## Goal and scope
+
+In scope:
+- A daily, unattended grade of every enabled server that can be graded without credentials.
+- Stored state per server: latest snapshot and report, last checked, last changed, detected version, tools/list hash, grade history.
+- A static site built with `mcpgrader site` from that state.
+- A maintainer path: request a re-grade, dispute a finding, add, remove or opt out.
+
+Out of scope:
+- Calling tools. mcpgrader never sends `tools/call` here: there is no `--config` and so no `[[probe.fixture]]`.
+- Building mcpgrader from source. The repository installs a released binary.
+- Docker-launched servers (3 entries, all `api-key`). They need a Docker daemon inside the sandbox. They are listed, not run.
+- Holding user OAuth tokens.
+
+Done means: a scheduled run grades the enabled servers, commits state to the `data` branch, and (after approval) deploys the site, with no secrets and no write permission in any job that runs third-party code.
+
+## Repository layout
+
+### `main` branch (code and source list, protected)
+
+```
+servers.yaml                 source list (human-edited, PRs only)
+SOURCES.md                   how the list was built
+POLICY.md                    published policy (findings, disputes, opt-out)
+mcpgrader.version            pinned release tag and sha256 of the linux x86_64 asset
+schema/servers.schema.json   JSON Schema for servers.yaml
+scripts/plan.py              servers.yaml -> matrix with pinned versions
+scripts/stage.py             one-server batch TOML for a matrix entry
+scripts/aggregate.py         validate artifacts, update state, write history
+scripts/validate.py          schema plus cross-field rules for servers.yaml
+submissions/<id>/<date>.json maintainer-submitted snapshots (see Auth)
+.github/workflows/           ci.yml, daily.yml, grade-one.yml (reusable)
+.github/ISSUE_TEMPLATE/      issue forms
+docs/ops.md                  this document
+```
+
+Scripts use Python 3 from the runner with PyYAML installed from a hashed requirements file. They never import anything from an artifact directory.
+
+### `servers.yaml` changes
+
+The draft holds `last_checked`, `last_changed` and `detected_version` as `null`. Remove them: state lives on the `data` branch, and writing it to `main` would need a bot PR every day. Add these fields:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | `false` keeps the entry listed but never run |
+| `opted_out` | `false` | The maintainer opted out. Requires `enabled: false`. CI rejects a new entry with the same id, package or URL |
+| `paused_reason` | none | Short public text shown when `enabled: false` |
+| `mode` | from `auth` | `probe` (auth none), `anonymous` (graded without credentials), `snapshot` (needs a submitted snapshot) |
+| `bin` | package name | Executable name when it differs from the package name |
+| `network` | `false` | `true` lets the stdio server reach the network while it is graded. Reviewed per entry |
+| `install_scripts` | `false` | `true` allows npm install scripts or PyPI source builds. Reviewed per entry |
+| `anonymous_env` | none | Placeholder variables for `anonymous` servers that refuse to start without them, value `mcpgrader-no-credentials` |
+| `vendor` | none | Groups rows of one vendor on the site (see open questions) |
+
+### `data` branch (state, written only by the aggregate job)
+
+An orphan branch, so its history never mixes with code:
+
+```
+data/meta.json                       last run: date, run id, mcpgrader version, rule versions
+data/servers/index.json              batch index (input to `mcpgrader site`)
+data/servers/<id>/snapshot.json      latest snapshot, stderr_tail blanked
+data/servers/<id>/report.json        report from the pinned mcpgrader
+data/servers/<id>/report.md
+data/servers/<id>/error.txt          only while the last probe failed
+data/servers/<id>/state.json         see below
+data/servers/<id>/history.jsonl      one line per run
+```
+
+`data/servers` is a valid batch directory, so `mcpgrader batch --regrade data/servers` and `mcpgrader site data/servers` work on it directly.
+
+`state.json`:
+
+```json
+{"id":"playwright","status":"graded","source":"probe",
+ "last_checked":"2026-12-09","last_changed":"2026-12-09",
+ "detected_version":"0.0.86","server_version":"0.0.86",
+ "pinned":{"npm":"@playwright/mcp","version":"0.0.86","integrity":"sha512-..."},
+ "tools_hash":"sha256:...","grade":"B","score":84,
+ "mcpgrader":"0.2.0-alpha.8","rules":{"rubric":"..","security":"..","performance":"..","migration":".."},
+ "last_success":"2026-12-09","failing_since":null,
+ "reproduce":"npx -y mcpgrader@0.2.0-alpha.8 -- npx -y @playwright/mcp@0.0.86"}
+```
+
+`history.jsonl`, one compact line per run per server (about 150 bytes, so about 6 MB a year for 112 servers):
+
+```json
+{"d":"2026-12-09","v":"0.0.86","g":"B","s":84,"t":"3f9a1c2e","m":"0.2.0-alpha.8","src":"probe","st":"ok"}
+```
+
+`st` is `ok`, `fail`, `skip` or `regrade`. `t` is the first 8 hex characters of `tools_hash`.
+
+`snapshot.json`, `report.json` and `report.md` are rewritten only on a material change: a new detected version, a new tools hash, a new grade letter, a status change, or a new mcpgrader or rule version. Daily-only values (`last_checked`, score jitter) go to `state.json` and `history.jsonl`. This keeps diffs readable and the branch small.
+
+### Site output
+
+Built in the aggregate job into `site/` and uploaded as the Pages artifact. It is not committed anywhere. Pages serves it at `/leaderboard/`, so `--base-url /leaderboard/`.
+
+### Where the data lives: decision
+
+**Recommendation: a separate `data` branch.** Main requires pull requests and green CI. A daily bot PR does not fit that: a PR opened with `GITHUB_TOKEN` does not trigger workflows, so its required checks never report and it cannot merge. Making it work needs a GitHub App or a personal token (a secret), auto-merge, and a bypass on the ruleset, every day. A `data` branch keeps `main` fully protected and reviewable, needs only `contents: write` in one job, and is easy to roll back (`git revert` on the branch, or delete it and regrade). Its ruleset blocks force pushes and deletion; it does not require PRs.
+
+## Installing mcpgrader
+
+`mcpgrader.version` pins a tag and the sha256 of `mcpgrader-x86_64-unknown-linux-gnu.tar.gz`. Each job downloads `install.sh` from that tag (not from `main`), runs `install.sh --version <tag> --dir "$RUNNER_TEMP/bin"`, then checks the binary's archive against the pinned sha256. `install.sh` already checks the release's own `.sha256`; the pinned hash also protects against a replaced release asset. The GitHub Action is not used: it grades one server and posts PR comments, and has no `batch` mode.
+
+Bumping the pin is a PR. Its CI runs `batch --regrade` over a copy of the stored snapshots and puts a grade diff in the job summary, so rule changes are reviewed before they reach the site.
+
+## Daily workflow
+
+`daily.yml` has four jobs. Phase 2 has only `workflow_dispatch`; phase 4 adds the schedule.
+
+```yaml
+on:
+  schedule: [{cron: "0 6 * * *"}]     # added in phase 4 only
+  workflow_dispatch:
+    inputs:
+      ids: {type: string, default: ""}  # optional comma list, for re-grades
+      publish: {type: boolean, default: false}
+permissions: {}
+concurrency: {group: leaderboard-daily, cancel-in-progress: false}
+jobs:
+  plan:      # contents: read. Resolves versions, emits the matrix
+  grade:     # permissions: {}. uses ./.github/workflows/grade-one.yml, matrix, max-parallel 10
+  aggregate: # contents: write. needs [plan, grade], if: always() && plan succeeded
+  deploy:    # pages: write, id-token: write. environment github-pages
+```
+
+### 1. Plan (trusted, no third-party code)
+
+`scripts/plan.py` reads `servers.yaml` from `main` and keeps entries with `enabled: true` and `mode` `probe` or `anonymous`. For each it resolves and pins the version for this run:
+
+- npm: `npm view <pkg>@latest version dist.integrity deprecated --json`.
+- PyPI: `https://pypi.org/pypi/<pkg>/json`: `info.version`, the wheel sha256, and whether a wheel exists.
+- Docker: `docker buildx imagetools inspect` digest (recorded for listed entries, not run).
+- Remote: nothing to resolve. The detected version is `serverInfo.version` from the snapshot.
+
+The output is a JSON matrix of `{id, kind, package, version, integrity, url, bin, args, network, install_scripts, anonymous_env}`. The aggregate job reads this plan output, never the artifact, for anything it trusts.
+
+### 2. Grade (one job per server, untrusted)
+
+Recommendation: a per-server matrix job, each running `mcpgrader batch` on a one-server TOML. Rejected: one `batch --jobs N` job for everything (one bad package can affect every other server in the same VM and filesystem) and `snapshot` plus `check` per server (more glue, same result; `batch` already writes `snapshot.json`, `report.json`, `report.md`, `error.txt` and an index row with `errorKind`).
+
+Each matrix job runs on a fresh GitHub-hosted VM, which is the main isolation boundary. Steps:
+
+1. Check out `main` with `persist-credentials: false`. No `actions/cache`, and no `cache:` option on any setup action.
+2. Install the pinned mcpgrader binary.
+3. Prepare `/tmp/example/fs` and a one-commit git repository at `/tmp/example/repo` on the host (needed by the reference filesystem and git servers), mounted read-only.
+4. **Install container** (network on): `npm install --ignore-scripts --no-audit --no-fund --prefix /pkg <pkg>@<version>`, or `uv pip install --no-build --target /pkg <pkg>==<version>`. Only npm or uv runs here; package code does not, because install scripts and source builds are off unless `install_scripts: true`.
+5. `scripts/stage.py` writes the one-server TOML: `command` is the package's executable inside the container, `timeout = 90`, `args = { no_warmup = true }`. A remote gets `url` and `headers = { "User-Agent" = "mcpgrader-leaderboard/1 (+https://github.com/mcpgrader/leaderboard)" }`.
+6. **Grade container**, started with a plain `docker run` from a host step:
+
+```bash
+timeout 300 docker run --rm --network none --user 1001:1001 --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 2g --cpus 2 \
+  -v "$PKG:/pkg:ro" -v "$BIN:/opt/mcpgrader:ro" -v "$CFG:/cfg:ro" -v "$OUT:/out" \
+  -e HOME=/tmp "$IMAGE@$DIGEST" \
+  /opt/mcpgrader/mcpgrader --no-interactive batch /cfg/one.toml --out /out
+```
+
+   `--network none` applies to stdio servers unless `network: true`; remotes need the network but only mcpgrader runs in that container. Images (`node:22-bookworm-slim`, a Python 3.12 slim image) are pinned by digest. Exit 0 and 2 are accepted; anything else, or 124 from `timeout`, marks the server failed.
+7. Upload `out/<id>/` as artifact `grade-<id>`, retention 1 day.
+
+Settings: `permissions: {}`, no `secrets:` passed to the reusable workflow, `timeout-minutes: 12` per job, `fail-fast: false`.
+
+Why `docker run` and not a job `container:`: the runner mounts the host Docker socket into job containers, which gives the package root on the VM. A plain `docker run` without that mount keeps the package away from the runner process and its runtime token.
+
+Why the direct executable and not `npx -y`: `npx` downloads at start, which needs the network, and is warmed up (started twice). The executable path is not a package-manager command, so there is no warm-up and no second download. The public reproduce command still uses `npx -y <pkg>@<version>` or `uvx <pkg>==<version>`; the methodology says the leaderboard measures a pre-installed start.
+
+### 3. Change detection
+
+In the aggregate job, after the trusted regrade:
+
+- `tools_hash` = sha256 of the sorted `tools[].hash` values in the regenerated `report.json`. These are mcpgrader's canonical per-tool hashes (the ones `lock` uses), so no second canonicalisation is needed.
+- `detected_version` = the pinned package version, or `serverInfo.version` for a remote.
+- `last_checked` is set to today for every server that was probed. `last_changed` is set only when `detected_version` or `tools_hash` differs from the stored state, or on the first run.
+- A grade change caused only by a new mcpgrader or rule version is not a server change. It writes a history line with `"src":"regrade"`.
+
+Every enabled server is probed daily, even when its version is unchanged: the probe is cheap, remotes have no reliable version, and it keeps "last checked" honest.
+
+### 4. Aggregate (trusted, never runs third-party code)
+
+1. Check out `main` (scripts) and the `data` branch, both with `persist-credentials: false`.
+2. Install the pinned mcpgrader.
+3. If the pinned mcpgrader or any rule version differs from `data/meta.json`, run `mcpgrader batch --regrade data/servers` first. This regrades stored snapshots offline, including servers not probed today (submitted, paused, failing), without probing anyone again.
+4. Download each `grade-<id>` artifact into its own directory and validate it (see [Untrusted artifacts](#untrusted-artifacts)).
+5. Copy each valid `snapshot.json`, with `stderr_tail` set to `""`, into a staging batch directory and run `mcpgrader batch --regrade staging`. The job's own `report.json` and index row are discarded; the grade always comes from the trusted binary.
+6. Compare with stored state; on a material change copy snapshot and reports into `data/servers/<id>/`. Write `state.json`, append `history.jsonl`.
+7. A failed probe keeps the last good report on the site for 7 days with "last successful check <date>"; after that the row moves to "Not graded: failing since <date>".
+8. Run `mcpgrader batch --regrade data/servers` to write `index.json`, then append rows for `snapshot`-mode and paused servers in the batch index shape with a `note` (regrade drops note-only rows).
+9. `mcpgrader site data/servers --out site --title "MCP server leaderboard" --base-url /leaderboard/ --issues-url https://github.com/mcpgrader/leaderboard/issues/new --date <today>`.
+10. Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when publishing.
+
+### 5. Deploy
+
+`deploy` runs only when `publish` is true (manual) or, for scheduled runs, when the repository variable `PUBLISH_ENABLED` is `true`. It uses the `github-pages` environment with required reviewers. Removing the reviewer requirement for unattended daily deploys is itself a maintainer decision after phase 4.
+
+### Runtime and cost
+
+- Matrix size: about 80 of 112 (42 `auth: none` plus the `api-key` stdio servers that pass the anonymous dry run). The 26 OAuth entries and 3 Docker entries are not run.
+- Per job: VM start 15 to 30 s, image pull 15 to 30 s, install 10 to 90 s, probe 5 to 90 s. Typically 2 to 3 minutes, capped at 12.
+- About 200 job-minutes a day. Standard GitHub-hosted runners are free for public repositories.
+- Concurrency: the Free plan allows 20 concurrent jobs per account, shared by every repository in the organization, including mcpgrader's own CI. `max-parallel: 10` leaves room for it. Wall clock: about 25 to 35 minutes for grading plus about 5 for aggregate.
+- A matrix allows up to 256 jobs, enough for growth to about 250 servers.
+- Scheduled runs can start late at busy times; a minute past the hour start helps. GitHub disables schedules in public repositories after 60 days without repository activity, and bot pushes to `data` may not count, so the maintainer watches for that email.
+
+## Safety
+
+The daily run executes about 80 third-party packages. Treat it as arbitrary code execution.
+
+### Isolation per server
+
+- One fresh VM per server (matrix job) and, inside it, a non-root container with no capabilities, no Docker socket, a read-only root, memory, CPU and PID limits, and no network for stdio servers.
+- The server process gets only `PATH`, `HOME` and `anonymous_env` placeholders; mcpgrader passes nothing else.
+- No secrets anywhere in phases 1 to 4. Grading jobs have `permissions: {}`. Only the aggregate job has `contents: write`, and it never runs package code.
+- No shared caches between servers or runs, so one package cannot poison what another job restores. CI fails if a workflow uses `actions/cache` or a `cache:` input.
+- Every action is pinned by commit SHA; Dependabot proposes updates.
+
+### Untrusted artifacts
+
+Everything in `grade-<id>` is untrusted, including files the host step wrote, because a container escape would control the VM. The aggregate job:
+
+- Uses the server id from the plan output, never a name from the artifact, and ignores artifacts it did not expect.
+- Rejects symlinks, files outside the allow-list (`snapshot.json`, `report.json`, `report.md`, `error.txt`, `index.json`), any file over 5 MB, and more than 10 MB per server. mcpgrader's `load_snapshot` has no size cap of its own.
+- Parses `snapshot.json` only through the pinned mcpgrader (typed deserialisation in `batch --regrade`). A snapshot that does not load counts as a failed probe.
+- Uses `error.txt` only as text, cut to 400 characters; `errorKind` must be one of mcpgrader's known kinds or is dropped.
+- Relies on `mcpgrader site`, which escapes HTML and runs `clean` on server text, and on `Report::new`, which cleans names, versions and findings.
+
+Residual risk: a package that escapes the container could forge any artifact in its run. The impact is wrong data on the site for one day, not credential loss, because the VM holds no secrets.
+
+### Network
+
+GitHub-hosted runners have no built-in egress filter. What is practical:
+- Package code runs with `--network none` unless `network: true` was reviewed.
+- The install container needs the registry but runs only npm or uv, with install scripts and source builds off.
+- Remote probing sends only what mcpgrader already sends: `initialize`, `tools/list` (timed 5 times plus a second list), the other list calls, the read-only raw session, and up to 5 `OPTIONS`. Never `tools/call` or `ping`, and never through `mcp-remote`.
+- Optional in phase 2: an egress audit action in audit mode, to see what install steps reach.
+
+### Timeouts and pinning
+
+`timeout = 90` per probe, `timeout 300` around `docker run`, `timeout-minutes: 12` per job, 60 for aggregate. `no_warmup = true` is set although the direct executable is never warmed up anyway. The pinned version, npm integrity or wheel sha256, image digest and mcpgrader version are recorded in `state.json` for every run.
+
+### A package that turns malicious
+
+1. Contained: no network, no secrets, no write token, a throwaway VM.
+2. Detected: a new version, a tools hash change, new SEC findings, or a report from users.
+3. Response: a one-line PR sets `enabled: false` and `paused_reason`. The row shows "Paused" with the reason and the last good date. Report the version to the registry and the vendor; for a security issue, use the vendor's private channel.
+4. Kill switch: the maintainer can disable `daily.yml` from the Actions page.
+
+## Servers that need auth
+
+The list has 44 `api-key` and 26 `oauth` entries. Neither can run unattended with credentials without secrets.
+
+| Option | Verdict |
+|---|---|
+| (a) Vendor API keys as environment secrets | Later, per vendor, only with approval |
+| (b) Grade what is public | Default for `api-key` stdio servers that list tools without a key |
+| (c) Maintainer-submitted snapshots via PR | The path for everything else |
+| (d) List as "requires auth: submit a snapshot" | Default for the rest |
+
+**Decided: (b) where it works, otherwise (d), with (c) as the way out of (d).** In `servers.yaml` this is `mode: graded` or `mode: requires-login` (see docs/schema.md); the `anonymous`/`snapshot` names below are the design-time terms for the same split. In phase 2 every `api-key` stdio server is tried once without credentials (network off, placeholders if needed). Those whose `tools/list` succeeds become `mode: anonymous` by a reviewed PR and are ranked with a "graded without credentials" label, because their tool list may differ when signed in. All others, all 26 OAuth entries, the one `api-key` remote and the 3 Docker entries are `mode: snapshot` and show in a separate, unranked "Requires credentials" table with a link to submit a snapshot.
+
+### (c) Submitted snapshots
+
+1. The server's maintainer runs `npx -y mcpgrader@<pinned> snapshot --out snapshot.json -- <their launch command>` (or a URL with `--header "Authorization: Bearer ${TOKEN}"`) and opens a PR adding `submissions/<id>/<YYYY-MM-DD>.json`.
+2. CI (`validate-submission`, read-only, no network for grading): size under 2 MB; loads with the pinned `mcpgrader check --snapshot`; `target` matches the `servers.yaml` entry (exact URL, or the command names the package); `mcpgrader_version` is a released version no older than two minor releases; `errors` empty; `stderr_tail` empty; a secret-pattern scan over the whole file. The grade goes into the job summary.
+3. A reviewer checks that the PR author is a public member of the vendor's GitHub organization or a listed maintainer of the server's repository, and records the login.
+4. The aggregate job grades the newest submission with the current rules, like any stored snapshot.
+
+A snapshot cannot be proven genuine. It is shown as such: a "Submitted by maintainer" marker in the table and, on the server page, "Submitted by `<login>`, captured `<date>`, with mcpgrader `<version>`. Regraded by the leaderboard, not independently verified." Submissions expire after 90 days and the row returns to "Requires credentials". If a later anonymous or keyed probe of the same version gives a different tools hash, the probe wins and the row is flagged.
+
+### (a) Vendor keys, later
+
+Only for a vendor-official package whose vendor supports key auth for MCP, with a free, minimal-scope account the maintainer creates. Keys go in a dedicated environment with required reviewers, available only to that server's job, passed through `env` with `${VAR}` and never in `args`. The job needs the network, so the container runs with it. `stderr_tail` is blanked before storage because a server may print its environment. This adds secrets and is an approval gate.
+
+## Maintainer path
+
+### Issue forms
+
+- `regrade.yml`: request a re-grade (id, reason). A maintainer runs `daily.yml` with `ids`.
+- `false-positive.yml`: dispute a finding (server, rule id, finding, why). The name is fixed: `mcpgrader site` appends `?template=false-positive.yml` to `--issues-url`.
+- `add-server.yml`: add my server. The form asks for the same fields as `servers.yaml`; a PR is preferred.
+- `opt-out.yml`: remove my server. Asks for proof of maintainership.
+- `config.yml`: blank issues off; link to `POLICY.md`.
+
+PRs against `servers.yaml` run `validate` (schema plus cross-field rules) and `dry-run`.
+
+### Published policy (`POLICY.md`)
+
+- Every grade is reproducible: each server page prints the exact command with pinned versions.
+- Disputes get a reply within 7 days. A confirmed false positive is fixed in mcpgrader, with a regression case, and the server is regraded.
+- Opt-out is honoured within 7 days. The entry stays as `enabled: false, opted_out: true` so it is not added again; its data and pages are removed from the next build, and history is deleted on request.
+- Servers are probed at most once a day, with an identifying User-Agent on HTTP, and tools are never called.
+- Security findings are described as "suspicious", never "malicious".
+
+### Before the first public run
+
+Each maintainer gets a preview before anything is published (phase 3): an issue in the server's repository with the grade, the report summary and the reproduce command, and 14 days to respond. If the report has a security error, contact goes through the vendor's private security channel first, never a public issue. Progress is tracked in one checklist issue in this repository.
+
+## Rate and etiquette
+
+- One probe series per server per day, plus re-grades a maintainer asks for.
+- User-Agent for HTTP: `--header "User-Agent: ..."` (or `headers` in the batch TOML) works today. rmcp reserves only `Accept`, `Mcp-Session-Id`, `MCP-Protocol-Version` and `Last-Event-Id`, and mcpgrader's client sets no default User-Agent, so the header goes on the rmcp requests, the raw POSTs and the `OPTIONS` baseline. Two drawbacks need a small CLI change: header values are treated as secrets (never printed), and any header makes a 401 read "the server rejected the credentials that were sent" instead of "needs authentication". Follow-up: a default `mcpgrader/<version>` User-Agent and a `--user-agent` flag that does not count as credentials.
+- stdio servers make no HTTP request on mcpgrader's behalf; package downloads use npm's and uv's own User-Agents.
+- OAuth remotes are not probed: they answer 401 and would only add noise to their logs.
+
+## Site
+
+Per server the site should show: grade, "last checked `<date>`, version `<x>`", last changed, the source (probed, graded without credentials, submitted by maintainer), a history table or sparkline, the reproduce command, and links to the methodology and `POLICY.md`.
+
+What `mcpgrader site` does today: index table (rank, grade, scores, tools, tokens, era, migration), server pages (caps, scores, migration, token cost, findings, tools, target, versions), a "Not graded" table with error or note, a methodology section with rule versions, the dispute link, HTML escaping and cleaning, and removal of pages for servers that left the batch.
+
+Follow-up work in the mcpgrader repository (needed before phase 4, except where noted):
+
+1. `site`: render optional per-row fields from `index.json`: display name, `lastChecked`, `lastChanged`, `detectedVersion`, `source` and provenance text, `reproduce`.
+2. `site`: render an optional `history` array as a table and an inline SVG sparkline (no script).
+3. `site`: a distinct "Requires credentials" section, separate from failures and skips.
+4. `site`: `--policy-url` and a configurable issue template name.
+5. Probe: default User-Agent and `--user-agent`, not counted as credentials in auth messages.
+6. `check --snapshot` and `batch --regrade`: a size cap when loading a snapshot (defence in depth; the aggregate job already enforces one).
+7. `batch --regrade`: keep note-only rows from the old index (nice to have; the aggregate re-adds them).
+8. Report: a top-level `toolsHash` (nice to have; the aggregate computes it from `tools[].hash`).
+
+## Branch protection and CI
+
+`main` ruleset: pull request required, required checks `validate`, `workflow-lint` and `dry-run`, no force push or deletion, squash merges. Required approvals: 1 if there is a second reviewer, otherwise 0 with checks still required. CODEOWNERS on `.github/`, `scripts/` and `mcpgrader.version`.
+
+`data` ruleset: no deletion, no force push.
+
+Actions settings: default `GITHUB_TOKEN` read-only, Actions may not create or approve PRs, approval required for workflows from all outside collaborators.
+
+`ci.yml` jobs (these names are the required checks):
+
+- `validate`: JSON Schema over `servers.yaml`, then `scripts/validate.py`: unique ids matching `[a-z0-9-]+`, exactly one launch key, `https` for remotes, `opted_out` implies `enabled: false`, no re-added opted-out entry, no state fields, `network` and `install_scripts` changes flagged in the summary for review. Also `validate-submission` when `submissions/` changes.
+- `workflow-lint`: actionlint and zizmor over `.github/workflows`, plus the no-cache rule.
+- `dry-run`: the reusable `grade-one.yml` on three fixed canaries (`ref-time`, PyPI; `ref-memory`, npm; `deepwiki`, remote) and on up to 5 entries the PR adds or changes. No data writes, no publish, artifacts kept 1 day.
+
+## Rollout
+
+### Phase 1: bootstrap
+
+Commit `servers.yaml` (state fields removed, new fields added), schema, scripts, `ci.yml`, issue forms, `POLICY.md`, this document and `mcpgrader.version`. The maintainer sets the rulesets and Actions settings. Done when a PR shows all three required checks and cannot merge without them.
+
+### Phase 2: dry run (manual dispatch, no publish)
+
+Add `daily.yml` and `grade-one.yml` with `workflow_dispatch` only and no `deploy` job. The aggregate job writes the site and data as a 1-day artifact and does not push to `data`. Run it a few times; classify `api-key` servers into `anonymous` or `snapshot` by PR; set `network` and `install_scripts` exceptions; tune timeouts. Logs and artifacts of a public repository are visible to anyone, so the job summary shows counts only, not grades. Done when two consecutive runs finish under 45 minutes with no unexplained failures.
+
+### Phase 3: maintainer outreach
+
+Ship the mcpgrader follow-ups 1 to 5, bump the pin. Send previews (above), wait 14 days, handle opt-outs and disputes. Done when every contacted maintainer has had 14 days.
+
+### Phase 4: publish and schedule (approval gate)
+
+With explicit approval: enable Pages with source "GitHub Actions", add required reviewers to `github-pages`, set `PUBLISH_ENABLED`, and merge the PR that adds the `schedule:` trigger and the `deploy` job. The first scheduled run is watched and its deploy approved by hand.
+
+### Phase 5 (optional): vendor keys (approval gate)
+
+Option (a) for specific vendors, one environment and one secret per vendor, each approved separately.
+
+## Risks
+
+- **Grade flapping from PERF.** Runner timing varies, so a server near a threshold may change letter daily. History makes it visible; a follow-up could use the median of the last 3 runs.
+- **Anonymous tool lists differ from signed-in ones.** Labelled on the site; maintainers can submit a snapshot.
+- **Public dry-run logs.** Server ids and pass or fail are visible before outreach.
+- **Shared concurrency** with mcpgrader's CI on the same organization.
+- **Schedule auto-disable** after 60 days without repository activity.
+- **Forged data after a container escape.** Bounded to one day of wrong data, no credential loss.
+- **Submitted snapshots cannot be verified.** Labelled, expiring, overridden by any later probe.
+
+## Open questions for the maintainer
+
+1. **Duplicate vendor rows** (remote plus local for GitHub, Notion, Sentry, Supabase, HubSpot, monday.com, PayPal; four Cloudflare servers). Recommendation: keep separate rows, because they are different software and grade differently, grouped by a `vendor` key.
+2. **The 26 OAuth servers before any snapshot exists.** Recommendation: list them in the unranked "Requires credentials" table from the first publish, with neutral wording and the submit link. The alternative is to hide them until a snapshot arrives.
+3. **Cron time.** Decided: `0 6 * * *` (06:00 UTC), enabled only in phase 4.
+4. **Phase 2 visibility.** Accept public logs with counts only, or run phase 2 in a private mirror (about 200 private-repo minutes per run).
+5. **Approvals on `main`** when there is one maintainer.
+6. **Submission expiry** of 90 days, and the minimum mcpgrader version accepted for submissions.
+7. **Ranking of "graded without credentials" rows** in the main table, or in their own table.

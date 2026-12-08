@@ -1,0 +1,190 @@
+name: daily
+
+# The scheduled run is disabled until the maintainer approves it (docs/ops.md, phase 4).
+# To enable it later, uncomment the schedule trigger below.
+on:
+  # schedule:
+  #   - cron: "0 6 * * *"   # 06:00 UTC. Enable after approval.
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Comma list of server ids to grade (default: every graded server)"
+        type: string
+        default: ""
+      publish:
+        description: "Deploy the site to GitHub Pages (also needs the PUBLISH_ENABLED variable)"
+        type: boolean
+        default: false
+      push_data:
+        description: "Commit the results to the data branch"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: leaderboard-daily
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      entries: ${{ steps.matrix.outputs.entries }}
+      count: ${{ steps.matrix.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PyYAML
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r scripts/requirements.txt
+      - name: Resolve versions
+        env:
+          IDS: ${{ inputs.ids }}
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" scripts/plan.py --ids "$IDS" --out plan.json
+      - name: Emit the matrix
+        id: matrix
+        run: |
+          echo "entries=$(jq -c '.entries' plan.json)" >> "$GITHUB_OUTPUT"
+          echo "count=$(jq '.entries | length' plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan
+          path: plan.json
+          retention-days: 1
+
+  grade:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    name: grade (${{ matrix.entry.id }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        entry: ${{ fromJSON(needs.plan.outputs.entries) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install mcpgrader
+        run: sh scripts/install-mcpgrader.sh "$RUNNER_TEMP/bin"
+      - name: Grade
+        env:
+          ENTRY: ${{ toJSON(matrix.entry) }}
+        run: |
+          printf '%s' "$ENTRY" > "$RUNNER_TEMP/entry.json"
+          python3 scripts/grade_one.py --entry "$RUNNER_TEMP/entry.json" \
+            --out "$RUNNER_TEMP/grade-out" --mcpgrader "$RUNNER_TEMP/bin/mcpgrader"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: grade-${{ matrix.entry.id }}
+          path: ${{ runner.temp }}/grade-out
+          if-no-files-found: warn
+          retention-days: 1
+
+  aggregate:
+    needs: [plan, grade]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for the data branch
+        id: data
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          if git ls-remote --exit-code --heads "$REPO_URL" data > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.data.outputs.exists == 'true'
+        with:
+          ref: data
+          path: data-branch
+          persist-credentials: false
+      - name: Start the data branch
+        if: steps.data.outputs.exists != 'true'
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git init --quiet -b data data-branch
+          git -C data-branch remote add origin "$REPO_URL"
+      - name: Install PyYAML and mcpgrader
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r scripts/requirements.txt
+          sh scripts/install-mcpgrader.sh "$RUNNER_TEMP/bin"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: grade-*
+          path: artifacts
+      - name: Aggregate
+        env:
+          RUN_ID: ${{ github.run_id }}
+          BASE_URL: /leaderboard/
+          ISSUES_URL: ${{ github.server_url }}/${{ github.repository }}/issues/new
+        run: |
+          mkdir -p artifacts
+          "$RUNNER_TEMP/venv/bin/python" scripts/aggregate.py --plan plan/plan.json \
+            --artifacts artifacts --data data-branch --mcpgrader "$RUNNER_TEMP/bin/mcpgrader" \
+            --site site --run-id "$RUN_ID" --base-url "$BASE_URL" --issues-url "$ISSUES_URL"
+      - name: Commit to the data branch
+        if: inputs.push_data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd data-branch
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "data: $(date -u +%Y-%m-%d)"
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:data
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: inputs.publish
+        with:
+          path: site
+
+  deploy:
+    needs: aggregate
+    if: inputs.publish == true && vars.PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

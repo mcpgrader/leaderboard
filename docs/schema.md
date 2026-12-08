@@ -1,0 +1,95 @@
+# servers.yaml schema
+
+`servers.yaml` is the source list: one row per vendor product. It is edited by pull requests only. `scripts/validate.py` checks it and CI runs that check as the `validate` job. State that changes every day (last checked, last changed, detected version, grades) is not in this file. It lives on the `data` branch.
+
+```yaml
+servers:
+- id: notion
+  name: Notion
+  maintainer: Notion
+  official: true
+  category: docs-knowledge
+  homepage: https://developers.notion.com/docs/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://mcp.notion.com/mcp
+  args: []
+  auth: oauth
+  mode: requires-login
+  enabled: true
+  variants:
+    - id: local
+      name: Notion (local)
+      transport: stdio
+      launch:
+        npm: "@notionhq/notion-mcp-server"
+      args: []
+      auth: api-key
+      auth_env: [NOTION_TOKEN]
+  popularity:
+    score: 50.0
+    evidence: "How the numbers were obtained, see SOURCES.md"
+```
+
+## Fields
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | Unique, `a-z0-9` with single dashes, at most 60 characters. Used for file names, page names and issue forms |
+| `name` | yes | Display name |
+| `vendor` | no | Slug that groups rows of one vendor (for example the four Cloudflare servers) |
+| `maintainer` | yes | Who maintains the server |
+| `official` | yes | `true` when the vendor itself maintains it |
+| `category` | yes | Lowercase slug, for example `database` |
+| `homepage` | yes | https link |
+| `repo` | no | https link or `null` |
+| `transport` | yes | `stdio` or `remote` |
+| `launch` | yes | Exactly one key: `npm`, `pypi`, `docker` or `url`. A remote uses `url` (https, no userinfo, no query string). A stdio server uses `npm`, `pypi` or `docker` |
+| `args` | yes | Command line arguments for a stdio server, strings. Empty for a remote |
+| `auth` | yes | `none`, `api-key` or `oauth`: what listing the tools needs |
+| `auth_env` | no | Names of the environment variables the server reads for `api-key` auth. Names only, never values |
+| `mode` | yes | `graded` or `requires-login` (see below) |
+| `enabled` | no, default `true` | `false` keeps the entry listed but never runs it |
+| `opted_out` | no, default `false` | The maintainer opted out. Requires `enabled: false`. CI rejects a new entry that re-adds its id, package or URL |
+| `paused_reason` | when `enabled: false` | Short public text shown on the site. Not needed for an opted-out entry |
+| `bin` | no | Executable name when the package has several, or it differs from the package name |
+| `network` | no, default `false` | `true` lets a stdio server reach the network while it is graded. Reviewed per entry |
+| `install_scripts` | no, default `false` | `true` allows npm install scripts and PyPI source builds. Reviewed per entry |
+| `anonymous_env` | no | Names of variables set to the placeholder `mcpgrader-no-credentials` for a graded `api-key` server that refuses to start without them |
+| `variants` | no | Other ways to run the same product, see below |
+| `popularity` | yes | How the entry was selected and ranked, see `SOURCES.md` |
+
+Not allowed: `last_checked`, `last_changed`, `detected_version`. They moved to the `data` branch.
+
+`popularity` holds `score` (number) and `evidence` (text), and optionally `npm_weekly`, `pypi_weekly`, `github_stars` and `registry`.
+
+## mode
+
+- `graded`: the server is probed every day and ranked. Every `auth: none` server is `graded`.
+- `requires-login`: the server needs a login or a key to list its tools, so it is not run. The site shows it unranked as "Requires login: submit a snapshot". The maintainer of the server can submit a snapshot.
+
+Rules the validator enforces: `oauth` is always `requires-login`, `none` is always `graded`, and a `docker` launch is always `requires-login` (listed, not run). An `api-key` stdio server may be switched to `graded` by a reviewed pull request after it listed its tools without a key. The site labels it "graded without credentials", because its tool list may differ when signed in.
+
+## variants
+
+A vendor has one row. When it offers an official remote server and also a local package, the remote is the row and the local package is a variant. Where a vendor has only a local package, that is the row. A variant is documentation: it is not graded and not ranked.
+
+A variant has `id` (unique inside its row), `transport`, `launch`, `args` and `auth`, with the same rules as the row, and optionally `name` and `auth_env`.
+
+Servers of one vendor that are different software with different tools (the four Cloudflare servers: API, Docs, Workers Bindings and Observability) stay separate rows, joined by `vendor`.
+
+## Checks (`scripts/validate.py`)
+
+- Unique ids, matching `a-z0-9` with single dashes. No duplicate YAML keys.
+- Required fields, known fields only, and the enums above.
+- `launch` has exactly one key, and it matches `transport`. Names match the npm, PyPI and Docker naming rules.
+- `variants` are valid and their ids are unique inside the row. No package or URL appears twice.
+- `opted_out` implies `enabled: false`. With `--base`, an opted-out entry cannot be removed, and its package or URL cannot be re-added under another id.
+- No value that looks like a secret: token prefixes, private keys, `Bearer` values, URLs with a user name or password, long token-like strings in `launch` or `args`.
+- With `--base`, changes to `network` and `install_scripts` are listed in the job summary for review.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install --require-hashes --only-binary=:all: -r scripts/requirements.txt
+.venv/bin/python scripts/validate.py
+```

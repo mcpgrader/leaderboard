@@ -1,0 +1,66 @@
+name: Add a server
+description: Ask for an MCP server to be listed. A pull request against servers.yaml is preferred.
+title: "Add server: "
+labels: ["add-server"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The fields match servers.yaml (see docs/schema.md). A pull request is the fastest route and runs the checks for you.
+        Only the server's own protocol is probed. Tools are never called.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: maintainer
+    attributes:
+      label: Maintainer or vendor
+    validations:
+      required: true
+  - type: input
+    id: homepage
+    attributes:
+      label: Homepage or repository
+      description: An https link.
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options:
+        - stdio (npm or PyPI package)
+        - remote (Streamable HTTP URL)
+    validations:
+      required: true
+  - type: input
+    id: launch
+    attributes:
+      label: Package name or URL
+      description: The npm package, the PyPI project, or the https endpoint. Never include a token or a query string with a secret.
+    validations:
+      required: true
+  - type: input
+    id: args
+    attributes:
+      label: Arguments
+      description: Command line arguments the server needs to start, if any.
+  - type: dropdown
+    id: auth
+    attributes:
+      label: Does it need a login or key to list its tools?
+      options:
+        - No
+        - API key or token
+        - OAuth login
+    validations:
+      required: true
+  - type: checkboxes
+    id: maintainer-role
+    attributes:
+      label: Your role
+      options:
+        - label: I maintain this server
