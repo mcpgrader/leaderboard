@@ -101,7 +101,8 @@ jobs:
     permissions:
       contents: write
     env:
-      HISTORY_TOKEN: ${{ secrets.LEADERBOARD_HISTORY_TOKEN }}
+      # Only whether the secret is set; the token itself goes to the three steps that need it.
+      HAS_HISTORY_TOKEN: ${{ secrets.LEADERBOARD_HISTORY_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -133,8 +134,9 @@ jobs:
       # (docs/ops.md, "Private history"). Never an artifact, never printed, never in data-branch or site.
       - name: Check for the private history branch
         id: history
-        if: env.HISTORY_TOKEN != ''
+        if: env.HAS_HISTORY_TOKEN == 'true'
         env:
+          HISTORY_TOKEN: ${{ secrets.LEADERBOARD_HISTORY_TOKEN }}
           HISTORY_REPO: ${{ github.repository_owner }}/mcpgrader-dev
         run: |
           auth="$(printf 'x-access-token:%s' "$HISTORY_TOKEN" | base64 -w0)"
@@ -148,18 +150,18 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/mcpgrader-dev
           ref: leaderboard-history
-          token: ${{ env.HISTORY_TOKEN }}
+          token: ${{ secrets.LEADERBOARD_HISTORY_TOKEN }}
           path: private-history
           persist-credentials: false
       - name: Start the private history branch
-        if: env.HISTORY_TOKEN != '' && steps.history.outputs.exists != 'true'
+        if: env.HAS_HISTORY_TOKEN == 'true' && steps.history.outputs.exists != 'true'
         env:
           HISTORY_URL: https://github.com/${{ github.repository_owner }}/mcpgrader-dev
         run: |
           git init --quiet -b leaderboard-history private-history
           git -C private-history remote add origin "$HISTORY_URL"
       - name: Skip the private history
-        if: env.HISTORY_TOKEN == ''
+        if: env.HAS_HISTORY_TOKEN != 'true'
         run: |
           echo "::warning::private history skipped: LEADERBOARD_HISTORY_TOKEN is not set"
       - name: Install PyYAML and mcpgrader
@@ -199,7 +201,11 @@ jobs:
       # A normal commit on the private history branch, never an orphan: its git history is the point.
       # It does not need PUBLISH_ENABLED (the store is private), but a partial run never pushes it.
       - name: Append to the private history branch
-        if: env.HISTORY_TOKEN != '' && (github.event_name == 'schedule' || (inputs.push_data == true && inputs.ids == ''))
+        if: env.HAS_HISTORY_TOKEN == 'true' && (github.event_name == 'schedule' || (inputs.push_data == true && inputs.ids == ''))
+        # A failed private push must not stop the site from deploying; it shows as a warning on the run.
+        continue-on-error: true
+        env:
+          HISTORY_TOKEN: ${{ secrets.LEADERBOARD_HISTORY_TOKEN }}
         run: sh scripts/push_private_history.sh private-history
       # No `site` artifact: to inspect a real run, build it locally (docs/ops.md, "Inspecting a run").
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
