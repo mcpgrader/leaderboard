@@ -31,6 +31,10 @@ elif args[:2] == ["batch", "--regrade"]:
         stored = json.loads(snapshot.read_text(encoding="utf-8"))
         grade, score = stored["grade"], stored.get("score", 50)
         report = {"grade": grade, "score": score, "version": "9.9.9", "tools": [], "server": {"version": "1.0.0"}, "rubric": 1}
+        # Optional tie-break inputs, copied from the fixture snapshot when present.
+        for key in ("scoreExact", "findings", "metrics"):
+            if key in stored:
+                report[key] = stored[key]
         write(child / "report.json", json.dumps(report))
         write(child / "report.md", f"# {child.name}\n")
         rows.append({"name": child.name, "grade": grade, "score": score, "target": {"type": "http", "url": "https://example.invalid"}})
@@ -48,6 +52,6 @@ elif args[:1] == ["site"]:
     write(out / "data" / "index.json", json.dumps(rows))
     notice = args[args.index("--notice") + 1] if "--notice" in args else None
     pages = [args[i + 1] for i, a in enumerate(args) if a == "--page"]
-    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages}))
+    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages, "hide_distribution": "--hide-distribution" in args}))
 else:
     sys.exit(1)
