@@ -12,6 +12,12 @@ through the pinned mcpgrader (`batch --regrade`), so the grade is always compute
 `<data>/data/`: servers/<id>/{snapshot.json,report.json,report.md,error.txt,state.json,history.jsonl},
 servers/index.json and meta.json. The site is written to --site. Nothing is committed or pushed.
 The output shows counts only, never grades or ids of failures.
+
+A server is published only while it has stored evidence of a grade at or above `min_public_grade`
+(servers.yaml, default D). A server graded below it has its directory and history removed, and a
+server with no stored public state gets no directory, row or count (even when its probe fails). Its
+id is never printed. After the site is built a guard checks --data and --site against an allowlist of
+published ids and fails the run if anything else is there.
 """
 
 from __future__ import annotations
@@ -28,7 +34,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from common import ID_RE, REPO_URL, is_enabled, launch_kind, load_servers
+from common import ID_RE, REPO_URL, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade
 
 ALLOWED_FILES = {"snapshot.json", "report.json", "report.md", "error.txt", "index.json"}
 MAX_FILE = 5 * 1024 * 1024
@@ -40,6 +46,8 @@ ERROR_KINDS = {
     "method_not_allowed", "timeout", "process_exited", "spawn_failed", "other",
 }
 REQUIRES_LOGIN_NOTE = "Requires login: submit a snapshot"
+TEXT_SUFFIXES = {".html", ".json", ".jsonl", ".md", ".txt", ".xml", ".svg", ".js", ".css", ".yaml", ".yml", ".toml"}
+GUARD_MAX_READ = 20 * 1024 * 1024
 
 
 def clean_text(text: str, limit: int = ERROR_CHARS) -> str:
@@ -170,6 +178,8 @@ class Run:
         self.args = args
         self.today = args.date
         self.rows = {e["id"]: e for e in load_servers(args.servers)}
+        self.minimum = min_public_grade(args.servers)
+        self.kept: set[str] = set()
         self.plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
         self.root = Path(args.data) / "data"
         self.servers = self.root / "servers"
@@ -177,7 +187,7 @@ class Run:
         self.work = Path(tempfile.mkdtemp(prefix="aggregate-"))
         version = subprocess.run([args.mcpgrader, "--version"], capture_output=True, text=True, check=True).stdout.split()
         self.mcpgrader_version = version[-1]
-        self.counts = {"graded": 0, "failed": 0, "kept": 0, "requires-login": 0, "paused": 0, "not probed": 0}
+        self.counts = {"graded": 0, "failed": 0, "kept": 0, "requires-login": 0, "paused": 0}
         self.failed_rows: dict[str, dict] = {}
 
     def dir(self, ident: str) -> Path:
@@ -186,6 +196,28 @@ class Run:
     def state(self, ident: str) -> dict:
         data = read_json(self.dir(ident) / "state.json", {})
         return data if isinstance(data, dict) else {}
+
+    def public_state(self, ident: str) -> bool:
+        """True when the stored state records a grade at or above the minimum."""
+        grade = self.state(ident).get("grade")
+        return grade is not None and is_public_grade(grade, self.minimum)
+
+    def hide(self, ident: str) -> None:
+        """Forget a server graded below the minimum: no files, no history, no row."""
+        self.failed_rows.pop(ident, None)
+        self.kept.discard(ident)
+        shutil.rmtree(self.dir(ident), ignore_errors=True)
+
+    def hide_below_minimum(self) -> None:
+        """Remove every stored server whose report or state grades below the minimum."""
+        for child in sorted(self.servers.iterdir()) if self.servers.is_dir() else []:
+            if not child.is_dir():
+                continue
+            for name in ("report.json", "state.json"):
+                data = read_json(child / name)
+                if isinstance(data, dict) and data.get("grade") is not None and not is_public_grade(data["grade"], self.minimum):
+                    self.hide(child.name)
+                    break
 
     def prune(self) -> None:
         """Remove stored data of entries that opted out or left the list."""
@@ -217,6 +249,9 @@ class Run:
         report = read_json(staged / ident / "report.json")
         if not isinstance(report, dict) or not isinstance(report.get("grade"), str):
             self.fail(ident, "the snapshot could not be graded", None)
+            return
+        if not is_public_grade(report["grade"], self.minimum):
+            self.hide(ident)
             return
         self.succeed(plan_entry, report, staged / ident / "snapshot.json")
 
@@ -265,9 +300,14 @@ class Run:
             "d": self.today, "v": detected, "g": report["grade"], "s": report["score"], "t": digest[7:15],
             "m": mcpgrader, "src": "regrade" if rules_changed and previous else "probe", "st": "ok",
         })
-        self.counts["graded"] += 1
 
     def fail(self, ident: str, reason: str, kind: str | None) -> None:
+        if not self.public_state(ident):
+            self.hide(ident)
+            return
+        if not self.public_state(ident):
+            self.hide(ident)
+            return
         previous = self.state(ident)
         directory = self.dir(ident)
         directory.mkdir(parents=True, exist_ok=True)
@@ -290,7 +330,8 @@ class Run:
             "t": (previous.get("tools_hash") or "")[7:15] or None, "m": self.mcpgrader_version,
             "src": "probe", "st": "fail",
         })
-        self.counts["kept" if keep else "failed"] += 1
+        if keep:
+            self.kept.add(ident)
 
     def synthetic_row(self, ident: str, **fields) -> dict:
         entry = self.rows[ident]
@@ -325,7 +366,9 @@ class Run:
 
     def build_index(self) -> list[dict]:
         if any((d / "snapshot.json").is_file() for d in self.servers.iterdir() if d.is_dir()):
-            regrade(self.args.mcpgrader, self.servers)
+            if not regrade(self.args.mcpgrader, self.servers):
+                raise SystemExit("error: regrading the stored snapshots failed")
+        self.hide_below_minimum()
         old = read_json(self.servers / "index.json", [])
         graded = [
             r for r in (old if isinstance(old, list) else [])
@@ -333,18 +376,24 @@ class Run:
             and isinstance(r.get("name"), str) and ID_RE.match(r["name"])
             and (self.servers / r["name"] / "snapshot.json").is_file()
         ]
+        for row in graded:
+            if not is_public_grade(row["grade"], self.minimum):
+                self.hide(row["name"])
         rows = []
         for row in graded:
+            if not (self.servers / row["name"] / "snapshot.json").is_file():
+                continue
             entry = self.rows.get(row.get("name"))
             if entry is None or not is_enabled(entry) or entry.get("mode") != "graded":
                 continue
             rows.append(self.decorate(row))
-        have = {r["name"] for r in rows}
         extra = []
         for ident, entry in sorted(self.rows.items()):
             if entry.get("opted_out") is True:
                 continue
             if not is_enabled(entry):
+                if not self.public_state(ident):
+                    continue
                 state = self.state(ident)
                 note = f"Paused: {entry.get('paused_reason', 'no reason given').rstrip('.')}."
                 if state.get("last_success"):
@@ -354,14 +403,15 @@ class Run:
             elif entry.get("mode") == "requires-login":
                 extra.append(self.synthetic_row(ident, note=REQUIRES_LOGIN_NOTE, mode="requires-login"))
                 self.counts["requires-login"] += 1
-            elif ident in self.failed_rows:
+            elif ident in self.failed_rows and self.public_state(ident):
                 failure = self.failed_rows[ident]
                 row = self.synthetic_row(ident, error=f"Not graded, failing since {failure['since']}: {failure['reason']}")
                 if failure["kind"]:
                     row["errorKind"] = failure["kind"]
                 extra.append(row)
-            elif ident not in have:
-                self.counts["not probed"] += 1
+                self.counts["failed"] += 1
+        self.counts["kept"] = sum(1 for r in rows if r["name"] in self.kept)
+        self.counts["graded"] = len(rows) - self.counts["kept"]
         return rows + [self.decorate(r) for r in extra]
 
     def write_meta(self, probed: list[dict]) -> None:
@@ -376,6 +426,8 @@ class Run:
 
     def site(self) -> None:
         a = self.args
+        self.check_site_path()
+        shutil.rmtree(a.site, ignore_errors=True)
         cmd = [a.mcpgrader, "--no-interactive", "site", str(self.servers), "--out", a.site,
                "--title", a.title, "--date", self.today]
         if a.base_url:
@@ -388,7 +440,49 @@ class Run:
             cmd += ["--site-url", a.site_url]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+    def guard(self, index: list[dict]) -> None:
+        """Fail unless everything published or committed belongs to a server with stored public evidence. Prints no id."""
+        public = set()
+        for row in index:
+            name = row.get("name")
+            if row.get("grade") is not None:
+                if is_public_grade(row["grade"], self.minimum):
+                    public.add(name)
+            elif self.rows.get(name, {}).get("mode") == "requires-login" or self.public_state(name):
+                public.add(name)
+        site = Path(self.args.site)
+        problems = False
+        for base in (self.servers / "index.json", site / "data" / "index.json"):
+            rows = read_json(base, [])
+            for row in rows if isinstance(rows, list) else []:
+                if not isinstance(row, dict) or row.get("name") not in public:
+                    problems = True
+                elif row.get("grade") is not None and not is_public_grade(row["grade"], self.minimum):
+                    problems = True
+        for folder, suffix in ((site / "servers", ".html"), (site / "og", ".png")):
+            for path in folder.iterdir() if folder.is_dir() else []:
+                if path.suffix == suffix or path.is_dir():
+                    if path.stem not in public:
+                        problems = True
+        for child in self.servers.iterdir() if self.servers.is_dir() else []:
+            if child.is_dir():
+                if child.name not in public:
+                    problems = True
+                for name in ("state.json", "report.json"):
+                    data = read_json(child / name)
+                    if isinstance(data, dict) and data.get("grade") is not None and not is_public_grade(data["grade"], self.minimum):
+                        problems = True
+        if problems:
+            raise SystemExit("error: the data or the site holds output for a server that is not published")
+
+    def check_site_path(self) -> None:
+        site = Path(self.args.site).resolve()
+        protected = [Path.cwd(), Path(__file__).resolve().parent.parent, Path(self.args.data), self.root, self.servers]
+        if any(site == p.resolve() or site in p.resolve().parents for p in protected):
+            raise SystemExit("error: --site must be a directory of its own, not the working directory, the repository or the data directory")
+
     def run(self) -> None:
+        self.check_site_path()
         self.prune()
         probed = self.plan["entries"]
         for plan_entry in probed:
@@ -401,6 +495,7 @@ class Run:
         write_json(self.servers / "index.json", index, indent=2)
         self.write_meta(probed)
         self.site()
+        self.guard(index)
 
 
 def main() -> int:

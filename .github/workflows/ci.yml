@@ -37,6 +37,9 @@ jobs:
           base=""
           if [ -f "$RUNNER_TEMP/base-servers.yaml" ]; then base="$RUNNER_TEMP/base-servers.yaml"; fi
           "$RUNNER_TEMP/venv/bin/python" scripts/validate.py servers.yaml ${base:+--base "$base"}
+      - name: Unit tests
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests
 
   workflow-lint:
     runs-on: ubuntu-latest

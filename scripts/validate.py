@@ -26,6 +26,7 @@ from common import (
     PYPI_RE,
     env_name_problem,
     load_servers,
+    min_public_grade,
 )
 
 ENTRY_FIELDS = {
@@ -379,6 +380,10 @@ def main() -> int:
     except Exception as error:  # a YAML or structure error: report it once
         print(f"error: {error}", file=sys.stderr)
         return 1
+    try:
+        min_public_grade(args.file)
+    except ValueError as error:
+        report.add("min_public_grade", str(error).split(": ", 1)[-1])
     for index, entry in enumerate(entries):
         check_entry(index, entry, report)
     check_unique(entries, report)

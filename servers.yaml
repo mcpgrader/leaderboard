@@ -1,4 +1,5 @@
 # mcpgrader leaderboard source list, collected 2026-12-08. One row per vendor product; see docs/schema.md for the fields and SOURCES.md for how each number was obtained.
+min_public_grade: D
 servers:
 - id: playwright
   name: Playwright

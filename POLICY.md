@@ -8,6 +8,7 @@ This is how the mcpgrader leaderboard treats the servers it lists. It applies to
 - Tools are never called. mcpgrader reads what a server publishes (the tool list and the other list calls) and nothing else.
 - Each server is probed at most once a day, plus a re-grade when a maintainer asks for one. HTTP probes send an identifying `User-Agent` header that links to this repository.
 - Servers that need a login or a key to list their tools are not run. They appear unranked as "Requires login: submit a snapshot".
+- Servers whose grade is below D are not listed. Their maintainers are contacted privately first, and the server appears once it reaches D.
 
 ## Findings
 

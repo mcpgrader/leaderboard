@@ -9,9 +9,10 @@ grades it in a second container with no network (unless the entry sets `network`
 read-only root, no capabilities and no Docker socket. --isolation none runs the same steps
 on this machine, for local runs without Docker.
 
-Writes the files `mcpgrader batch` wrote for the server (snapshot.json, report.json, report.md,
-error.txt) and index.json into --out. A server that cannot be installed or probed leaves an
-error.txt there. The exit code is 0 unless this script itself failed.
+Writes snapshot.json and error.txt from what `mcpgrader batch` wrote, and an index.json that
+holds only error kinds, into --out. Reports and grades are never copied: artifacts of a public
+repository are downloadable, and aggregate regrades from the snapshot. A server that cannot
+be installed or probed leaves an error.txt there. The exit code is 0 unless this script itself failed.
 """
 
 from __future__ import annotations
@@ -132,15 +133,25 @@ def write_error(out: Path, message: str) -> None:
 
 
 def copy_results(produced: Path, ident: str, out: Path) -> None:
+    """Keep only what aggregate needs: the snapshot, error.txt and the error kinds. No report, no grade."""
     out.mkdir(parents=True, exist_ok=True)
     source = produced / ident
-    if source.is_dir():
-        for item in source.iterdir():
-            if item.is_file() and not item.is_symlink():
-                shutil.copyfile(item, out / item.name)
+    for name in ("snapshot.json", "error.txt"):
+        item = source / name
+        if item.is_file() and not item.is_symlink():
+            shutil.copyfile(item, out / name)
     index = produced / "index.json"
     if index.is_file() and not index.is_symlink():
-        shutil.copyfile(index, out / "index.json")
+        try:
+            rows = json.loads(index.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rows = []
+        kinds = [
+            {"errorKind": row["errorKind"]}
+            for row in (rows if isinstance(rows, list) else [])
+            if isinstance(row, dict) and isinstance(row.get("errorKind"), str)
+        ]
+        (out / "index.json").write_text(json.dumps(kinds) + "\n", encoding="utf-8")
 
 
 def main() -> int:
