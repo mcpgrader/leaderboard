@@ -458,8 +458,9 @@ class HistoryAndStateTest(AggregateCase):
         self.grade("srv-a", "A")
         self.aggregate("2026-12-01")
         row = self.site_rows()[0]
+        # The site's vendor label is the maintainer's display name; the `vendor` slug only groups rows.
         self.assertEqual((row["displayName"], row["vendor"], row["category"], row["official"], row["source"]),
-                         ("Display A", "vendor-x", "databases", True, "probe"))
+                         ("Display A", "Test", "databases", True, "probe"))
         self.assertEqual(row["target"], {"type": "stdio", "command": ["npx", "-y", "@scope/demo@1.0.0", "--a"]})
         self.assertEqual(row["reproduce"], "npx -y mcpgrader@9.9.9 -- npx -y @scope/demo@1.0.0 --a")
 
