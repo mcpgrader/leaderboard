@@ -22,9 +22,12 @@ class GraceTest(AggregateCase):
     def stored(self):
         return sorted(p.name for p in (self.data / "data" / "servers").iterdir() if p.is_dir())
 
-    def fail_b(self, date):
-        (self.artifacts / "grade-srv-b" / "snapshot.json").unlink(missing_ok=True)
-        return self.aggregate(date)
+    def fail_b(self, date, **kwargs):
+        directory = self.artifacts / "grade-srv-b"
+        (directory / "snapshot.json").unlink(missing_ok=True)
+        (directory / "error.txt").write_text("timed out after 120s waiting for the server to answer initialize\n", encoding="utf-8")
+        (directory / "index.json").write_text(json.dumps([{"name": "srv-b", "errorKind": "timeout"}]), encoding="utf-8")
+        return self.aggregate(date, **kwargs)
 
     def test_stays_for_three_failed_days_then_recovers(self):
         self.aggregate(DAYS[0])
@@ -168,6 +171,53 @@ class GraceTest(AggregateCase):
         self.set_plan(["srv-a"])
         self.aggregate(D1)
         self.assertEqual(self.site_names(), ["srv-a"])
+
+    def test_a_gap_in_runs_counts_toward_the_limit(self):
+        self.aggregate(GOOD)
+        self.fail_b(DAYS[6])
+        self.assertEqual(self.site_names(), ["srv-a"])
+        self.assertEqual(self.stored(), ["srv-a"])
+
+    def test_a_date_before_the_last_good_check_gets_no_grace(self):
+        self.aggregate(D2)
+        self.fail_b(GOOD)
+        self.assertEqual(self.stored(), ["srv-a"])
+
+    def test_a_failing_rerun_after_a_success_the_same_day_keeps_the_success(self):
+        self.aggregate(GOOD)
+        self.fail_b(GOOD)
+        row = self.rows()["srv-b"]
+        self.assertEqual((row["grade"], row["lastChecked"]), ("A", GOOD))
+        self.assertNotIn("note", row)
+        self.assertIsNone(self.state("srv-b")["failing_since"])
+        self.assertEqual([h["d"] for h in self.history("srv-b")], [GOOD])
+
+    def test_exclusion_disabling_or_opting_out_during_grace_drops_it_at_once(self):
+        cases = {
+            "excluded": ([server_row("srv-a"), server_row("srv-b")], {"demo_exclude": {"srv-b": "Withdrawn"}}),
+            "disabled": ([server_row("srv-a"), server_row("srv-b", enabled=False)], {}),
+            "opted out": ([server_row("srv-a"), server_row("srv-b", enabled=False, opted_out=True)], {}),
+        }
+        for name, (rows, top) in cases.items():
+            with self.subTest(name):
+                self.aggregate(GOOD)
+                self.fail_b(D1)
+                self.assertIn("srv-b", self.site_names())
+                self.configure(rows, plan_ids=["srv-a"], public_set="demo", grace_days=3, **top)
+                self.aggregate(D2)
+                self.assertEqual(self.site_names(), ["srv-a"])
+                self.assertEqual(self.stored(), ["srv-a"])
+                self.configure([server_row("srv-a"), server_row("srv-b")], public_set="demo", grace_days=3)
+                self.grade("srv-b", "A", 80)
+                self.aggregate(D3)
+
+    def test_a_regrade_of_the_stored_report_below_a_drops_it_during_grace(self):
+        self.aggregate(GOOD)
+        self.fail_b(D1)
+        self.assertIn("srv-b", self.site_names())
+        self.fail_b(D2, env={"STUB_REGRADE": "srv-b=B"})
+        self.assertEqual(self.site_names(), ["srv-a"])
+        self.assertEqual(self.stored(), ["srv-a"])
 
     def test_no_error_text_is_published(self):
         self.aggregate(GOOD)

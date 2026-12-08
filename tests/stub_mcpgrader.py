@@ -5,7 +5,7 @@ Handles `--version`, `batch --regrade <dir>` and `site <dir> --out <out>` (with 
 and repeatable `--page <slug>=<file>`, written to <out>/stub-args.json). The grade of a server is the `grade`
 field of its snapshot.json and its score the `score` field (default 50). The snapshot's optional `tools`
 (a list of {"hash": ...}) and `server_version` (default 1.0.0) are copied into report.json. The full command
-line of `site` is also recorded as `argv` in <out>/stub-args.json. A snapshot with `stub_exit` makes
+line of `site` is also recorded as `argv` in <out>/stub-args.json. The env var `STUB_REGRADE` ("id=B,id2=C") overrides the grade `batch --regrade` returns for those ids. A snapshot with `stub_exit` makes
 `batch --regrade` exit with that code, as the real binary does for a snapshot it cannot read.
 """
 
@@ -35,6 +35,7 @@ elif args[:2] == ["batch", "--regrade"]:
         if stored.get("stub_exit"):
             sys.exit(stored["stub_exit"])
         grade, score = stored["grade"], stored.get("score", 50)
+        grade = dict(a.split("=", 1) for a in os.environ.get("STUB_REGRADE", "").split(",") if "=" in a).get(child.name, grade)
         report = {"grade": grade, "score": score, "version": "9.9.9", "tools": stored.get("tools", []), "server": {"version": stored.get("server_version", "1.0.0")}, "rubric": 1}
         # Optional tie-break inputs, copied from the fixture snapshot when present.
         for key in ("scoreExact", "findings", "metrics"):

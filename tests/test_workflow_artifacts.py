@@ -230,6 +230,70 @@ class PublishGuards(unittest.TestCase):
         self.assertNotIn("workflow_run", triggers)
 
 
+class PrivateHistoryWorkflow(unittest.TestCase):
+    """The private grade history: token-guarded steps, never an artifact, never in ci.yml, never on a partial run."""
+
+    def steps(self):
+        return load("daily.yml")["jobs"]["aggregate"]["steps"]
+
+    def test_job_env_reads_the_secret_and_ci_never_does(self):
+        job = load("daily.yml")["jobs"]["aggregate"]
+        self.assertEqual(job["env"], {"HISTORY_TOKEN": "${{ secrets.LEADERBOARD_HISTORY_TOKEN }}"})
+        self.assertNotIn("LEADERBOARD_HISTORY_TOKEN", (WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))
+        text = (WORKFLOWS / "daily.yml").read_text(encoding="utf-8")
+        self.assertEqual(text.count("secrets.LEADERBOARD_HISTORY_TOKEN"), 1)
+
+    def test_every_private_step_needs_the_token(self):
+        private = [s for s in self.steps() if "private-history" in str(s) or "HISTORY_TOKEN" in str(s.get("run", ""))
+                   or str(s.get("id", "")) == "history"]
+        self.assertGreaterEqual(len(private), 5)
+        for step in private:
+            with self.subTest(step=step.get("name") or step.get("uses")):
+                if step.get("name") == "Aggregate":
+                    self.assertIn("[ -d private-history ]", step["run"])
+                    continue
+                condition = str(step.get("if", ""))
+                self.assertTrue("env.HISTORY_TOKEN" in condition or "steps.history.outputs.exists" in condition, condition)
+        checkout = [s for s in self.steps() if str(s.get("with", {}).get("path", "")) == "private-history"]
+        self.assertEqual(len(checkout), 1)
+        self.assertIs(checkout[0]["with"]["persist-credentials"], False)
+        self.assertEqual(checkout[0]["with"]["ref"], "leaderboard-history")
+        self.assertTrue(checkout[0]["with"]["repository"].endswith("/mcpgrader-dev"))
+        warn = [s for s in self.steps() if "private history skipped: LEADERBOARD_HISTORY_TOKEN is not set" in str(s.get("run", ""))]
+        self.assertEqual([str(s["if"]) for s in warn], ["env.HISTORY_TOKEN == ''"])
+
+    def test_no_artifact_includes_the_private_history(self):
+        for name in ("daily.yml", "ci.yml"):
+            for job, _, step in all_steps(load(name)):
+                if str(step.get("uses", "")).startswith(UPLOADS):
+                    self.assertNotIn("private-history", str(step.get("with", {})), f"{name}: {job}")
+
+    def test_the_private_push_runs_only_on_full_scheduled_or_asked_runs(self):
+        (step,) = [s for s in self.steps() if "push_private_history.sh" in str(s.get("run", ""))]
+        self.assertEqual(step["run"].strip(), "sh scripts/push_private_history.sh private-history")
+        condition = str(step["if"])
+        self.assertIn("env.HISTORY_TOKEN != ''", condition)
+        self.assertNotIn("PUBLISH_ENABLED", condition)
+        rest = condition.replace("env.HISTORY_TOKEN != '' && ", "")
+        for event, inputs, expected in (
+            ("schedule", {}, True),
+            ("workflow_dispatch", {"push_data": True, "ids": ""}, True),
+            ("workflow_dispatch", {"push_data": True, "ids": "some-server"}, False),
+            ("workflow_dispatch", {"push_data": False, "ids": ""}, False),
+            ("workflow_dispatch", {"publish": True, "ids": ""}, False),
+            ("push", {}, False),
+        ):
+            with self.subTest(event=event, inputs=inputs):
+                self.assertIs(holds(rest, event, inputs, "false"), expected)
+
+    def test_the_push_script_uses_the_token_and_never_forces(self):
+        script = (REPO / "scripts" / "push_private_history.sh").read_text(encoding="utf-8")
+        self.assertIn("HISTORY_TOKEN:?", script)
+        self.assertIn("http.extraheader", script)
+        self.assertNotIn("--force", script)
+        self.assertNotIn("--orphan", script)
+
+
 class ActionPinning(unittest.TestCase):
     PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 

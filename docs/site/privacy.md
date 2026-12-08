@@ -11,6 +11,10 @@ The leaderboard stores public data about public servers. No personal data is col
 | History | One line per day for each published server: date, version, grade, score. It is kept while the server is in the published set and deleted when the server leaves it |
 | State | The last check, the detected version and the pinned package |
 
+## Private history
+
+The full grade history of every graded server is kept privately, for continuity: a server that leaves the list and comes back keeps its record. It is not published. Publicly, only the days a server was listed are shown.
+
 ## Where and for how long
 
 - The data lives on the `data` branch of the [leaderboard repository](https://github.com/mcpgrader/leaderboard).

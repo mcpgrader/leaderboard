@@ -66,6 +66,9 @@ Other checks CI runs and the suite does not: `python3 scripts/validate.py server
 | `aggregate.py` allowlist guard: every failure path, and no id in its message | `GuardTest` |
 | A real site from a real mcpgrader: policy pages, links resolve, no hidden id anywhere, notice in demo, the stale "last checked" marker for a server in grace | `tests/test_site_golden.py` (needs `MCPGRADER`) |
 | `check_site_links.py` | `tests/test_check_site_links.py`; also run on the dry-run site in `ci.yml` |
+| `aggregate.py --private-history`: non-public days recorded (below A, out of set, failed, grace), public history rebuilt from public ok days on re-entry, grace day kept out of the public file, same-day replacement, first import, guard (foreign line, changed grade, `pub` key, with and without the private store), refusal inside `--data` or `--site`, no private-only data in the site or data | `tests/test_private_history.py` |
+| `push_private_history.sh`: normal commits kept, unchanged skips, refuses without `HISTORY_TOKEN`, prints no content | `PushPrivateHistoryTest` |
+| Private history workflow: steps need the token, no artifact includes `private-history`, `ci.yml` never uses the secret, no push on partial runs | `PrivateHistoryWorkflow` in `tests/test_workflow_artifacts.py` |
 | `push_data.sh`: one parentless commit holding only `data/`, unchanged tree skips, first push, token handling | `tests/test_push_data.py` |
 | Workflows: artifacts deleted by `cleanup`, publish gates, schedule, pinned actions, link check wired in | `tests/test_workflow_artifacts.py` |
 

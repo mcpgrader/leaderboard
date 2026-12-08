@@ -204,7 +204,7 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 7. A failed probe is not published. In demo mode a server that was already published stays for up to `grace_days` failed days (see [Grace period](#grace-period)), then drops out. The 7-day "kept" handling applies only to the full ranking.
 8. Run `mcpgrader batch --regrade data/servers` to write `index.json`, then append rows for `snapshot`-mode and paused servers in the batch index shape with a `note` (regrade drops note-only rows).
 9. `mcpgrader site data/servers --out site --title "MCP server leaderboard" --base-url /leaderboard/ --issues-url https://github.com/mcpgrader/leaderboard/issues/new --date <today>`.
-10. Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when `publish` is on and `PUBLISH_ENABLED` is `true`. No `site` or `plan` artifact: the plan reaches `aggregate` as a job output.
+10. With `LEADERBOARD_HISTORY_TOKEN` set, also append the day to the private history (see [Private history](#private-history)). Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when `publish` is on and `PUBLISH_ENABLED` is `true`. No `site` or `plan` artifact: the plan reaches `aggregate` as a job output.
 
 ### Minimum public grade
 
@@ -398,18 +398,33 @@ In demo mode only servers that grade A on today's run are published. Requires-lo
 
 #### Grace period
 
-A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade for up to `grace_days` consecutive failed days. This keeps one flaky night from emptying the list.
+A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most `grace_days` calendar days before today. This keeps one flaky night from emptying the list.
 
-- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker. The server page shows "Last checked <date>". mcpgrader 0.3.3 does not render a `note` on a graded row, so there is no other text.
+- The window is anchored on the last good check, not on the first failure. Days with no run count too, several runs on one day count once, and a failing re-run on a day that already succeeded changes nothing. Good on D0 and failing on D1 to D3 stays; the failure on D4 drops it. A date earlier than the last good check gets no grace.
+- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker, and the index row carries the `note` "The latest check didn't complete. Showing the last good result from <D Mon YYYY>." mcpgrader 0.3.3 does not render a `note` on a graded row; 0.3.4 will.
 - Nothing is added to its public `history.jsonl` on those days. It keeps its rank by its last good report and counts toward `demo_max`, so better servers that graded today can push it out.
-- On the `grace_days + 1`th failed day in a row it drops out and its directory is deleted. A successful check resets the count.
-- A real regrade below `demo_min_grade` drops it at once. A server that was never published gets no grace.
+- Once it drops, its directory is deleted. A successful check starts the window again.
+- A regrade below `demo_min_grade` (a new check or a rule change), `demo_exclude`, pausing or opting out drops it at once. A server that was never published gets no grace.
+- The allowlist guard re-derives this from the stored state: a published server not checked today needs a public grade and a last good check inside the window.
 
 - **Switch to full:** set `public_set: full` by PR. Before that, send the 14-day notices (see [Before the first public run](#before-the-first-public-run)).
 - **Orphan data branch:** each push replaces `data` with one orphan commit, so git history is discarded. `history.jsonl` per published server is kept while it is in the set and deleted when it leaves. The branch does not exist until the first push, and no ruleset is set on it. If a ruleset is ever added, it must allow force pushes by GitHub Actions, or the push fails.
 - **Cron gating:** the 06:00 UTC cron is on. Both the data push and the deploy need the `PUBLISH_ENABLED` variable, for scheduled and manual runs. A manual run also needs its `push_data` and `publish` inputs on.
 - **Partial runs:** a run with `ids=` grades only those servers. Do not use it to push data or deploy, because the published set would be incomplete. Leave `ids` empty for those runs.
 - **Artifacts:** grade artifacts hold snapshots of every probed server until the `cleanup` job deletes them at the end of the run, which is minutes. It runs on failure and cancel too.
+
+### Private history
+
+The public `history.jsonl` of a server is deleted when it leaves the published set, and the `data` branch has no git history. To keep a continuous record anyway, the run also stores the complete per-day history of every graded server in a private repository. It is never published.
+
+- **Where:** the `leaderboard-history` branch of `mcpgrader/mcpgrader-dev` (private). The first run creates it. Unlike `data`, it is not orphaned on each push: every run adds a normal commit (`history: <date>`), so git history is kept.
+- **Layout:** `history/<id>.jsonl`, one line per probed server per day. Each line is the public line (`d`, `v`, `g`, `s`, `t`, `m`, `src`, `st`) plus `"pub": true|false`: whether the server was published on that day. It covers days outside the demo set, below `demo_min_grade`, failed days and grace days. A grace day is `pub: true` with `st: fail`; it never reaches the public history. A same-day line is replaced. The history of an opted-out server is deleted.
+- **Token:** the repository secret `LEADERBOARD_HISTORY_TOKEN`, a fine-grained personal access token with `contents: write` on `mcpgrader/mcpgrader-dev` only. It is read only by the `aggregate` job (job env `HISTORY_TOKEN`), never by `ci.yml`. The secret is set by the maintainer by hand.
+- **No token:** the run prints `::warning::private history skipped: LEADERBOARD_HISTORY_TOKEN is not set` and continues without `--private-history`. Nothing else changes.
+- **Push:** `scripts/push_private_history.sh private-history` runs on scheduled runs and on manual runs with `push_data` on and `ids` empty. It does not need `PUBLISH_ENABLED`, because the store is private. A partial `ids=` run never pushes it. It logs only a count of changed files, never a line.
+- **Never public:** the directory is not an artifact and is never printed. `aggregate.py --private-history DIR` refuses a `DIR` inside or around `--data` or `--site`. The guard fails the run if a public `history.jsonl` has a `pub` key or, in demo mode, a line that is not an ok, published day: with the private history, every public line must match a private line with `pub: true`, `st: ok` and the same `d`, `g` and `s`; without it, no line may have a grade below `demo_min_grade` or `st` other than `ok`.
+- **Re-entry:** when a server is published and its public `history.jsonl` is missing (it dropped out and came back), `aggregate.py` rebuilds that file from the private one, keeping only the lines with `pub: true` and `st: ok`, in the public format without `pub`. So the public page shows only the days it was listed, and none of the days it was out. The first run with an empty private store imports an existing public `history.jsonl` as published days.
+- **Inspect:** `git clone -b leaderboard-history git@github.com:mcpgrader/mcpgrader-dev.git /tmp/lb-history`, then for example `jq -c 'select(.pub|not)' history/<id>.jsonl` for the days a server was not shown. Do not copy it into the repository, an issue or an artifact.
 
 ### Add a server
 
