@@ -46,7 +46,7 @@ Other checks CI runs and the suite does not: `python3 scripts/validate.py server
 | Feature | Tests |
 |---|---|
 | `servers.yaml` schema: required and unknown fields, enums, launch and transport, auth and mode rules, opted-out and paused rules, secrets, variants, popularity, duplicate ids and launch targets | `tests/test_validate.py` (`EntrySchemaTest`, `FieldRulesTest`) |
-| Top-level settings: `min_public_grade`, `public_set`, `demo_max`, `demo_min_grade`, `demo_exclude` | `TopLevelSettingsTest` |
+| Top-level settings: `min_public_grade`, `public_set`, `demo_max`, `demo_min_grade`, `grace_days`, `demo_exclude` | `TopLevelSettingsTest` |
 | `env` allowlist (`ENV_ALLOWED`) | `EnvAllowlistTest` |
 | `--base`: opt-out cannot be undone, `network`, `install_scripts` and `env` diffs in stdout and the job summary | `BaseComparisonTest` |
 | The repository's own `servers.yaml` is valid | `RepositoryFileTest` |
@@ -57,13 +57,14 @@ Other checks CI runs and the suite does not: `python3 scripts/validate.py server
 | `grade_one.py` error kinds: install failure, grading failure, timeouts, missing docker, bad package, bad entry | `ErrorKindsTest` |
 | `grade_one.py` uploads only `snapshot.json`, `error.txt` and the reduced `index.json`; no grade or score is printed; symlinks are not followed | `UploadedFilesTest` |
 | `aggregate.py` min public grade in full mode, and the demo set (top N, A only, exclusion, no padding, ties, drop-out on a grade fall) | `tests/test_min_public_grade.py`, `tests/test_demo_set.py`, `tests/test_aggregate.py` (`DemoRulesTest`, `FullModeTest`) |
+| `aggregate.py` demo grace period: stays for `grace_days` failed days then drops, recovery, regrade and low grade drop at once, unresolved counts, never-published gets none, `grace_days: 0`, history untouched, the guard | `tests/test_grace.py` |
 | `aggregate.py` paused and requires-login rows in full and demo | `FullModeTest`, `DemoRulesTest` |
 | `aggregate.py` failures: 7-day keep, failing since, bad artifacts, symlinks | `FailureHandlingTest` |
 | `aggregate.py` `history.jsonl` append and same-day replacement, `last_checked`, `last_changed`, snapshot rewrite rules | `HistoryAndStateTest` |
 | `aggregate.py` arguments passed to `mcpgrader site` (`--notice`, `--page`, `--site-url`, `--policy-url`, ...) | `SiteArgumentsTest` |
 | `aggregate.py` `--site` refusal | `SiteRefusalTest`, `tests/test_min_public_grade.py` |
 | `aggregate.py` allowlist guard: every failure path, and no id in its message | `GuardTest` |
-| A real site from a real mcpgrader: policy pages, links resolve, no hidden id anywhere, notice in demo | `tests/test_site_golden.py` (needs `MCPGRADER`) |
+| A real site from a real mcpgrader: policy pages, links resolve, no hidden id anywhere, notice in demo, the stale "last checked" marker for a server in grace | `tests/test_site_golden.py` (needs `MCPGRADER`) |
 | `check_site_links.py` | `tests/test_check_site_links.py`; also run on the dry-run site in `ci.yml` |
 | `push_data.sh`: one parentless commit holding only `data/`, unchanged tree skips, first push, token handling | `tests/test_push_data.py` |
 | Workflows: artifacts deleted by `cleanup`, publish gates, schedule, pinned actions, link check wired in | `tests/test_workflow_artifacts.py` |

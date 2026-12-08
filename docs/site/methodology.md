@@ -15,6 +15,7 @@ The leaderboard is a demo. It shows only servers that grade A on the latest dail
 
 - Servers that need a login are not shown. Paused servers and servers whose probe failed that day are not shown either.
 - A server that drops below A drops out of the list on the next run.
+- A server whose check does not complete keeps its last grade, marked with the date of its last check, until that check is more than 3 days old.
 - The top 10 are picked in rank order (below). Servers tied with the 10th on every signal share its rank, so the list can then be longer than 10.
 
 ## Rank order

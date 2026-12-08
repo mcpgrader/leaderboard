@@ -271,6 +271,16 @@ class TopLevelSettingsTest(ValidateCase):
             with self.subTest(value=value):
                 self.assert_invalid("demo_max must be a whole number of at least 1", rows=self.rows, demo_max=value)
 
+    def test_bad_grace_days(self):
+        for value in (-1, 15, 1.5, "3", True, None, [3]):
+            with self.subTest(value=value):
+                self.assert_invalid("grace_days must be a whole number from 0 to 14", rows=self.rows, grace_days=value)
+
+    def test_grace_days_bounds_are_accepted(self):
+        for value in (0, 3, 14):
+            with self.subTest(value=value):
+                self.assert_valid(rows=self.rows, public_set="demo", grace_days=value)
+
     def test_demo_max_of_one_is_accepted(self):
         self.assert_valid(rows=self.rows, demo_max=1)
 
