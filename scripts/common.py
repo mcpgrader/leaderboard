@@ -119,7 +119,7 @@ def public_set_config(path: str | Path) -> dict:
 def is_public_grade(grade, minimum: str) -> bool:
     """True when `grade` (a letter, optionally with a sign) is at or above `minimum`. Anything unreadable is not public."""
     letter = grade.strip()[:1].upper() if isinstance(grade, str) else ""
-    return letter in GRADE_LETTERS and GRADE_LETTERS.index(letter) <= GRADE_LETTERS.index(minimum)
+    return letter != "" and letter in GRADE_LETTERS and GRADE_LETTERS.index(letter) <= GRADE_LETTERS.index(minimum)
 
 
 def is_enabled(entry: dict) -> bool:

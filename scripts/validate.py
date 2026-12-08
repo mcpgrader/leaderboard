@@ -313,10 +313,11 @@ def check_entry(index: int, entry, report: Report) -> None:
 
 
 def targets(entry: dict):
-    """Every launch target of a row: the row itself and its variants."""
-    yield entry["launch"]
-    for variant in entry.get("variants", []):
-        yield variant["launch"]
+    """Every launch target of a row: the row itself and its variants. Malformed ones are left to check_entry to report."""
+    variants = entry.get("variants")
+    for item in [entry, *(variants if isinstance(variants, list) else [])]:
+        if isinstance(item, dict) and isinstance(item.get("launch"), dict):
+            yield item["launch"]
 
 
 def check_unique(entries: list, report: Report) -> None:
