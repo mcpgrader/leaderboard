@@ -57,10 +57,11 @@ class DemoSetTest(unittest.TestCase):
         (self.root / "plan.json").write_text(
             json.dumps({"entries": [plan_entry(i) for i in graded], "unresolved": []}), encoding="utf-8")
 
-    def grade(self, ident, grade, score):
+    def grade(self, ident, grade, score, **extra):
         directory = self.artifacts / f"grade-{ident}"
         directory.mkdir(parents=True, exist_ok=True)
-        (directory / "snapshot.json").write_text(json.dumps({"grade": grade, "score": score}), encoding="utf-8")
+        snapshot = {"grade": grade, "score": score, **extra}
+        (directory / "snapshot.json").write_text(json.dumps(snapshot), encoding="utf-8")
 
     def aggregate(self, date="2026-12-09", ok=True, **env_extra):
         summary = self.root / "summary.md"
@@ -111,13 +112,33 @@ class DemoSetTest(unittest.TestCase):
         self.assertEqual(self.published(), ids[:3])
         self.assertIn("- graded: 3", output)
 
-    def test_ties_break_by_id(self):
-        ids = ["srv-c", "srv-a", "srv-b"]
+    def test_a_full_tie_at_the_cut_shares_the_rank(self):
+        ids = ["srv-c", "srv-a", "srv-b", "srv-d"]
         self.configure(ids, cap=2)
-        for ident in ids:
-            self.grade(ident, "A", 80)
+        for ident in ids[:3]:
+            self.grade(ident, "A", 90)
+        self.grade("srv-d", "A", 95)
         self.aggregate()
-        self.assertEqual(self.published(), ["srv-a", "srv-b"])
+        # srv-d is first; the other three tie with the 2nd on every signal, so all share rank 2.
+        self.assertEqual(self.published(), ["srv-a", "srv-b", "srv-c", "srv-d"])
+
+    def test_tie_breaks_decide_the_cut(self):
+        ids = ["srv-exact", "srv-warn", "srv-tokens", "srv-loser"]
+        self.configure(ids, cap=3)
+        tokens = lambda n: {"toolsListTokens": {"o200k_base": n}}
+        self.grade("srv-exact", "A", 92, scoreExact=92.4, metrics=tokens(9000))
+        self.grade("srv-warn", "A", 92, scoreExact=92.2, findings=[{"severity": "info"}], metrics=tokens(900))
+        self.grade("srv-tokens", "A", 92, scoreExact=92.2, findings=[{"severity": "info"}], metrics=tokens(500))
+        self.grade("srv-loser", "A", 92, scoreExact=92.2, findings=[{"severity": "warn"}], metrics=tokens(100))
+        self.aggregate()
+        self.assertEqual(self.published(), ["srv-exact", "srv-tokens", "srv-warn"])
+
+    def test_demo_passes_hide_distribution(self):
+        self.configure(["srv-a"])
+        self.grade("srv-a", "A", 95)
+        self.aggregate()
+        args = json.loads((self.site / "stub-args.json").read_text(encoding="utf-8"))
+        self.assertTrue(args["hide_distribution"])
 
     def test_a_server_that_regrades_to_b_disappears(self):
         self.configure(["srv-a", "srv-b"])

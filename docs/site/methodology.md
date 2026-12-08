@@ -15,6 +15,17 @@ The leaderboard is a demo. It shows only servers that grade A on the latest dail
 
 - Servers that need a login are not shown. Paused servers and servers whose probe failed that day are not shown either.
 - A server that drops below A drops out of the list on the next run.
+- The top 10 are picked in rank order (below). Servers tied with the 10th on every signal share its rank, so the list can then be longer than 10.
+
+## Rank order
+
+Servers are ranked by these signals, in order. Each one only matters when all the earlier ones are equal.
+
+1. Higher unrounded score: the weighted category scores before rounding to the whole number shown.
+2. Fewer findings by severity: fewer errors, then fewer warnings, then fewer info findings.
+3. Lower token cost: fewer tokens (o200k) in the `tools/list` response.
+
+Servers equal on all three share a rank, shown as "=3", and the next rank is 5. Within a shared rank they are listed by name, but the name does not decide the rank. Popularity is never used. When a tie-break decided a server's position, its page says which signal decided it.
 - No grade below A is published during the demo. A full ranking is a later phase. When it starts, any grade below A gets a 14-day private notice to its maintainers first. See [Notice process](notice-process.html).
 
 ## How often, and which version

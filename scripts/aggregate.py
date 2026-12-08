@@ -19,7 +19,7 @@ directory and history removed, and a server with no stored public state gets no 
 count (even when its probe fails).
 
 In `public_set: demo` mode the published set is the graded servers whose current grade is at least
-`demo_min_grade`, minus `demo_exclude`, by score then id, at most `demo_max`, and only if it was checked
+`demo_min_grade`, minus `demo_exclude`, in rank order (see `rank_key`), at most `demo_max`, and only if it was checked
 in this run (`last_checked` is today). Requires-login, paused, failing and kept rows are not published. A server outside the set has its directory and history removed.
 
 An id outside the published set is never printed. After the site is built a guard checks --data and
@@ -32,6 +32,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 import shlex
 import shutil
@@ -184,6 +185,30 @@ def read_json_line(text: str):
         return None
 
 
+def _number(value, default: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value:
+        return default
+    return float(value)
+
+
+def rank_key(report: dict) -> tuple:
+    """The leaderboard's rank order, the same as `mcpgrader site` (0.3.3): higher unrounded score
+    (`scoreExact`, else `score`), then fewer errors, warnings and info findings, then fewer tools/list
+    tokens (o200k). Smaller sorts first. Equal keys share a rank; popularity is never used."""
+    score = _number(report.get("score"), 0.0)
+    exact = _number(report.get("scoreExact"), -1.0)
+    # Trust scoreExact only when it is in range and rounds (half up) to the integer score.
+    if 0.0 <= exact <= 100.0 and math.floor(exact + 0.5) == score:
+        score = exact
+    counts = {"error": 0, "warn": 0, "info": 0}
+    for finding in report.get("findings") or []:
+        severity = finding.get("severity") if isinstance(finding, dict) else None
+        if severity in counts:
+            counts[severity] += 1
+    tokens = ((report.get("metrics") or {}).get("toolsListTokens") or {}).get("o200k_base")
+    return (-round(score, 4), counts["error"], counts["warn"], counts["info"], _number(tokens, float("inf")))
+
+
 class Run:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
@@ -225,7 +250,9 @@ class Run:
         shutil.rmtree(self.dir(ident), ignore_errors=True)
 
     def demo_set(self) -> set[str]:
-        """Demo mode: the best graded servers at or above the minimum, by score then id, at most `demo_max`."""
+        """Demo mode: the best graded servers at or above the minimum, at most `demo_max`, in the
+        leaderboard's rank order (`rank_key`). Servers tied on every rank signal with the last one in
+        share its rank, so they are all included, even past `demo_max`."""
         candidates = []
         for child in sorted(self.servers.iterdir()) if self.servers.is_dir() else []:
             entry = self.rows.get(child.name)
@@ -237,9 +264,13 @@ class Run:
             report = read_json(child / "report.json")
             if not isinstance(report, dict) or not is_public_grade(report.get("grade"), self.minimum):
                 continue
-            score = report.get("score")
-            candidates.append((-(score if isinstance(score, (int, float)) else 0), child.name))
-        return {ident for _, ident in sorted(candidates)[: self.demo_max]}
+            candidates.append((rank_key(report), child.name))
+        candidates.sort()
+        chosen = candidates[: self.demo_max]
+        if chosen:
+            last = chosen[-1][0]
+            chosen += [c for c in candidates[self.demo_max:] if c[0] == last]
+        return {ident for _, ident in chosen}
 
     def hide_unpublished(self) -> None:
         """Remove every stored server outside the published set.
@@ -481,7 +512,7 @@ class Run:
         if a.site_url:
             cmd += ["--site-url", a.site_url]
         if self.demo:
-            cmd += ["--notice", DEMO_NOTICE]
+            cmd += ["--notice", DEMO_NOTICE, "--hide-distribution"]
         for page in sorted((SITE_PAGES_DIR).glob("*.md")):
             cmd += ["--page", f"{page.stem}={page}"]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
