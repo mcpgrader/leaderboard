@@ -582,7 +582,7 @@ class GuardTest(unittest.TestCase):
         self.root_dir = Path(tempfile.mkdtemp(dir=self.root))
         data, site = self.root_dir / "data", self.root_dir / "site"
         rows = [server_row("srv-a"), server_row("srv-login", "requires-login"), server_row(self.HIDDEN)]
-        top = {"public_set": "demo"} if demo else {}
+        top = {"public_set": "demo", "grace_days": 3} if demo else {}
         servers = self.root_dir / "servers.yaml"
         servers.write_text(dump_servers(rows, **top), encoding="utf-8")
         plan = self.root_dir / "plan.json"
@@ -666,13 +666,20 @@ class GuardTest(unittest.TestCase):
         run, _ = self.build()
         return run, Path(run.args.site)
 
-    def test_demo_guard_allows_a_server_in_grace_and_rejects_one_past_it(self):
+    def stale_state(self, run, last_success, **extra):
+        state = {"grade": "A", "status": "graded", "last_checked": last_success, "last_success": last_success, **extra}
+        self.write(run.servers / "srv-a" / "state.json", json.dumps(state))
+
+    def test_demo_guard_judges_grace_from_stored_state(self):
         run, index = self.build(demo=True)
-        self.write(run.servers / "srv-a" / "state.json",
-                   json.dumps({"grade": "A", "status": "graded", "last_checked": "2026-12-07", "failing_since": "2026-12-08"}))
-        self.fails(run, index)
-        run.grace = {"srv-a"}
+        self.stale_state(run, "2026-12-07", failing_since="2026-12-08")
         run.guard(index)
+        for last_success in ("2026-12-05", "2026-11-09", "2026-12-10"):
+            with self.subTest(last_success=last_success):
+                self.stale_state(run, last_success)
+                self.fails(run, index)
+        self.stale_state(run, "2026-12-07", grade="B")
+        self.fails(run, index)
 
     def test_a_grade_below_the_minimum_in_the_index_is_judged_by_the_minimum(self):
         run, index = self.build()

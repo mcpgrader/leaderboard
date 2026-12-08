@@ -23,9 +23,9 @@ In `public_set: demo` mode the published set is the graded servers whose current
 in this run (`last_checked` is today). Requires-login, paused, failing and kept rows are not published. A server outside the set has its directory and history removed.
 
 A server already in the published set whose probe fails today (or whose version cannot be resolved) stays
-published with its last good report for up to `grace_days` consecutive failed days (servers.yaml, default 0).
-Its row shows the date of the last good check, and nothing is added to its history. The next failure drops it;
-a successful check resets the count. A server not already published gets no grace.
+published with its last good report while the last good check is at most `grace_days` calendar days before
+today (servers.yaml, default 0), so days without a run count too. Its row shows the date of the last good check
+and a note, and nothing is added to its history. A successful check starts the window again. A server not already published gets no grace.
 
 An id outside the published set is never printed. After the site is built a guard checks --data and
 --site against an allowlist of published ids and fails the run if anything else is there.
@@ -57,6 +57,7 @@ ERROR_KINDS = {
     "auth_required", "connection_refused", "dns_failure", "tls_failure", "not_found",
     "method_not_allowed", "timeout", "process_exited", "spawn_failed", "other",
 }
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 REQUIRES_LOGIN_NOTE = "Requires login: submit a snapshot"
 STATE_FILES = {"snapshot.json", "report.json", "report.md", "state.json", "history.jsonl", "error.txt"}
 DATA_ROOT_FILES = {"meta.json"}
@@ -383,23 +384,32 @@ class Run:
             "m": mcpgrader, "src": "regrade" if rules_changed and previous else "probe", "st": "ok",
         })
 
+    def in_grace_window(self, state: dict) -> bool:
+        """True when the last good check is not in the future and at most `grace_days` calendar days before today."""
+        try:
+            days = days_between(state.get("last_success"), self.today)
+        except (TypeError, ValueError):
+            return False
+        return 0 <= days <= self.grace_days
+
     def keep_in_grace(self, ident: str) -> bool:
-        """Demo mode: keep a published server whose probe failed, for up to `grace_days` consecutive failed days.
+        """Demo mode: keep a published server whose probe failed while its last good check is within `grace_days` days.
 
         The stored report and last good date stay as they are, no error file or history line is written.
+        A server that already succeeded today keeps that result, with no failure state.
         """
         directory = self.dir(ident)
         previous = self.state(ident)
         if (
             ident in self.demo_exclude or previous.get("status") != "graded" or not self.public_state(ident)
             or not (directory / "snapshot.json").is_file() or not (directory / "report.json").is_file()
+            or not self.in_grace_window(previous)
         ):
             return False
-        failing_since = previous.get("failing_since") or self.today
-        if days_between(failing_since, self.today) + 1 > self.grace_days:
-            return False
+        if previous.get("last_success") == self.today and previous.get("last_checked") == self.today:
+            return True
         (directory / "error.txt").unlink(missing_ok=True)
-        write_json(directory / "state.json", dict(previous, failing_since=failing_since))
+        write_json(directory / "state.json", dict(previous, failing_since=previous.get("failing_since") or self.today))
         self.grace.add(ident)
         self.kept.add(ident)
         return True
@@ -468,7 +478,7 @@ class Run:
             good = datetime.date.fromisoformat(state["last_checked"])
             row["note"] = (
                 "The latest check didn't complete. "
-                f"Showing the last good result from {good.day} {good.strftime('%b %Y')}."
+                f"Showing the last good result from {good.day} {MONTHS[good.month - 1]} {good.year}."
             )
         for key, field in (("lastChecked", "last_checked"), ("lastChanged", "last_changed"),
                            ("detectedVersion", "detected_version"), ("source", "source"),
@@ -593,7 +603,7 @@ class Run:
                 continue
             if child.name not in public:
                 problems = True
-            elif self.demo and self.state(child.name).get("last_checked") != self.today and child.name not in self.grace:
+            elif self.demo and not self.stored_state_is_current_or_in_grace(child.name):
                 problems = True
             for item in child.iterdir():
                 if item.is_symlink() or not item.is_file() or item.name not in STATE_FILES:
@@ -604,6 +614,16 @@ class Run:
                     problems = True
         if problems:
             raise SystemExit("error: the data or the site holds output for a server that is not published")
+
+    def stored_state_is_current_or_in_grace(self, ident: str) -> bool:
+        """A published server was checked today, or its stored state shows a public grade within the grace window."""
+        state = self.state(ident)
+        if state.get("last_checked") == self.today:
+            return True
+        return (
+            state.get("status") == "graded" and self.public_state(ident)
+            and self.in_grace_window(state) and ident not in self.demo_exclude
+        )
 
     def clean_layout(self) -> None:
         """Remove leftovers of an older layout: only meta.json, servers/index.json and server dirs with known files stay."""

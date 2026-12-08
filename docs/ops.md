@@ -398,12 +398,14 @@ In demo mode only servers that grade A on today's run are published. Requires-lo
 
 #### Grace period
 
-A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade for up to `grace_days` consecutive failed days. This keeps one flaky night from emptying the list.
+A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most `grace_days` calendar days before today. This keeps one flaky night from emptying the list.
 
-- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker. The server page shows "Last checked <date>". mcpgrader 0.3.3 does not render a `note` on a graded row, so there is no other text.
+- The window is anchored on the last good check, not on the first failure. Days with no run count too, several runs on one day count once, and a failing re-run on a day that already succeeded changes nothing. Good on D0 and failing on D1 to D3 stays; the failure on D4 drops it. A date earlier than the last good check gets no grace.
+- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker, and the index row carries the `note` "The latest check didn't complete. Showing the last good result from <D Mon YYYY>." mcpgrader 0.3.3 does not render a `note` on a graded row; 0.3.4 will.
 - Nothing is added to its public `history.jsonl` on those days. It keeps its rank by its last good report and counts toward `demo_max`, so better servers that graded today can push it out.
-- On the `grace_days + 1`th failed day in a row it drops out and its directory is deleted. A successful check resets the count.
-- A real regrade below `demo_min_grade` drops it at once. A server that was never published gets no grace.
+- Once it drops, its directory is deleted. A successful check starts the window again.
+- A regrade below `demo_min_grade` (a new check or a rule change), `demo_exclude`, pausing or opting out drops it at once. A server that was never published gets no grace.
+- The allowlist guard re-derives this from the stored state: a published server not checked today needs a public grade and a last good check inside the window.
 
 - **Switch to full:** set `public_set: full` by PR. Before that, send the 14-day notices (see [Before the first public run](#before-the-first-public-run)).
 - **Orphan data branch:** each push replaces `data` with one orphan commit, so git history is discarded. `history.jsonl` per published server is kept while it is in the set and deleted when it leaves. The branch does not exist until the first push, and no ruleset is set on it. If a ruleset is ever added, it must allow force pushes by GitHub Actions, or the push fails.
