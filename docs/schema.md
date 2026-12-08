@@ -50,8 +50,8 @@ Grade artifacts hold the snapshot of every planned server until the `cleanup` jo
 |---|---|---|
 | `id` | yes | Unique, `a-z0-9` with single dashes, at most 60 characters. Used for file names, page names and issue forms |
 | `name` | yes | Display name |
-| `vendor` | no | Slug that groups rows of one vendor (for example the four Cloudflare servers) |
-| `maintainer` | yes | Who maintains the server |
+| `vendor` | no | Slug that groups rows of one vendor (for example the four Cloudflare servers). Not shown on the site; the site shows `maintainer` |
+| `maintainer` | yes | Who maintains the server. The site shows it as the vendor name, so use the project's own name for itself |
 | `official` | yes | `true` when the vendor itself maintains it |
 | `category` | yes | Lowercase slug, for example `database` |
 | `homepage` | yes | https link |

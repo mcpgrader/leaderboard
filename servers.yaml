@@ -946,7 +946,7 @@ servers:
     evidence: "npm @sveltejs/mcp@0.1.31: 80,878 downloads last week; GitHub sveltejs/ai-tools 351 stars, last push 2026-12-05"
 - id: browsermcp
   name: "Browser MCP"
-  maintainer: BrowserMCP
+  maintainer: "Browser MCP"
   official: false
   category: browser-automation
   homepage: https://browsermcp.io

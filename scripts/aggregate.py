@@ -390,8 +390,11 @@ class Run:
         row["displayName"] = entry["name"]
         if row.get("grade") is not None and state.get("pinned", {}).get("kind") in {"npm", "pypi"}:
             row["target"] = target_of(entry, state["pinned"]["version"])
-        if entry.get("vendor"):
-            row["vendor"] = entry["vendor"]
+        # The site shows `vendor` as a name: use the maintainer's display name. The `vendor` field in
+        # servers.yaml is only a slug that groups rows of one vendor.
+        maintainer = clean_text(str(entry.get("maintainer") or ""), 80).strip()
+        if maintainer:
+            row["vendor"] = maintainer
         if entry.get("category"):
             row["category"] = entry["category"]
         if isinstance(entry.get("official"), bool):
