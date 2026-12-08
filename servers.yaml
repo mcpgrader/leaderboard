@@ -203,6 +203,10 @@ servers:
   args: []
   auth: none
   mode: graded
+  # GitPython raises ImportError at start when there is no git executable, and the sandbox image has none.
+  # "quiet" lets the server start and list its tools; its tools are never called.
+  env:
+    GIT_PYTHON_REFRESH: quiet
   enabled: true
   popularity:
     pypi_weekly: 103017
@@ -269,7 +273,8 @@ servers:
   args: [server, start]
   auth: none
   mode: graded
-  enabled: true
+  enabled: false
+  paused_reason: "Needs libicu and libssl, which the sandbox image lacks: the .NET binary aborts at start. Unpause when the sandbox image can run it."
   popularity:
     npm_weekly: 262991
     github_stars: 3920
@@ -757,7 +762,9 @@ servers:
   transport: stdio
   launch:
     npm: xcodebuildmcp
-  args: []
+  # The bare command prints its CLI help and exits 1: the server is the `mcp` subcommand. It starts on Linux
+  # and lists the 24 tools available there; macOS-only tools are not offered.
+  args: [mcp]
   auth: none
   mode: graded
   enabled: true
@@ -819,7 +826,8 @@ servers:
   args: []
   auth: none
   mode: graded
-  enabled: true
+  enabled: false
+  paused_reason: "Fails at import: chroma-mcp pins mcp 1.6.0, which breaks on the current pydantic (eval_type_backport). Unpause when upstream fixes its pins."
   popularity:
     pypi_weekly: 88201
     github_stars: 605
@@ -917,6 +925,9 @@ servers:
   args: []
   auth: none
   mode: graded
+  # Fetches https://svelte.dev/docs/experimental/sections.json at start (public docs index, no credentials)
+  # and crashes with "fetch failed" without the network.
+  network: true
   enabled: true
   popularity:
     npm_weekly: 80878
@@ -990,7 +1001,9 @@ servers:
   transport: stdio
   launch:
     npm: kubernetes-mcp-server
-  args: []
+  # Without a kubeconfig it exits ("no current-context is set"). /tmp/example/k8s.toml and
+  # /tmp/example/kubeconfig are fixtures written by scripts/grade_one.py (a dummy cluster, no credentials).
+  args: ["--config", "/tmp/example/k8s.toml"]
   auth: none
   mode: graded
   enabled: true
@@ -1032,7 +1045,8 @@ servers:
   args: []
   auth: none
   mode: graded
-  enabled: true
+  enabled: false
+  paused_reason: "Needs the gcloud CLI on PATH (\"gcloud executable not found\"), which the sandbox image lacks. Unpause when the sandbox can provide it."
   popularity:
     npm_weekly: 20625
     github_stars: 962
@@ -1244,7 +1258,8 @@ servers:
   transport: stdio
   launch:
     pypi: mcp-server-motherduck
-  args: ["--db-path", ":memory:"]
+  # An in-memory database is refused without --read-write ("In-memory databases require the --read-write flag").
+  args: ["--db-path", ":memory:", "--read-write"]
   auth: none
   mode: graded
   enabled: true
@@ -1979,7 +1994,8 @@ servers:
   args: []
   auth: none
   mode: graded
-  enabled: true
+  enabled: false
+  paused_reason: "Writes a .cache directory inside its own package at start, which the read-only sandbox forbids. Unpause when upstream stops doing that."
   popularity:
     npm_weekly: 1678
     github_stars: null

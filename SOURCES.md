@@ -31,6 +31,7 @@ The first draft had 112 entries, ranked by the score below (highest first), 95 v
 - Smithery, PulseMCP and Glama were not used (not attempted; no free no-login API was confirmed, and the registry/npm/GitHub signals were enough).
 - Remote URLs I did not find evidence for were not added (e.g. Plaid below). Some other vendor remotes exist that I did not probe.
 - Per-endpoint `oauth-protected-resource` metadata 404 (but a real 401 challenge): Atlassian Rovo (401 with `invalid_token` challenge; URL was in the brief), Slack (200 only at the origin level), Semgrep (origin level only).
+- Per-entry run exceptions (`network`, `env`, extra `args`) and the entries paused because they cannot start in the sandbox are listed in docs/ops.md, section Network. They come from the first dry run (all nine servers that failed to start were reproduced in the sandbox image).
 - `last_checked`, `last_changed` and `detected_version` were removed from `servers.yaml`: that state is written to the `data` branch by the daily run (docs/ops.md).
 
 ## Entries that are variants of the same vendor

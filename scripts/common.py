@@ -16,6 +16,20 @@ DOCKER_RE = re.compile(r"^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$")
 VERSION_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.+!_-]{0,63}$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 BIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# `env` in servers.yaml: fixed, non-secret settings for a graded stdio server. Short plain values only,
+# and nothing that changes what code runs (PATH, loader, interpreter or Node options).
+ENV_VALUE_RE = re.compile(r"^[A-Za-z0-9_.:/-]{1,64}$")
+ENV_RESERVED_PREFIXES = ("LD_", "DYLD_", "NODE_", "PYTHON")
+ENV_RESERVED = {"PATH", "HOME", "BASH_ENV", "ENV", "SHELL", "IFS", "TMPDIR"}
+
+
+def env_name_problem(name: str) -> str | None:
+    """Why `name` cannot be set through `env`, or None."""
+    if not ENV_RE.match(name):
+        return "names use A-Z, 0-9 and _"
+    if name in ENV_RESERVED or name.startswith(ENV_RESERVED_PREFIXES):
+        return "this variable changes how code is loaded or run"
+    return None
 
 
 def load_yaml(path: str | Path):

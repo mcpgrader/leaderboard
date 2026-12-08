@@ -1,0 +1,39 @@
+name: I maintain this server
+description: Tell us you maintain a listed server, so we contact you about findings and re-grades.
+title: "Maintainer: "
+labels: ["maintainer"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for getting in touch. We use this to send you new findings before they change your grade, and to act on your re-grade requests and disputes first.
+        To have the server removed from the leaderboard instead, use the "Remove a server" form. See [POLICY.md](https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md).
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: The id from servers.yaml, or the link to the server's page on the leaderboard.
+    validations:
+      required: true
+  - type: input
+    id: proof
+    attributes:
+      label: How you are connected to it
+      description: For example a link to the repository or package where you are listed as a maintainer. Opening this issue from that GitHub account is enough.
+    validations:
+      required: true
+  - type: dropdown
+    id: contact
+    attributes:
+      label: How should we reach you about findings?
+      options:
+        - Mention me in an issue in this repository
+        - Open an issue in the server's own repository
+        - Don't contact me, I'll check the leaderboard myself
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: For example a release that fixes a finding, or a launch setting we should use.

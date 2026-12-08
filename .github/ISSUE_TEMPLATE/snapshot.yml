@@ -1,0 +1,45 @@
+name: Submit a snapshot
+description: Grade a server that needs a login or a key, from a snapshot you made yourself.
+title: "Snapshot: "
+labels: ["snapshot"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Servers that need credentials to list their tools are not run by the leaderboard. You can make a snapshot yourself:
+
+        ```
+        mcpgrader snapshot --out snapshot.json -- <the command you use to start the server>
+        ```
+
+        A snapshot holds the server's name, version, tools and their schemas. It never holds your headers, URL query strings or environment values, but please read it before you attach it.
+        It is graded with the current rules, shown as "submitted, not independently verified", and expires after 90 days. See [POLICY.md](https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md).
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: The id from servers.yaml, or the link to the server's card on the leaderboard.
+    validations:
+      required: true
+  - type: textarea
+    id: snapshot
+    attributes:
+      label: Snapshot
+      description: Attach snapshot.json (drag the file here), or paste it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Server version and mcpgrader version
+      description: For example "server 2.4.0, mcpgrader 0.3.1".
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I read the snapshot and it contains no secrets.
+          required: true
+        - label: I maintain this server, or I have the maintainer's OK to submit it.

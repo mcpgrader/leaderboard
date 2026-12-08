@@ -42,9 +42,19 @@ def clean_text(text: str, limit: int = ERROR_CHARS) -> str:
 
 
 def prepare_examples(root: Path) -> None:
-    """The files the reference filesystem and git servers are pointed at."""
+    """The files the reference filesystem and git servers, and the Kubernetes server, are pointed at."""
     (root / "fs").mkdir(parents=True, exist_ok=True)
     (root / "fs" / "hello.txt").write_text("hello\n", encoding="utf-8")
+    # A dummy cluster and no credentials: enough for kubernetes-mcp-server to start and list its tools.
+    (root / "kubeconfig").write_text(
+        "apiVersion: v1\nkind: Config\n"
+        "clusters:\n- name: example\n  cluster:\n    server: https://127.0.0.1:6443\n"
+        "contexts:\n- name: example\n  context:\n    cluster: example\n    user: example\n"
+        "current-context: example\n"
+        "users:\n- name: example\n  user: {}\n",
+        encoding="utf-8",
+    )
+    (root / "k8s.toml").write_text('kubeconfig = "/tmp/example/kubeconfig"\n', encoding="utf-8")
     repo = root / "repo"
     if not (repo / ".git").exists():
         repo.mkdir(parents=True, exist_ok=True)
