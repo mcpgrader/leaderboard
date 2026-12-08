@@ -52,10 +52,12 @@ jobs:
       - name: Emit the matrix
         id: matrix
         run: |
-          echo "entries=$(jq -c '.entries' plan.json)" >> "$GITHUB_OUTPUT"
-          echo "count=$(jq '.entries | length' plan.json)" >> "$GITHUB_OUTPUT"
           # The whole plan goes to the aggregate job as a job output, not as an artifact.
-          echo "plan=$(jq -c . plan.json)" >> "$GITHUB_OUTPUT"
+          {
+            echo "entries=$(jq -c '.entries' plan.json)"
+            echo "count=$(jq '.entries | length' plan.json)"
+            echo "plan=$(jq -c . plan.json)"
+          } >> "$GITHUB_OUTPUT"
 
   grade:
     needs: plan
@@ -205,7 +207,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           list() { gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" --jq '.artifacts[].id'; }
-          for attempt in 1 2 3 4 5; do
+          for _ in 1 2 3 4 5; do
             ids="$(list)"
             [ -z "$ids" ] && break
             for id in $ids; do gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null || true; done
