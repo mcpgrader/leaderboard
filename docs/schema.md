@@ -43,6 +43,8 @@ servers:
 | `grace_days` | no, default `0` (`servers.yaml` sets `3`) | Whole number from 0 to 14. In `demo` mode, a server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most this many calendar days before today (days with no run count). Its row shows the date of the last good check, and nothing is added to its `history.jsonl`. Past that it is dropped and its directory deleted. A successful check starts the window again. A regrade below `demo_min_grade` drops it at once, and a server that is not already published never gets grace. `0` means no grace |
 | `demo_exclude` | no, default none | Mapping of server id to a reason. An excluded server is never published in `demo` mode. The reasons are public |
 
+The `data` branch holds only the public days of a server. The full per-day history of every graded server, including days outside the set, is kept in a private repository and is not part of this schema (see `docs/ops.md`, "Private history").
+
 Grade artifacts hold the snapshot of every planned server until the `cleanup` job at the end of the run deletes them (a window of minutes). `cleanup` runs on success, failure and cancel (`if: always()`).
 
 ## Fields
