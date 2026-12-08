@@ -620,7 +620,9 @@ def main() -> int:
     parser.add_argument("--title", default="MCP server leaderboard")
     parser.add_argument("--base-url", default="")
     parser.add_argument("--issues-url", default=f"{REPO_URL}/issues/new")
-    parser.add_argument("--policy-url", default=f"{REPO_URL}/blob/main/POLICY.md")
+    # Off by default: with --policy-url, mcpgrader's built-in cards promise a 7-day reply, while this
+    # repository's policy (docs/site/maintainers.md, rendered with --page) promises 3 business days.
+    parser.add_argument("--policy-url", default="")
     parser.add_argument("--site-url", default="", help="absolute URL the site is served at, for og:image")
     args = parser.parse_args()
     datetime.date.fromisoformat(args.date)
