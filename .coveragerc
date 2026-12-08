@@ -1,0 +1,7 @@
+[run]
+source_dirs = scripts
+parallel = True
+patch = subprocess
+
+[report]
+show_missing = True

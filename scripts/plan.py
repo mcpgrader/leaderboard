@@ -42,7 +42,10 @@ def fetch_json(url: str) -> dict:
         body = response.read(MAX_RESPONSE + 1)
     if len(body) > MAX_RESPONSE:
         raise ValueError("registry response too large")
-    return json.loads(body)
+    data = json.loads(body)
+    if not isinstance(data, dict):
+        raise ValueError("registry response is not a JSON object")
+    return data
 
 
 def resolve_npm(package: str) -> dict:
@@ -139,7 +142,7 @@ def main() -> int:
             continue
         try:
             plan["entries"].append(plan_entry(entry))
-        except (ValueError, urllib.error.URLError, OSError) as error:
+        except (ValueError, TypeError, AttributeError, urllib.error.URLError, OSError) as error:
             reason = str(error).replace("\n", " ")[:200]
             plan["unresolved"].append({"id": ident, "reason": f"could not pin a version: {reason}"})
 

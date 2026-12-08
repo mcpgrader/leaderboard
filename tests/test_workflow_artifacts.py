@@ -3,17 +3,25 @@
 - ci.yml grades real canary servers, so it must upload no artifact at all.
 - daily.yml grades real servers. Every job that uploads an artifact must be awaited by a `cleanup`
   job that runs `if: always()`, has `actions: write`, and deletes the run's artifacts.
+
+It also guards publishing: every push to the data branch, Pages upload and deploy needs the PUBLISH_ENABLED
+repository variable, a manual one needs an empty `ids` input, the schedule is fixed, and every action is
+pinned to a commit SHA.
 """
 
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
 import yaml
 
-WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+REPO = Path(__file__).resolve().parent.parent
+WORKFLOWS = REPO / ".github" / "workflows"
 UPLOADS = ("actions/upload-artifact@", "actions/upload-pages-artifact@")
+PUBLISH_ACTIONS = ("actions/upload-pages-artifact@", "actions/deploy-pages@", "actions/configure-pages@")
+PUSH_SCRIPT = "scripts/push_data.sh"
 
 
 def load(name: str) -> dict:
@@ -58,8 +66,10 @@ class WorkflowArtifacts(unittest.TestCase):
         aggregate = workflow["jobs"]["aggregate"]["steps"]
         pushes = [s for s in aggregate if "orphan" in str(s.get("name", ""))]
         self.assertEqual(len(pushes), 1)
-        self.assertIn("push --force origin publish:data", pushes[0]["run"])
-        self.assertNotIn("--amend", pushes[0]["run"])
+        self.assertEqual(pushes[0]["run"].strip(), f"sh {PUSH_SCRIPT} data-branch")
+        script = (REPO / PUSH_SCRIPT).read_text(encoding="utf-8")
+        self.assertIn("push --force origin publish:data", script)
+        self.assertNotIn("--amend", script)
         conditions = {
             "push": str(pushes[0].get("if", "")),
             "pages artifact": " ".join(str(s.get("if", "")) for s in aggregate if str(s.get("uses", "")).startswith("actions/upload-pages-artifact@")),
@@ -82,6 +92,192 @@ class WorkflowArtifacts(unittest.TestCase):
             for artifact in ("name: site", "name: plan", "name: dry-run-site"):
                 with self.subTest(workflow=name, artifact=artifact):
                     self.assertNotIn(artifact, text)
+
+
+# --- publishing guards ---------------------------------------------------------------------------------
+
+def all_steps(workflow: dict):
+    """(job name, job, step) for every step of every job."""
+    for name, job in workflow["jobs"].items():
+        for step in job.get("steps", []):
+            yield name, job, step
+
+
+def publishing_steps(workflow: dict):
+    """(label, job, condition) for each step that pushes data, uploads the Pages artifact or deploys.
+
+    The condition is the job's `if` and the step's `if`, both of which must hold."""
+    found = []
+    for name, job, step in all_steps(workflow):
+        uses, run = str(step.get("uses", "")), str(step.get("run", ""))
+        if uses.startswith(PUBLISH_ACTIONS) or PUSH_SCRIPT in run or re.search(r"\bgit\b[^\n]*\bpush\b", run):
+            found.append((f"{name}: {step.get('name') or uses or run.strip()[:40]}", job, step))
+    return found
+
+
+def holds(condition: str, event: str, inputs: dict, publish_enabled: str) -> bool:
+    """Evaluate a GitHub Actions `if` made of ==, &&, || and parentheses over the three contexts used here."""
+    class Context:
+        def __init__(self, values):
+            self.values = values
+
+        def __getattr__(self, name):
+            return self.values.get(name, "")   # a missing input is null, which compares equal to ''
+
+    text = condition.replace("${{", "").replace("}}", "").strip()
+    text = re.sub(r"github\.event_name", "event_name", text)
+    text = text.replace("&&", " and ").replace("||", " or ")
+    text = re.sub(r"(?<!')\btrue\b(?!')", "True", text)
+    text = re.sub(r"(?<!')\bfalse\b(?!')", "False", text)
+    context = {"__builtins__": {}, "event_name": event, "inputs": Context(inputs), "vars": Context({"PUBLISH_ENABLED": publish_enabled})}
+    unknown = set(re.findall(r"[A-Za-z_][\w.]*", re.sub(r"'[^']*'", "", text))) - {
+        "and", "or", "True", "False", "event_name", "inputs.ids", "inputs.publish", "inputs.push_data", "vars.PUBLISH_ENABLED"}
+    assert not unknown, f"the test cannot evaluate {sorted(unknown)} in {condition!r}"
+    return bool(eval(text, context))   # noqa: S307 - our own workflow text, no builtins
+
+
+class PublishGuards(unittest.TestCase):
+    def conditions(self):
+        """(label, [job if, step if]) for the publishing steps of daily.yml."""
+        # A job-level `if` such as the aggregate job's `always() && ...` is about running, not publishing: only
+        # a job condition that itself mentions PUBLISH_ENABLED (the deploy job) counts.
+        found = []
+        for label, job, step in publishing_steps(load("daily.yml")):
+            job_if = str(job.get("if", ""))
+            found.append((label, [job_if if "PUBLISH_ENABLED" in job_if else "", str(step.get("if", ""))]))
+        self.assertGreaterEqual(len(found), 3, f"expected a push, a Pages upload and a deploy, found: {[f[0] for f in found]}")
+        return found
+
+    def allowed(self, label_conditions, event, inputs, publish_enabled="true"):
+        return all(holds(c, event, inputs, publish_enabled) for c in label_conditions if c.strip())
+
+    def test_the_three_publishing_steps_are_found(self):
+        labels = " | ".join(label for label, _ in self.conditions())
+        for needle in ("orphan", "upload-pages-artifact", "deploy-pages"):
+            self.assertIn(needle, labels)
+
+    def test_ci_publishes_nothing(self):
+        self.assertEqual(publishing_steps(load("ci.yml")), [])
+
+    def test_every_publishing_step_mentions_publish_enabled(self):
+        for label, conditions in self.conditions():
+            with self.subTest(step=label):
+                self.assertIn("vars.PUBLISH_ENABLED == 'true'", " ".join(conditions))
+
+    def test_nothing_publishes_while_publish_enabled_is_off_or_unset(self):
+        events = [("schedule", {}), ("workflow_dispatch", {"publish": True, "push_data": True, "ids": ""})]
+        for label, conditions in self.conditions():
+            for event, inputs in events:
+                for value in ("false", "", "True", "1", "yes"):
+                    with self.subTest(step=label, event=event, PUBLISH_ENABLED=value):
+                        self.assertFalse(self.allowed(conditions, event, inputs, value))
+
+    def test_a_scheduled_run_publishes_when_enabled(self):
+        for label, conditions in self.conditions():
+            with self.subTest(step=label):
+                self.assertTrue(self.allowed(conditions, "schedule", {}))
+
+    def test_a_manual_run_publishes_only_when_asked_and_enabled_and_without_ids(self):
+        for label, conditions in self.conditions():
+            flag = "push_data" if "orphan" in label else "publish"
+            with self.subTest(step=label):
+                self.assertTrue(self.allowed(conditions, "workflow_dispatch", {flag: True, "ids": ""}))
+                self.assertFalse(self.allowed(conditions, "workflow_dispatch", {flag: True, "ids": "some-server"}), "a partial run must not publish")
+                self.assertFalse(self.allowed(conditions, "workflow_dispatch", {flag: False, "ids": ""}), "publishing must be asked for")
+                self.assertFalse(self.allowed(conditions, "workflow_dispatch", {"ids": ""}))
+                self.assertFalse(self.allowed(conditions, "push", {}), "no other event publishes (inputs exist only on workflow_dispatch)")
+                self.assertFalse(self.allowed(conditions, "pull_request", {}))
+
+    def test_each_manual_flag_publishes_only_its_own_step(self):
+        for label, conditions in self.conditions():
+            other = "publish" if "orphan" in label else "push_data"
+            with self.subTest(step=label):
+                self.assertFalse(self.allowed(conditions, "workflow_dispatch", {other: True, "ids": ""}))
+
+    def test_every_manual_branch_of_a_condition_requires_empty_ids(self):
+        for label, conditions in self.conditions():
+            text = " ".join(conditions)
+            with self.subTest(step=label):
+                for branch in re.findall(r"inputs\.\w+ == true[^()]*", text):
+                    self.assertIn("inputs.ids == ''", branch, f"manual branch without the ids check: {branch}")
+
+    def test_the_push_step_has_only_the_token(self):
+        (step,) = [s for _, _, s in publishing_steps(load("daily.yml")) if PUSH_SCRIPT in str(s.get("run", ""))]
+        self.assertEqual(step["env"], {"GITHUB_TOKEN": "${{ github.token }}"})
+
+    def test_only_the_aggregate_job_can_write_contents(self):
+        workflow = load("daily.yml")
+        self.assertEqual(workflow["permissions"], {})
+        writers = [n for n, j in workflow["jobs"].items() if (j.get("permissions") or {}).get("contents") == "write"]
+        self.assertEqual(writers, ["aggregate"])
+        self.assertEqual(workflow["jobs"]["deploy"]["permissions"], {"pages": "write", "id-token": "write"})
+        for name in ("plan", "grade"):
+            self.assertEqual(workflow["jobs"][name]["permissions"], {"contents": "read"}, f"{name} runs third-party code")
+
+    def test_schedule_is_daily_at_0600_utc_and_nothing_else_triggers_the_workflow(self):
+        workflow = load("daily.yml")
+        triggers = workflow.get("on", workflow.get(True))
+        self.assertEqual(triggers["schedule"], [{"cron": "0 6 * * *"}])
+        self.assertEqual(sorted(triggers), ["schedule", "workflow_dispatch"])
+        self.assertEqual(sorted(triggers["workflow_dispatch"]["inputs"]), ["ids", "publish", "push_data"])
+        for name in ("publish", "push_data"):
+            self.assertIs(triggers["workflow_dispatch"]["inputs"][name]["default"], False, f"{name} must be off by default")
+
+    def test_ci_has_no_schedule_and_never_runs_with_secrets_triggers(self):
+        triggers = load("ci.yml").get("on", load("ci.yml").get(True))
+        self.assertNotIn("schedule", triggers)
+        self.assertNotIn("pull_request_target", triggers)
+        self.assertNotIn("workflow_run", triggers)
+
+
+class ActionPinning(unittest.TestCase):
+    PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
+
+    def uses(self):
+        for path in sorted(WORKFLOWS.glob("*.y*ml")):
+            workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+            for name, job in workflow["jobs"].items():
+                if "uses" in job:
+                    yield path.name, name, str(job["uses"])
+                for step in job.get("steps", []):
+                    if "uses" in step:
+                        yield path.name, name, str(step["uses"])
+
+    def test_every_third_party_action_is_pinned_to_a_full_commit_sha(self):
+        found = list(self.uses())
+        self.assertGreaterEqual(len(found), 5, "the scan found almost no actions: is the test looking in the right place?")
+        for workflow, job, ref in found:
+            if ref.startswith("./"):
+                continue
+            with self.subTest(workflow=workflow, job=job, action=ref):
+                self.assertRegex(ref, self.PINNED, "pin to a 40-character commit SHA, not a tag or branch")
+
+    def test_container_actions_are_pinned_by_digest(self):
+        for workflow, job, ref in self.uses():
+            if ref.startswith("docker://"):
+                with self.subTest(workflow=workflow, job=job, action=ref):
+                    self.assertRegex(ref, r"@sha256:[0-9a-f]{64}$")
+
+    def test_sha_comment_names_a_version(self):
+        for path in sorted(WORKFLOWS.glob("*.y*ml")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if re.search(r"uses:\s*\S+@[0-9a-f]{40}", line):
+                    with self.subTest(file=path.name, line=number):
+                        self.assertRegex(line, r"#\s*v\d", "keep the version in a comment so the pin can be reviewed")
+
+
+class CiLinkCheck(unittest.TestCase):
+    def test_dry_run_checks_the_built_sites_links_after_building_it(self):
+        steps = load("ci.yml")["jobs"]["dry-run"]["steps"]
+        runs = [str(s.get("run", "")) for s in steps]
+        build = [i for i, r in enumerate(runs) if "scripts/aggregate.py" in r]
+        check = [i for i, r in enumerate(runs) if "scripts/check_site_links.py" in r]
+        self.assertEqual(len(build), 1)
+        self.assertEqual(len(check), 1, "the dry-run job must run scripts/check_site_links.py once")
+        self.assertGreater(check[0], build[0], "the link check must come after the site is built")
+        self.assertIn('--base-url "$BASE_URL"', runs[check[0]], "check with the base URL the site was built for")
+        self.assertIn('"$RUNNER_TEMP/site"', runs[check[0]])
+        self.assertEqual(steps[check[0]]["env"]["BASE_URL"], steps[build[0]]["env"]["BASE_URL"])
 
 
 if __name__ == "__main__":
