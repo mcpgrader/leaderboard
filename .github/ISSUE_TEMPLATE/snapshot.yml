@@ -6,6 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **The leaderboard is a demo. Servers that need a login are not shown, and submitted snapshots are on hold. We do not promise that a snapshot will be graded or shown now.** You can still submit one for later.
+
         Servers that need credentials to list their tools are not run by the leaderboard. You can make a snapshot yourself:
 
         ```
@@ -13,7 +15,7 @@ body:
         ```
 
         A snapshot holds the server's name, version, tools and their schemas. It never holds your headers, URL query strings or environment values, but please read it before you attach it.
-        It is graded with the current rules, shown as "submitted, not independently verified", and expires after 90 days. See [POLICY.md](https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md).
+        When snapshots are accepted again, it is graded with the current rules, shown as "submitted, not independently verified", and expires after 90 days. See [POLICY.md](https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md).
   - type: input
     id: server
     attributes:

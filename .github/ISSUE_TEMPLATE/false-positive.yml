@@ -1,13 +1,13 @@
-name: Disagree with a finding
-description: A finding on a server page is wrong. Describe it so it can be reproduced.
-title: "False positive: "
+name: Dispute a finding or grade
+description: A finding or a grade on a server page is wrong. Describe it so it can be reproduced.
+title: "Dispute: "
 labels: ["false-positive"]
 body:
   - type: markdown
     attributes:
       value: |
-        Findings are reproducible: each server page prints the exact command. We reply within 7 days. A confirmed false positive is fixed in mcpgrader with a regression case, and the server is graded again.
-        Do not report a vulnerability in a server here. Use the vendor's private security channel.
+        Findings are reproducible: each server page prints the exact command. We aim to respond within 3 business days. A confirmed false positive is fixed in mcpgrader with a regression case, and the server is graded again.
+        Do not report a vulnerability in a server here, and put no exploit detail in this issue. Use the vendor's private security channel. See [Maintainers and corrections](https://mcpgrader.github.io/leaderboard/maintainers.html).
   - type: input
     id: server
     attributes:
@@ -19,14 +19,12 @@ body:
     id: rule
     attributes:
       label: Rule id
-      description: For example SEC003 or QUAL005.
-    validations:
-      required: true
+      description: For example SEC003 or QUAL005. Leave empty if you dispute the overall grade.
   - type: textarea
     id: finding
     attributes:
-      label: The finding
-      description: Paste the finding text from the server page, and the tool it names.
+      label: The finding or grade
+      description: Paste the finding text from the server page and the tool it names, or say which grade you dispute.
     validations:
       required: true
   - type: textarea

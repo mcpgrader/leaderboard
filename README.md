@@ -12,20 +12,21 @@ The method, the rubric and every rule are in the mcpgrader documentation: [docs/
 
 [POLICY.md](POLICY.md) is the short version:
 
+- The leaderboard is a demo. It shows only servers that grade A on the latest run, the top 10 by score. No grade below A is published. When a later full ranking starts, any grade below A gets 14 days of private notice first.
 - Findings are reproducible, and security findings say "suspicious", never "malicious".
-- Disputes get a reply within 7 days.
-- An opt-out is honoured within 7 days and kept as `opted_out` so the server is not added again.
+- We aim to respond to disputes, re-grades and removal requests within 3 business days.
+- A removal request from a maintainer is honoured, and kept as `opted_out` so the server is not added again.
 - Tools are never called, and each server is probed at most once a day.
-- Servers that need a login are listed unranked, as "Requires login: submit a snapshot". Their maintainers can submit a snapshot, which is labelled as not independently verified.
+- Servers that need a login are not shown.
 
 ## Ask for something
 
 Open an issue from the [templates](https://github.com/mcpgrader/leaderboard/issues/new/choose):
 
 - **Request a re-grade**: you released a fix and want a new grade.
-- **Disagree with a finding**: a finding is wrong. Give the rule id and why.
+- **Dispute a finding or grade**: a finding or grade is wrong. Give the rule id if there is one, and why.
 - **Add a server**: a pull request against `servers.yaml` is preferred.
-- **Remove a server (opt out)**: for maintainers, with proof of maintainership.
+- **Request removal of a server**: for maintainers, with proof of maintainership.
 
 ## What is in this repository
 

@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for getting in touch. We use this to send you new findings before they change your grade, and to act on your re-grade requests and disputes first.
-        To have the server removed from the leaderboard instead, use the "Remove a server" form. See [POLICY.md](https://github.com/mcpgrader/leaderboard/blob/main/POLICY.md).
+        To have the server removed from the leaderboard instead, use the "Request removal of a server" form. See [Maintainers and corrections](https://mcpgrader.github.io/leaderboard/maintainers.html).
   - type: input
     id: server
     attributes:
