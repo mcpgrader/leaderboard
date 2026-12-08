@@ -61,7 +61,7 @@ jobs:
       - name: No caches in workflows
         run: |
           if grep -rnE 'actions/ca[c]he|^[[:space:]-]*ca[c]he:' .github/workflows; then
-            echo "Workflows must not use actions/cache or a cache option (see docs/ops.md)." >&2
+            echo "Workflows must not cache anything between runs (see docs/ops.md)." >&2
             exit 1
           fi
 
