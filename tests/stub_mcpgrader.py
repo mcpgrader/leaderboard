@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""A stand-in for the mcpgrader binary, for tests/test_min_public_grade.py.
+
+Handles `--version`, `batch --regrade <dir>` and `site <dir> --out <out>`. The grade of a server is
+the `grade` field of its snapshot.json.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+args = [a for a in sys.argv[1:] if a != "--no-interactive"]
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+if args[:1] == ["--version"]:
+    print("mcpgrader 9.9.9")
+elif args[:2] == ["batch", "--regrade"]:
+    root = Path(args[2])
+    rows = []
+    for child in sorted(root.iterdir()):
+        snapshot = child / "snapshot.json"
+        if not snapshot.is_file():
+            continue
+        grade = json.loads(snapshot.read_text(encoding="utf-8"))["grade"]
+        report = {"grade": grade, "score": 50, "version": "9.9.9", "tools": [], "server": {"version": "1.0.0"}, "rubric": 1}
+        write(child / "report.json", json.dumps(report))
+        write(child / "report.md", f"# {child.name}\n")
+        rows.append({"name": child.name, "grade": grade, "score": 50, "target": {"type": "http", "url": "https://example.invalid"}})
+    write(root / "index.json", json.dumps(rows))
+elif args[:1] == ["site"]:
+    source, out = Path(args[1]), Path(args[args.index("--out") + 1])
+    rows = json.loads((source / "index.json").read_text(encoding="utf-8"))
+    write(out / "index.html", "<html>" + "".join(f"<tr>{r['name']}</tr>" for r in rows) + "</html>")
+    for row in rows:
+        write(out / "servers" / f"{row['name']}.html", f"<html>{row['name']}</html>")
+        (out / "og").mkdir(parents=True, exist_ok=True)
+        (out / "og" / f"{row['name']}.png").write_bytes(b"\x89PNG")
+    write(out / "data" / "index.json", json.dumps(rows))
+else:
+    sys.exit(1)

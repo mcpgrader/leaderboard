@@ -9,6 +9,9 @@ REPO_URL = "https://github.com/mcpgrader/leaderboard"
 USER_AGENT = f"mcpgrader-leaderboard (+{REPO_URL})"
 ANONYMOUS_PLACEHOLDER = "mcpgrader-no-credentials"
 
+GRADE_LETTERS = "ABCDF"
+DEFAULT_MIN_PUBLIC_GRADE = "D"
+
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 NPM_RE = re.compile(r"^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
 PYPI_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -70,6 +73,21 @@ def load_servers(path: str | Path) -> list[dict]:
     if not isinstance(doc, dict) or not isinstance(doc.get("servers"), list):
         raise ValueError(f"{path}: expected a top-level `servers:` list")
     return doc["servers"]
+
+
+def min_public_grade(path: str | Path) -> str:
+    """`min_public_grade` from servers.yaml: the lowest grade letter that may be published (default D)."""
+    doc = load_yaml(path)
+    value = doc.get("min_public_grade", DEFAULT_MIN_PUBLIC_GRADE) if isinstance(doc, dict) else DEFAULT_MIN_PUBLIC_GRADE
+    if not isinstance(value, str) or value not in tuple(GRADE_LETTERS):
+        raise ValueError(f"{path}: min_public_grade must be one of {', '.join(GRADE_LETTERS)}")
+    return value
+
+
+def is_public_grade(grade, minimum: str) -> bool:
+    """True when `grade` (a letter, optionally with a sign) is at or above `minimum`. Anything unreadable is not public."""
+    letter = grade.strip()[:1].upper() if isinstance(grade, str) else ""
+    return letter in GRADE_LETTERS and GRADE_LETTERS.index(letter) <= GRADE_LETTERS.index(minimum)
 
 
 def is_enabled(entry: dict) -> bool:

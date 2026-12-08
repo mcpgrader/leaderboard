@@ -32,6 +32,12 @@ servers:
     evidence: "How the numbers were obtained, see SOURCES.md"
 ```
 
+## Top-level settings
+
+| Field | Required | Meaning |
+|---|---|---|
+| `min_public_grade` | no, default `D` | Lowest grade letter (`A` to `F`) that is published. A server graded below it is not shown anywhere and is not counted: no site row, page, social card, history, `index.json` entry or count. Its stored directory, including its history, is deleted, so the history starts again when the server reaches the minimum |
+
 ## Fields
 
 | Field | Required | Meaning |
@@ -82,6 +88,7 @@ Servers of one vendor that are different software with different tools (the four
 
 ## Checks (`scripts/validate.py`)
 
+- `min_public_grade`, when present, is one letter from `A` to `F`.
 - Unique ids, matching `a-z0-9` with single dashes. No duplicate YAML keys.
 - Required fields, known fields only, and the enums above.
 - `launch` has exactly one key, and it matches `transport`. Names match the npm, PyPI and Docker naming rules.
