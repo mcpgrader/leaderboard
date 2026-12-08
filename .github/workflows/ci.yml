@@ -113,10 +113,5 @@ jobs:
             --artifacts "$RUNNER_TEMP/artifacts" --data "$RUNNER_TEMP/data" \
             --mcpgrader "$RUNNER_TEMP/bin/mcpgrader" --site "$RUNNER_TEMP/site" \
             --base-url "$BASE_URL" --title "MCP server leaderboard (dry run)"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dry-run-site
-          path: |
-            ${{ runner.temp }}/site
-            ${{ runner.temp }}/data
-          retention-days: 1
+      # No artifact: the canaries are real third-party servers, and nothing graded from real data may stay
+      # downloadable from this public repository (docs/ops.md, "Artifacts").
