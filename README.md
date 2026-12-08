@@ -52,9 +52,7 @@ python3 -m venv .venv && .venv/bin/pip install --require-hashes --only-binary=:a
 
 ## TODO: mcpgrader features this repository waits for
 
-- A default `mcpgrader/<version>` User-Agent and a `--user-agent` flag that is not treated as a credential. Until then the batch file sets a `User-Agent` header for remotes (`scripts/stage.py`).
-- `mcpgrader site`: per-row fields (display name, category, official, `mode` (set only on requires-login rows), last checked, last changed, detected version, source, reproduce command), a history table with a sparkline, a separate "Requires credentials" section, `--policy-url`, and a configurable issue template name. `scripts/aggregate.py` already writes these fields into the index rows. The site ignores them for now, so requires-login servers show in the "Not graded" table.
-- A size cap when `check --snapshot` and `batch --regrade` load a snapshot. `aggregate.py` enforces one meanwhile.
+- (Done in mcpgrader 0.3.0: a 64 MiB snapshot size cap. `aggregate.py` keeps its own, smaller cap.)
 - `batch --regrade` keeping note-only rows, and a top-level `toolsHash` in the report (`aggregate.py` covers both).
 
 ## Licence

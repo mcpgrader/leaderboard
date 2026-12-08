@@ -144,11 +144,13 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           BASE_URL: /leaderboard/
           ISSUES_URL: ${{ github.server_url }}/${{ github.repository }}/issues/new
+          SITE_URL: https://${{ github.repository_owner }}.github.io/leaderboard/
         run: |
           mkdir -p artifacts
           "$RUNNER_TEMP/venv/bin/python" scripts/aggregate.py --plan plan/plan.json \
             --artifacts artifacts --data data-branch --mcpgrader "$RUNNER_TEMP/bin/mcpgrader" \
-            --site site --run-id "$RUN_ID" --base-url "$BASE_URL" --issues-url "$ISSUES_URL"
+            --site site --run-id "$RUN_ID" --base-url "$BASE_URL" --issues-url "$ISSUES_URL" \
+            --site-url "$SITE_URL"
       - name: Commit to the data branch
         if: inputs.push_data
         env:

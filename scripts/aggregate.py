@@ -382,6 +382,10 @@ class Run:
             cmd += ["--base-url", a.base_url]
         if a.issues_url:
             cmd += ["--issues-url", a.issues_url]
+        if a.policy_url:
+            cmd += ["--policy-url", a.policy_url]
+        if a.site_url:
+            cmd += ["--site-url", a.site_url]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def run(self) -> None:
@@ -412,6 +416,8 @@ def main() -> int:
     parser.add_argument("--title", default="MCP server leaderboard")
     parser.add_argument("--base-url", default="")
     parser.add_argument("--issues-url", default=f"{REPO_URL}/issues/new")
+    parser.add_argument("--policy-url", default=f"{REPO_URL}/blob/main/POLICY.md")
+    parser.add_argument("--site-url", default="", help="absolute URL the site is served at, for og:image")
     args = parser.parse_args()
     datetime.date.fromisoformat(args.date)
 
