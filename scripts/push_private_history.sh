@@ -20,4 +20,5 @@ echo "Private history files changed: $(git diff --cached --name-only | wc -l | t
 git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
   commit --quiet -m "history: $(date -u +%Y-%m-%d)"
 auth="$(printf 'x-access-token:%s' "$HISTORY_TOKEN" | base64 -w0)"
+if [ "${GITHUB_ACTIONS:-}" = true ]; then echo "::add-mask::$auth"; fi
 git -c "http.extraheader=AUTHORIZATION: basic $auth" push --quiet origin HEAD:leaderboard-history

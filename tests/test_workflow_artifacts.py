@@ -256,7 +256,7 @@ class PrivateHistoryWorkflow(unittest.TestCase):
                     self.assertIn("[ -d private-history ]", step["run"])
                     continue
                 condition = str(step.get("if", ""))
-                self.assertTrue("env.HAS_HISTORY_TOKEN" in condition or "steps.history.outputs.exists" in condition, condition)
+                self.assertTrue("env.HAS_HISTORY_TOKEN" in condition or "steps.history.outputs." in condition, condition)
         checkout = [s for s in self.steps() if str(s.get("with", {}).get("path", "")) == "private-history"]
         self.assertEqual(len(checkout), 1)
         self.assertIs(checkout[0]["with"]["persist-credentials"], False)
@@ -264,6 +264,54 @@ class PrivateHistoryWorkflow(unittest.TestCase):
         self.assertTrue(checkout[0]["with"]["repository"].endswith("/mcpgrader-dev"))
         warn = [s for s in self.steps() if "private history skipped: LEADERBOARD_HISTORY_TOKEN is not set" in str(s.get("run", ""))]
         self.assertEqual([str(s["if"]) for s in warn], ["env.HAS_HISTORY_TOKEN != 'true'"])
+
+    def test_the_aggregate_job_runs_in_the_private_history_environment(self):
+        job = load("daily.yml")["jobs"]["aggregate"]
+        self.assertEqual(job["environment"], "private-history", "a bare name: no url")
+        for name, other in load("daily.yml")["jobs"].items():
+            if name != "aggregate":
+                self.assertNotIn("private-history", str(other.get("environment", "")), name)
+
+    def test_the_private_repository_is_checked_out_just_before_aggregate(self):
+        steps = self.steps()
+        names = [str(s.get("name") or s.get("uses")) for s in steps]
+        checkout = [i for i, s in enumerate(steps) if str(s.get("with", {}).get("path", "")) == "private-history"][0]
+        install = names.index("Install PyYAML and mcpgrader")
+        aggregate = names.index("Aggregate")
+        self.assertGreater(checkout, install)
+        self.assertLess(checkout, aggregate)
+        between = [n for n in names[checkout:aggregate]]
+        self.assertEqual(len(between), 3, between)
+
+    def test_the_branch_lookup_masks_the_credential_and_only_exit_code_2_means_missing(self):
+        (step,) = [s for s in self.steps() if s.get("id") == "history"]
+        run = step["run"]
+        self.assertLess(run.index("::add-mask::$auth"), run.index("ls-remote"))
+        self.assertIn("2) echo \"exists=false\"; echo \"available=true\"", run)
+        self.assertIn("*) echo \"exists=false\"; echo \"available=false\"", run)
+        self.assertIn("::warning::private history skipped", run)
+        init = [s for s in self.steps() if s.get("name") == "Start the private history branch"][0]
+        self.assertIn("steps.history.outputs.available == 'true'", init["if"])
+        script = (REPO / "scripts" / "push_private_history.sh").read_text(encoding="utf-8")
+        self.assertIn("::add-mask::$auth", script)
+        self.assertIn('GITHUB_ACTIONS', script)
+
+    def test_aggregate_is_told_whether_the_run_is_published(self):
+        (step,) = [s for s in self.steps() if s.get("name") == "Aggregate"]
+        self.assertIn('[ "$DEPLOYING" = true ]', step["run"])
+        self.assertIn('--deploying', step["run"])
+        expression = step["env"]["DEPLOYING"].replace("${{", "").replace("}}", "").strip()
+        for event, inputs, expected in (
+            ("schedule", {}, True),
+            ("workflow_dispatch", {"publish": True, "ids": ""}, True),
+            ("workflow_dispatch", {"push_data": True, "ids": ""}, True),
+            ("workflow_dispatch", {"publish": True, "push_data": True, "ids": "x"}, False),
+            ("workflow_dispatch", {"ids": ""}, False),
+            ("push", {}, False),
+        ):
+            with self.subTest(event=event, inputs=inputs):
+                self.assertIs(holds(expression, event, inputs, "true"), expected)
+                self.assertFalse(holds(expression, event, inputs, "false"), "nothing is public while PUBLISH_ENABLED is off")
 
     def test_no_artifact_includes_the_private_history(self):
         for name in ("daily.yml", "ci.yml"):
@@ -275,10 +323,10 @@ class PrivateHistoryWorkflow(unittest.TestCase):
         (step,) = [s for s in self.steps() if "push_private_history.sh" in str(s.get("run", ""))]
         self.assertEqual(step["run"].strip(), "sh scripts/push_private_history.sh private-history")
         condition = str(step["if"])
-        self.assertIn("env.HAS_HISTORY_TOKEN == 'true'", condition)
+        self.assertIn("steps.history.outputs.available == 'true'", condition)
         self.assertIs(step.get("continue-on-error"), True)
         self.assertNotIn("PUBLISH_ENABLED", condition)
-        rest = condition.replace("env.HAS_HISTORY_TOKEN == 'true' && ", "")
+        rest = condition.replace("steps.history.outputs.available == 'true' && ", "")
         for event, inputs, expected in (
             ("schedule", {}, True),
             ("workflow_dispatch", {"push_data": True, "ids": ""}, True),

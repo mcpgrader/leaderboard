@@ -8,12 +8,12 @@ The leaderboard stores public data about public servers. No personal data is col
 |---|---|
 | Snapshots | The server's public tool metadata: name, version, tools and their schemas |
 | Reports | The grade, score, findings and the reproduce command |
-| History | One line per day for each published server: date, version, grade, score. It is kept while the server is in the published set and deleted when the server leaves it |
+| History | One line per day for each published server: date, version, grade, score. Only the days the server was listed are public. The public file is deleted when the server leaves the published set |
 | State | The last check, the detected version and the pinned package |
 
 ## Private history
 
-The full grade history of every graded server is kept privately, for continuity: a server that leaves the list and comes back keeps its record. It is not published. Publicly, only the days a server was listed are shown.
+The full grade history of every graded server is kept privately, for continuity: a server that leaves the list and comes back keeps its record. It is not published. Publicly, only the days a server was listed are shown. The private history is kept while the server is listed in `servers.yaml`. It is deleted when the server is removed from the list or opts out.
 
 ## Where and for how long
 

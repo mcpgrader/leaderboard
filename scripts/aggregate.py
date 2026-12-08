@@ -29,7 +29,8 @@ and a note, and nothing is added to its history. A successful check starts the w
 
 With --private-history DIR (a checkout of the private `leaderboard-history` branch, empty on the first run) every probed
 server gets one line per day in `DIR/history/<id>.jsonl`: the public line plus `pub`, whether the server was published
-that day. It holds days outside the set, below the minimum, failed and grace days. A server that enters the published set with
+that day (only with --deploying, so a run that is not published records nothing as public). It holds days outside the set,
+below the minimum, failed and grace days. Lines it cannot read are kept as they are. A server that enters the published set with
 no public history.jsonl has it rebuilt from the days it was published and ok. DIR must not be inside --data or --site.
 
 An id outside the published set is never printed. After the site is built a guard checks --data and
@@ -249,6 +250,7 @@ class Run:
         self.counts = {"graded": 0, "failed": 0, "kept": 0, "requires-login": 0, "paused": 0}
         self.failed_rows: dict[str, dict] = {}
         self.private_dir = Path(args.private_history) if getattr(args, "private_history", None) else None
+        self.deploying = bool(getattr(args, "deploying", False))
         self.pending: dict[str, dict] = {}
         self.fresh_history: set[str] = set()
 
@@ -258,25 +260,42 @@ class Run:
     def private_file(self, ident: str) -> Path:
         return self.private_dir / "history" / f"{ident}.jsonl"
 
-    def read_private(self, ident: str) -> dict[str, dict]:
-        """The private lines of one server by date."""
+    def load_private(self, ident: str) -> tuple[dict[str, dict], list[bytes]]:
+        """The private lines of one server by date, and the lines that are not a dated JSON object (kept as they are)."""
         path = self.private_file(ident)
-        lines = {}
-        for text in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
-            line = read_json_line(text)
+        lines, other = {}, []
+        for raw in path.read_bytes().split(b"\n") if path.is_file() else []:
+            if not raw.strip():
+                continue
+            try:
+                line = json.loads(raw.decode("utf-8"))
+            except ValueError:
+                line = None
             if isinstance(line, dict) and isinstance(line.get("d"), str):
                 lines[line["d"]] = line
-        return lines
+            else:
+                other.append(raw)
+        return lines, other
+
+    def read_private(self, ident: str) -> dict[str, dict]:
+        return self.load_private(ident)[0]
 
     def store_private(self, ident: str, lines: dict[str, dict]) -> None:
+        """Write the dated lines in order. Lines that were not understood stay in the file, in front."""
         path = self.private_file(ident)
+        other = self.load_private(ident)[1]
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(dump_line(lines[d]) + "\n" for d in sorted(lines)), encoding="utf-8")
+        path.write_bytes(b"".join(raw + b"\n" for raw in other)
+                         + "".join(dump_line(lines[d]) + "\n" for d in sorted(lines)).encode("utf-8"))
 
     def is_published(self, ident: str) -> bool:
         if self.published is not None:
             return ident in self.published
         return (self.dir(ident) / "state.json").is_file()
+
+    def qualifies(self, line: dict) -> bool:
+        """True when a line may be a public one: in demo mode an ok day at or above the demo grade."""
+        return not self.demo or (line.get("st") == "ok" and is_public_grade(line.get("g"), self.minimum))
 
     def note(self, ident: str, line: dict) -> None:
         """Remember today's line of a probed server for the private history."""
@@ -284,7 +303,8 @@ class Run:
             self.pending[ident] = line
 
     def seed_private_history(self) -> None:
-        """First import: a server with a public history.jsonl and no private file gets its days as published days."""
+        """First import: a server with a public history.jsonl and no private file gets its days, as published days
+        only when they qualify as public lines."""
         for child in sorted(self.servers.iterdir()):
             path = child / "history.jsonl"
             if not child.is_dir() or child.is_symlink() or not ID_RE.match(child.name) or not path.is_file():
@@ -292,10 +312,10 @@ class Run:
             if self.private_file(child.name).is_file():
                 continue
             lines = {}
-            for text in path.read_text(encoding="utf-8").splitlines():
+            for text in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 line = read_json_line(text)
                 if isinstance(line, dict) and isinstance(line.get("d"), str):
-                    lines[line["d"]] = {k: line.get(k) for k in HISTORY_KEYS} | {"pub": True}
+                    lines[line["d"]] = {k: line.get(k) for k in HISTORY_KEYS} | {"pub": self.qualifies(line)}
             if lines:
                 self.store_private(child.name, lines)
 
@@ -303,7 +323,7 @@ class Run:
         """After the published set is known: store today's lines, and rebuild the public history of a server that re-entered it."""
         for ident, line in sorted(self.pending.items()):
             lines = self.read_private(ident)
-            lines[line["d"]] = dict(line, pub=self.is_published(ident))
+            lines[line["d"]] = dict(line, pub=self.deploying and self.is_published(ident))
             self.store_private(ident, lines)
         for ident in sorted(self.fresh_history):
             if not self.is_published(ident):
@@ -383,7 +403,8 @@ class Run:
                 shutil.rmtree(child)
         history = self.private_dir / "history" if self.private_dir else None
         for path in sorted(history.glob("*.jsonl")) if history and history.is_dir() else []:
-            if (self.rows.get(path.stem) or {}).get("opted_out") is True:
+            row = self.rows.get(path.stem)
+            if ID_RE.match(path.stem) and (row is None or row.get("opted_out") is True):
                 path.unlink()
 
     def gradable(self, ident) -> bool:
@@ -704,24 +725,26 @@ class Run:
             raise SystemExit("error: the data or the site holds output for a server that is not published")
 
     def history_problem(self, ident: str) -> bool:
-        """True when a public history line is not a published, ok day. No `pub` key may be public."""
+        """True when a public history line is not a published, ok day. No `pub` key may be public.
+
+        In demo mode every line must be a dict with exactly the public keys, an ok day at or above the demo grade,
+        and, with the private history, the same day, grade and score as a private line that was published. A run that
+        does not deploy may hold today's line before it is marked published."""
         private = self.read_private(ident) if self.private_dir else None
-        for text in (self.dir(ident) / "history.jsonl").read_text(encoding="utf-8").splitlines():
+        for text in (self.dir(ident) / "history.jsonl").read_text(encoding="utf-8", errors="replace").splitlines():
             line = read_json_line(text)
-            if not isinstance(line, dict):
-                continue
-            if "pub" in line:
+            if isinstance(line, dict) and "pub" in line:
                 return True
             if not self.demo:
                 continue
-            if line.get("st") != "ok":
+            if not isinstance(line, dict) or set(line) != set(HISTORY_KEYS) or not isinstance(line["d"], str) or not self.qualifies(line):
                 return True
             if private is None:
-                if not is_public_grade(line.get("g"), self.minimum):
-                    return True
                 continue
-            day = private.get(line.get("d"))
-            if day is None or day.get("pub") is not True or day.get("st") != "ok" or day.get("g") != line.get("g") or day.get("s") != line.get("s"):
+            day = private.get(line["d"])
+            today = line["d"] == self.today and not self.deploying
+            if day is None or (day.get("pub") is not True and not today) or day.get("st") != "ok" \
+                    or day.get("g") != line["g"] or day.get("s") != line["s"]:
                 return True
         return False
 
@@ -800,6 +823,8 @@ def main() -> int:
     parser.add_argument("--artifacts", required=True)
     parser.add_argument("--data", required=True, help="checkout of the data branch")
     parser.add_argument("--private-history", help="checkout of the private leaderboard-history branch (never published)")
+    parser.add_argument("--deploying", action="store_true",
+                        help="this run's output will be published: only then are days recorded as public in the private history")
     parser.add_argument("--mcpgrader", required=True)
     parser.add_argument("--site", required=True)
     parser.add_argument("--date", default=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"))

@@ -21,8 +21,9 @@ class PrivateHistoryCase(AggregateCase):
         self.configure([server_row("srv-a"), server_row("srv-b"), server_row("srv-c")],
                        public_set="demo", demo_max=2, grace_days=1)
 
-    def run_private(self, date, **kwargs):
-        return self.run_aggregate(date, extra=("--private-history", str(self.private)), **kwargs)
+    def run_private(self, date, deploying=True, **kwargs):
+        extra = ("--private-history", str(self.private)) + (("--deploying",) if deploying else ())
+        return self.run_aggregate(date, extra=extra, **kwargs)
 
     def day(self, date):
         done = self.run_private(date)
@@ -75,11 +76,65 @@ class RecordingTest(PrivateHistoryCase):
         self.aggregate(DAYS[0])
         self.assertFalse(self.private.exists())
 
+    def test_the_seed_marks_only_qualifying_lines_as_published(self):
+        self.grades(("A", 90), ("A", 80), ("A", 70))
+        self.aggregate(DAYS[2])
+        path = self.server_dir("srv-a") / "history.jsonl"
+        good = self.history("srv-a")[0]
+        stale = dict(good, d=DAYS[0], g="B")
+        failed = dict(good, d=DAYS[1], g=None, s=None, st="fail")
+        path.write_text("".join(json.dumps(l) + "\n" for l in (stale, failed, good)), encoding="utf-8")
+        done = self.run_private(DAYS[3])
+        by_day = {l["d"]: l["pub"] for l in self.private_lines("srv-a")}
+        self.assertEqual(by_day, {DAYS[0]: False, DAYS[1]: False, DAYS[2]: True, DAYS[3]: True})
+        self.assertNotEqual(done.returncode, 0, "the stale lines are still in the public file: the guard stops the run")
+
     def test_existing_public_history_is_seeded_as_published_days(self):
         self.grades(("A", 90), ("A", 80), ("A", 70))
         self.aggregate(DAYS[0])
         self.day(DAYS[1])
         self.assertEqual([(l["d"], l["pub"]) for l in self.private_lines("srv-a")], [(DAYS[0], True), (DAYS[1], True)])
+
+    def test_a_run_that_does_not_deploy_records_nothing_as_public(self):
+        self.grades(("A", 90), ("A", 80), ("A", 70))
+        done = self.run_private(DAYS[0], deploying=False)
+        self.assertEqual(done.returncode, 0, done.all_output)
+        for ident in ("srv-a", "srv-b", "srv-c"):
+            self.assertEqual([l["pub"] for l in self.private_lines(ident)], [False])
+        self.day(DAYS[0])                                      # the same day, deployed: replaced with the real answer
+        self.assertEqual([l["pub"] for l in self.private_lines("srv-a")], [True])
+        self.assertEqual([l["pub"] for l in self.private_lines("srv-c")], [False])
+
+    def test_a_server_removed_from_servers_yaml_loses_its_private_history(self):
+        self.grades(("A", 90), ("A", 80), ("A", 70))
+        self.day(DAYS[0])
+        self.configure([server_row("srv-a"), server_row("srv-b")], public_set="demo", demo_max=2)
+        self.day(DAYS[1])
+        self.assertFalse((self.private / "history" / "srv-c.jsonl").exists())
+        self.assertTrue((self.private / "history" / "srv-b.jsonl").exists())
+
+    def test_lines_it_cannot_read_are_kept_as_they_are(self):
+        self.grades(("A", 90), ("A", 80), ("A", 70))
+        self.day(DAYS[0])
+        path = self.private / "history" / "srv-a.jsonl"
+        junk = [b"{broken", b"[1,2]", b'{"no":"date"}', b"\xff\xfe not utf-8 \x80"]
+        path.write_bytes(b"".join(j + b"\n" for j in junk) + path.read_bytes())
+        self.day(DAYS[1])
+        data = path.read_bytes().split(b"\n")
+        for j in junk:
+            self.assertIn(j, data)
+        self.assertEqual([l["d"] for l in self.private_lines_good("srv-a")], [DAYS[0], DAYS[1]])
+
+    def private_lines_good(self, ident):
+        out = []
+        for raw in (self.private / "history" / f"{ident}.jsonl").read_bytes().split(b"\n"):
+            try:
+                value = json.loads(raw.decode("utf-8"))
+            except ValueError:
+                continue
+            if isinstance(value, dict) and "d" in value:
+                out.append(value)
+        return out
 
     def test_opted_out_server_loses_its_private_history(self):
         self.grades(("A", 90), ("A", 80), ("A", 70))
@@ -155,6 +210,21 @@ class GuardTest(PrivateHistoryCase):
                 self.grades(("A", 90), ("A", 80), ("A", 70))
                 self.assertNotEqual(self.run_aggregate(DAYS[1]).returncode, 0)
 
+    def test_rejects_extra_keys_and_non_objects_in_a_public_history(self):
+        good = self.history("srv-a")[0]
+        for label, text in (("extra key", json.dumps(dict(good, note="x")) + "\n"), ("a list", "[1]\n"),
+                            ("broken", "{broken\n"), ("missing key", json.dumps({k: v for k, v in good.items() if k != "t"}) + "\n")):
+            with self.subTest(line=label):
+                (self.server_dir("srv-a") / "history.jsonl").write_text(text, encoding="utf-8")
+                self.grades(("A", 90), ("A", 80), ("A", 70))
+                self.assertNotEqual(self.run_private(DAYS[1]).returncode, 0)
+                self.assertNotEqual(self.run_aggregate(DAYS[1]).returncode, 0)
+
+    def test_a_run_that_does_not_deploy_may_hold_todays_line(self):
+        self.grades(("A", 90), ("A", 80), ("A", 70))
+        done = self.run_private(DAYS[1], deploying=False)
+        self.assertEqual(done.returncode, 0, done.all_output)
+
     def test_pub_key_is_rejected_without_the_private_store_too(self):
         self.tamper("srv-a", [dict(self.history("srv-a")[0], pub=True)])
         self.assertNotEqual(self.run_aggregate(DAYS[1]).returncode, 0)
@@ -168,6 +238,18 @@ class PathAndLeakTest(PrivateHistoryCase):
                 done = self.run_aggregate(DAYS[0], extra=("--private-history", str(inside)))
                 self.assertNotEqual(done.returncode, 0)
                 self.assertIn("--private-history", done.all_output)
+
+    def test_the_output_names_no_private_only_date_or_grade(self):
+        self.grades(("A", 90), ("A", 80), ("A", 70))
+        out = self.day(DAYS[0]).all_output
+        self.grades(("A", 90), ("B", 61), ("A", 70))
+        out += self.day(DAYS[1]).all_output
+        self.grades(("A", 90), (None, 0), ("A", 70))
+        out += self.day(DAYS[2]).all_output
+        for needle in ("srv-", "B", "61", "fail"):
+            self.assertNotIn(needle, out.replace("Leaderboard run (counts only)", "").replace("aggregate done", "")
+                             .replace("failed", "").replace("graded", "").replace("requires-login", "")
+                             .replace("kept", "").replace("paused", ""), needle)
 
     def test_private_only_data_never_reaches_the_site_or_data(self):
         self.grades(("A", 90), ("A", 80), ("A", 70))
