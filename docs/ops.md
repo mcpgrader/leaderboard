@@ -35,7 +35,7 @@ Done means: a scheduled run grades the enabled servers, commits state to the `da
 ```
 servers.yaml                 source list (human-edited, PRs only)
 SOURCES.md                   how the list was built
-POLICY.md                    published policy (findings, disputes, opt-out)
+POLICY.md                    published policy (short version; pages in docs/site/)
 mcpgrader.version            pinned release tag and sha256 of the linux x86_64 asset
 schema/servers.schema.json   JSON Schema for servers.yaml
 scripts/plan.py              servers.yaml -> matrix with pinned versions
@@ -201,7 +201,7 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 4. Download each `grade-<id>` artifact into its own directory and validate it (see [Untrusted artifacts](#untrusted-artifacts)).
 5. Copy each valid `snapshot.json`, with `stderr_tail` set to `""`, into a staging batch directory and run `mcpgrader batch --regrade staging`. The job's own `report.json` and index row are discarded; the grade always comes from the trusted binary.
 6. Compare with stored state; on a material change copy snapshot and reports into `data/servers/<id>/`. Write `state.json`, append `history.jsonl`.
-7. A failed probe keeps the last good report on the site for 7 days with "last successful check <date>"; after that the row moves to "Not graded: failing since <date>".
+7. A failed probe is not published. In demo mode the server drops out for that day. The 7-day "kept" handling applies only to the full ranking.
 8. Run `mcpgrader batch --regrade data/servers` to write `index.json`, then append rows for `snapshot`-mode and paused servers in the batch index shape with a `note` (regrade drops note-only rows).
 9. `mcpgrader site data/servers --out site --title "MCP server leaderboard" --base-url /leaderboard/ --issues-url https://github.com/mcpgrader/leaderboard/issues/new --date <today>`.
 10. Commit to `data` and push with `GITHUB_TOKEN` passed in that one step. Upload the Pages artifact only when `publish` is on and `PUBLISH_ENABLED` is `true`. No `site` or `plan` artifact: the plan reaches `aggregate` as a job output.
@@ -220,7 +220,7 @@ Every enabled server is probed daily, even when its version is unchanged: the pr
 - Grade artifacts: `grade_one.py` uploads only `snapshot.json`, `error.txt` and an `index.json` reduced to error kinds. It no longer uploads `report.json` or `report.md`, and prints no grade or score. The grade is computed only in `aggregate`.
 - Grade artifacts exist only while the run is going: the `cleanup` job deletes them when it ends (see [Artifacts](#artifacts)).
 - Residual, accepted: `servers.yaml` is public, so anyone comparing it with the site can see which enabled, graded servers are missing.
-- Open decision for the maintainer: the `data` branch keeps its git history, so a server that was public and later drops below the minimum stays visible in past commits. An orphan or squashed `data` branch would fix it. The push logic is unchanged.
+- The `data` branch is replaced by one orphan commit on every push, so a server that later drops out is not visible in past commits (see [Demo mode](#demo-mode)).
 - `tests/test_min_public_grade.py` runs `aggregate.py` against a stub mcpgrader (`tests/stub_mcpgrader.py`) and checks all of the above. CI runs it with `python -m unittest discover -s tests`.
 
 ### 5. Deploy
@@ -346,7 +346,7 @@ The list has 44 `api-key` and 26 `oauth` entries. Neither can run unattended wit
 3. A reviewer checks that the PR author is a public member of the vendor's GitHub organization or a listed maintainer of the server's repository, and records the login.
 4. The aggregate job grades the newest submission with the current rules, like any stored snapshot.
 
-A snapshot cannot be proven genuine. It is shown as such: a "Submitted by maintainer" marker in the table and, on the server page, "Submitted by `<login>`, captured `<date>`, with mcpgrader `<version>`. Regraded by the leaderboard, not independently verified." Submissions expire after 90 days and the row returns to "Requires credentials". If a later anonymous or keyed probe of the same version gives a different tools hash, the probe wins and the row is flagged.
+A snapshot cannot be proven genuine. It is shown as such: a "Submitted by maintainer" marker in the table and, on the server page, "Submitted by `<login>`, captured `<date>`, with mcpgrader `<version>`. Regraded by the leaderboard, not independently verified." In the demo, submitted snapshots are on hold: they are not graded or shown, and the form stays open only so links keep working. When they are accepted again, submissions expire after 90 days and the row returns to "Requires credentials". If a later anonymous or keyed probe of the same version gives a different tools hash, the probe wins and the row is flagged.
 
 ### (a) Vendor keys, later
 
@@ -357,24 +357,105 @@ Only for a vendor-official package whose vendor supports key auth for MCP, with 
 ### Issue forms
 
 - `regrade.yml`: request a re-grade (id, reason). A maintainer runs `daily.yml` with `ids`.
-- `false-positive.yml`: dispute a finding (server, rule id, finding, why). The name is fixed: `mcpgrader site` appends `?template=false-positive.yml` to `--issues-url`.
+- `false-positive.yml`: "Dispute a finding or grade" (server, optional rule id, finding, why). It keeps the `false-positive` label and no `dispute` label exists. The file name is fixed: `mcpgrader site` appends `?template=false-positive.yml` to `--issues-url`.
 - `add-server.yml`: add my server. The form asks for the same fields as `servers.yaml`; a PR is preferred.
-- `opt-out.yml`: remove my server. Asks for proof of maintainership.
-- `config.yml`: blank issues off; link to `POLICY.md`.
+- `remove-server.yml`: request removal of a server (label `opt-out`). Asks for proof of maintainership.
+- `config.yml`: blank issues off; links to private vulnerability reporting, the published pages (maintainers, notice process, methodology) and `POLICY.md`.
 
 PRs against `servers.yaml` run `validate` (schema plus cross-field rules) and `dry-run`.
 
-### Published policy (`POLICY.md`)
+### Published policy (`POLICY.md` and `docs/site/`)
+
+`POLICY.md` is the short version. The full text is five pages in `docs/site/` (`methodology`, `disclaimer`, `maintainers`, `notice-process`, `privacy`). The site generator renders them and links them from the footer and every server page. Edit the Markdown, never the output. Links between them use `<slug>.html`.
 
 - Every grade is reproducible: each server page prints the exact command with pinned versions.
-- Disputes get a reply within 7 days. A confirmed false positive is fixed in mcpgrader, with a regression case, and the server is regraded.
-- Opt-out is honoured within 7 days. The entry stays as `enabled: false, opted_out: true` so it is not added again; its data and pages are removed from the next build, and history is deleted on request.
+- We aim to respond to disputes, re-grades and removal requests within 3 business days. A confirmed false positive is fixed in mcpgrader, with a regression case, and the server is regraded.
+- A removal request from a maintainer is honoured, and the server is hidden within 24 hours (see [Hide a server now](#hide-a-server-now)) and stays hidden while it is reviewed; we reply within 3 business days. The entry stays as `enabled: false, opted_out: true` so it is not added again; its data and pages are removed from the next build, and history is deleted on request.
 - Servers are probed at most once a day, with an identifying User-Agent on HTTP, and tools are never called.
 - Security findings are described as "suspicious", never "malicious".
 
 ### Before the first public run
 
 Each maintainer gets a preview before anything is published (phase 3): an issue in the server's repository with the grade, the report summary and the reproduce command, and 14 days to respond. If the report has a security error, contact goes through the vendor's private security channel first, never a public issue. Progress is tracked in one checklist issue in this repository.
+
+## Runbooks
+
+Commands use the `gh` CLI. Repository settings are changed by the maintainer by hand (see [Approval gates](#approval-gates)).
+
+### Demo mode
+
+The leaderboard launches as a demo. Keys in `servers.yaml` (see [schema.md](schema.md)):
+
+| Key | Meaning |
+|---|---|
+| `public_set` | `demo` publishes only the demo set. `full` publishes the full ranking |
+| `demo_max` | Most servers shown, the top N by score. The list is never padded |
+| `demo_min_grade` | Lowest grade shown in demo mode (`A`) |
+| `demo_exclude` | Ids that are not probed at all. Today `microsoft-learn` and `deepwiki`, whose hosted-service terms have not been reviewed |
+
+In demo mode only servers that grade A on today's run are published. Requires-login, paused and failing servers are not published, and a server whose probe fails drops out for that day. Submitted snapshots are on hold. No grade below A is published, so the 14-day notice does not apply yet.
+
+- **Switch to full:** set `public_set: full` by PR. Before that, send the 14-day notices (see [Before the first public run](#before-the-first-public-run)).
+- **Orphan data branch:** each push replaces `data` with one orphan commit, so git history is discarded. `history.jsonl` per published server is kept while it is in the set and deleted when it leaves. The branch does not exist until the first push, and no ruleset is set on it. If a ruleset is ever added, it must allow force pushes by GitHub Actions, or the push fails.
+- **Cron gating:** the 06:00 UTC cron is on. Both the data push and the deploy need the `PUBLISH_ENABLED` variable, for scheduled and manual runs. A manual run also needs its `push_data` and `publish` inputs on.
+- **Partial runs:** a run with `ids=` grades only those servers. Do not use it to push data or deploy, because the published set would be incomplete. Leave `ids` empty for those runs.
+- **Artifacts:** grade artifacts hold snapshots of every probed server until the `cleanup` job deletes them at the end of the run, which is minutes. It runs on failure and cancel too.
+
+### Add a server
+
+1. Open a pull request that adds a row to `servers.yaml`. Fields are in [schema.md](schema.md).
+2. Validate it locally:
+
+   ```bash
+   .venv/bin/python scripts/validate.py
+   ```
+
+3. CI runs `validate`, `workflow-lint` and `dry-run`. The `dry-run` job grades the three canaries and up to 5 entries the pull request adds or changes. It writes no data and publishes nothing.
+4. Explain any `network: true` or `install_scripts: true` in the pull request. They are reviewed case by case.
+5. After merge, the server is graded on the next daily run. For an earlier first grade, run `gh workflow run daily.yml -f ids=<id>`.
+
+### Remove a server
+
+1. Open a pull request that sets `enabled: false` and `opted_out: true` on the row. This is the usual route, because CI then rejects anyone who re-adds the same id, package or URL. Deleting the row also removes the server, but nothing stops it being added again.
+2. After merge, the next daily run prunes its directory on the `data` branch and its page on the site.
+3. To remove it from the site now, run the daily workflow by hand with publish on (see the takedown below). Leave `ids` empty so the whole site is rebuilt.
+
+### Hide a server now
+
+1. Open a pull request that adds the id to `demo_exclude`, or sets `opted_out: true` (with `enabled: false`) on its row. Merge it.
+2. Run the daily workflow by hand with `push_data` and `publish` on, and `ids` empty:
+
+   ```bash
+   gh workflow run daily.yml -f push_data=true -f publish=true
+   ```
+
+   `PUBLISH_ENABLED` must be `true`. Approve the `github-pages` deployment.
+3. Check that the page returns 404 and that `data/servers/<id>/` is gone. Do this within 24 hours of the request.
+4. Reply to the requester within 3 business days. If the steps above cannot run, use the [takedown](#takedown-within-24-hours).
+
+### Takedown within 24 hours
+
+Use this when a maintainer asks for removal, or when something must come down at once.
+
+1. Acknowledge the request. We aim to respond within 3 business days, and a takedown is faster.
+2. Merge the pull request from [Remove a server](#remove-a-server). If checks hold it up and the request is urgent, merge with the maintainer's bypass.
+3. Rebuild and deploy:
+
+   ```bash
+   gh workflow run daily.yml -f publish=true -f push_data=true
+   ```
+
+   `publish` also needs the repository variable `PUBLISH_ENABLED` to be `true`. Approve the deployment in the `github-pages` environment.
+4. Check that `https://mcpgrader.github.io/leaderboard/servers/<id>.html` returns 404, and that `data/servers/<id>/` is gone from the `data` branch.
+5. Last resort, if the deploy cannot run: set `PUBLISH_ENABLED` to false, then unpublish Pages (Settings, Pages, Unpublish site, or `gh api -X DELETE repos/mcpgrader/leaderboard/pages`). The whole site is down until Pages is enabled again and a run deploys.
+6. Tell the requester when it is done. Copies elsewhere (caches, search engines, social cards) are not under our control.
+
+### Pause publishing
+
+- Set the repository variable `PUBLISH_ENABLED` to `false` (Settings, Secrets and variables, Actions, Variables). This stops both the Pages deploy and the push to the `data` branch, for scheduled and manual runs. Grading still runs.
+- This does not take the live site down. To do that, unpublish Pages as in step 5 of the takedown.
+- To stop grading too, disable `daily.yml` on the Actions page.
+- To resume, set `PUBLISH_ENABLED` back to `true`.
 
 ## Rate and etiquette
 

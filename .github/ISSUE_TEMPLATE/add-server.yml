@@ -1,4 +1,4 @@
-name: Add a server
+name: Add my server
 description: Ask for an MCP server to be listed. A pull request against servers.yaml is preferred.
 title: "Add server: "
 labels: ["add-server"]
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         The fields match servers.yaml (see docs/schema.md). A pull request is the fastest route and runs the checks for you.
-        Only the server's own protocol is probed. Tools are never called.
+        Only public endpoints that need no login, and open-source packages pinned by version, can be graded. Only the server's own protocol is probed. Tools are never called. We aim to respond within 3 business days.
   - type: input
     id: name
     attributes:

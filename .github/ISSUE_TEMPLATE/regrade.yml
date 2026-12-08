@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Servers are probed at most once a day. A maintainer can start an extra run for one server.
+        Servers are probed at most once a day. A maintainer can start an extra run for one server. We aim to respond within 3 business days.
   - type: input
     id: server
     attributes:
