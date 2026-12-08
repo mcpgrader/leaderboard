@@ -83,6 +83,7 @@ def plan_entry(entry: dict) -> dict:
         "network": entry.get("network", False) is True,
         "install_scripts": entry.get("install_scripts", False) is True,
         "anonymous_env": list(entry.get("anonymous_env", [])),
+        "env": dict(entry.get("env", {})),
     }
     if kind == "url":
         base["url"] = entry["launch"]["url"]

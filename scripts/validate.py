@@ -20,16 +20,18 @@ from common import (
     BIN_RE,
     DOCKER_RE,
     ENV_RE,
+    env_value_problem,
     ID_RE,
     NPM_RE,
     PYPI_RE,
+    env_name_problem,
     load_servers,
 )
 
 ENTRY_FIELDS = {
     "id", "name", "vendor", "maintainer", "official", "category", "homepage", "repo",
     "transport", "launch", "args", "auth", "auth_env", "mode", "enabled", "opted_out",
-    "paused_reason", "bin", "network", "install_scripts", "anonymous_env", "variants",
+    "paused_reason", "bin", "network", "install_scripts", "anonymous_env", "env", "variants",
     "popularity",
 }
 REQUIRED = {
@@ -256,6 +258,20 @@ def check_entry(index: int, entry, report: Report) -> None:
         if mode != "graded" or auth == "none":
             report.add(where, "anonymous_env only applies to graded servers that need credentials (auth api-key)")
 
+    if "env" in entry:
+        fixed = entry["env"]
+        if not isinstance(fixed, dict) or not fixed:
+            report.add(where, "env must be a non-empty mapping of allowed variable names to allowed values")
+        else:
+            for name, value in fixed.items():
+                problem = env_name_problem(name) if isinstance(name, str) else "names are strings"
+                if problem:
+                    report.add(where, f"env name `{name}`: {problem}")
+                elif problem := env_value_problem(name, value):
+                    report.add(where, f"env `{name}`: {problem}")
+        if transport != "stdio" or mode != "graded":
+            report.add(where, "env only applies to graded stdio servers")
+
     popularity = entry.get("popularity")
     if "popularity" in entry:
         if not isinstance(popularity, dict):
@@ -347,6 +363,8 @@ def check_against_base(entries: list, base: list, report: Report, summary: list[
         for key in ("network", "install_scripts"):
             if bool(new.get(key, False)) != bool(old.get(key, False)):
                 summary.append(f"- `{ident}`: `{key}` changed to `{str(bool(new.get(key, False))).lower()}`. Review before merging.")
+        if new.get("env", {}) != old.get("env", {}):
+            summary.append(f"- `{ident}`: `env` changed to `{new.get('env', {})}`. Review before merging.")
 
 
 def main() -> int:

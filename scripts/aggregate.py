@@ -312,6 +312,10 @@ class Run:
             row["target"] = target_of(entry, state["pinned"]["version"])
         if entry.get("vendor"):
             row["vendor"] = entry["vendor"]
+        if entry.get("category"):
+            row["category"] = entry["category"]
+        if isinstance(entry.get("official"), bool):
+            row["official"] = entry["official"]
         for key, field in (("lastChecked", "last_checked"), ("lastChanged", "last_changed"),
                            ("detectedVersion", "detected_version"), ("source", "source"),
                            ("reproduce", "reproduce")):
@@ -348,7 +352,7 @@ class Run:
                 extra.append(self.synthetic_row(ident, note=note))
                 self.counts["paused"] += 1
             elif entry.get("mode") == "requires-login":
-                extra.append(self.synthetic_row(ident, note=REQUIRES_LOGIN_NOTE))
+                extra.append(self.synthetic_row(ident, note=REQUIRES_LOGIN_NOTE, mode="requires-login"))
                 self.counts["requires-login"] += 1
             elif ident in self.failed_rows:
                 failure = self.failed_rows[ident]

@@ -21,7 +21,10 @@ import re
 import sys
 from pathlib import Path
 
-from common import ANONYMOUS_PLACEHOLDER, BIN_RE, ENV_RE, ID_RE, NPM_RE, PYPI_RE, USER_AGENT, VERSION_RE
+from common import (
+    ANONYMOUS_PLACEHOLDER, BIN_RE, ENV_RE, ID_RE, NPM_RE, PYPI_RE, USER_AGENT, VERSION_RE,
+    env_name_problem, env_value_problem,
+)
 
 PROBE_TIMEOUT = 90
 ENTRY_POINT_RE = re.compile(r"^([A-Za-z_][\w.]*):([A-Za-z_][\w.]*)\s*(\[.*\])?$")
@@ -54,6 +57,15 @@ def check_entry(entry: dict) -> None:
         raise StageError("invalid bin")
     if not all(isinstance(n, str) and ENV_RE.match(n) for n in entry.get("anonymous_env", [])):
         raise StageError("invalid anonymous_env")
+    fixed = entry.get("env", {})
+    if not (
+        isinstance(fixed, dict)
+        and all(
+            isinstance(k, str) and env_name_problem(k) is None and env_value_problem(k, v) is None
+            for k, v in fixed.items()
+        )
+    ):
+        raise StageError("invalid env")
 
 
 def pick(names: list[str], wanted: str, fallback: str, what: str) -> str:
@@ -150,6 +162,7 @@ def build_config(entry: dict, host_pkg: Path, runtime_pkg: str, python: str = "p
         lines.append(f"headers = {toml_table({'User-Agent': USER_AGENT})}")
     else:
         env = {name: ANONYMOUS_PLACEHOLDER for name in entry.get("anonymous_env", [])}
+        env.update(entry.get("env", {}))
         if entry["kind"] == "npm":
             command = ["node", f"{runtime_pkg}/{npm_script(entry, host_pkg)}"]
         else:

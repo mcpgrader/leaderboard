@@ -63,6 +63,7 @@ The draft holds `last_checked`, `last_changed` and `detected_version` as `null`.
 | `bin` | package name | Executable name when it differs from the package name |
 | `network` | `false` | `true` lets the stdio server reach the network while it is graded. Reviewed per entry |
 | `install_scripts` | `false` | `true` allows npm install scripts or PyPI source builds. Reviewed per entry |
+| `env` | none | Fixed, non-secret variables for a graded stdio server. Only the exact names and values in `ENV_ALLOWED` (`scripts/common.py`); a new one is added there by a reviewed pull request |
 | `anonymous_env` | none | Placeholder variables for `anonymous` servers that refuse to start without them, value `mcpgrader-no-credentials` |
 | `vendor` | none | Groups rows of one vendor on the site (see open questions) |
 
@@ -149,7 +150,7 @@ jobs:
 - Docker: `docker buildx imagetools inspect` digest (recorded for listed entries, not run).
 - Remote: nothing to resolve. The detected version is `serverInfo.version` from the snapshot.
 
-The output is a JSON matrix of `{id, kind, package, version, integrity, url, bin, args, network, install_scripts, anonymous_env}`. The aggregate job reads this plan output, never the artifact, for anything it trusts.
+The output is a JSON matrix of `{id, kind, package, version, integrity, url, bin, args, network, install_scripts, anonymous_env, env}`. The aggregate job reads this plan output, never the artifact, for anything it trusts.
 
 ### 2. Grade (one job per server, untrusted)
 
@@ -159,7 +160,7 @@ Each matrix job runs on a fresh GitHub-hosted VM, which is the main isolation bo
 
 1. Check out `main` with `persist-credentials: false`. No `actions/cache`, and no `cache:` option on any setup action.
 2. Install the pinned mcpgrader binary.
-3. Prepare `/tmp/example/fs` and a one-commit git repository at `/tmp/example/repo` on the host (needed by the reference filesystem and git servers), mounted read-only.
+3. Prepare `/tmp/example/fs` and a one-commit git repository at `/tmp/example/repo` on the host (needed by the reference filesystem and git servers), mounted read-only. The same directory holds `kubeconfig` (a dummy cluster, no credentials) and `k8s.toml` for `kubernetes-containers`.
 4. **Install container** (network on): `npm install --ignore-scripts --no-audit --no-fund --prefix /pkg <pkg>@<version>`, or `uv pip install --no-build --target /pkg <pkg>==<version>`. Only npm or uv runs here; package code does not, because install scripts and source builds are off unless `install_scripts: true`.
 5. `scripts/stage.py` writes the one-server TOML: `command` is the package's executable inside the container, `timeout = 90`, `args = { no_warmup = true }`. A remote gets `url` and `headers = { "User-Agent" = "mcpgrader-leaderboard/1 (+https://github.com/mcpgrader/leaderboard)" }`.
 6. **Grade container**, started with a plain `docker run` from a host step:
@@ -249,6 +250,24 @@ GitHub-hosted runners have no built-in egress filter. What is practical:
 - The install container needs the registry but runs only npm or uv, with install scripts and source builds off.
 - Remote probing sends only what mcpgrader already sends: `initialize`, `tools/list` (timed 5 times plus a second list), the other list calls, the read-only raw session, and up to 5 `OPTIONS`. Never `tools/call` or `ping`, and never through `mcp-remote`.
 - Optional in phase 2: an egress audit action in audit mode, to see what install steps reach.
+- The entries below are the reviewed per-entry exceptions in `servers.yaml`. Keep this list in step with the file.
+
+| Entry | Exception | Why |
+|---|---|---|
+| `svelte` | `network: true` | At start it fetches the public docs index `https://svelte.dev/docs/experimental/sections.json` and crashes (`fetch failed`) without it. No credentials are involved. The version is resolved fresh each day, so a new upstream release gets the same egress without a new review: re-check this entry when its version changes |
+| `ref-git` | `env: GIT_PYTHON_REFRESH: quiet` | GitPython raises `ImportError` at start when no `git` executable exists, and the pinned Python image has none. Its tools are listed, never called |
+| `kubernetes-containers` | `args: [--config, /tmp/example/k8s.toml]` | It exits at start without a kubeconfig context. The fixture is a dummy cluster with no credentials, written by `scripts/grade_one.py` |
+| `motherduck` | `args: [--db-path, ":memory:", --read-write]` | An in-memory database is refused without `--read-write` |
+| `xcodebuild` | `args: [mcp]` | The bare command prints help and exits 1. On Linux the `mcp` subcommand lists the tools available there (24 at 2.7.0); macOS-only tools are not offered, and no macOS runner is used |
+
+Paused (`enabled: false`), because no safe setting makes them start in the sandbox. Each has a public `paused_reason`:
+
+| Entry | Cause |
+|---|---|
+| `azure` | The .NET binary needs libicu and libssl, which `node:22-bookworm-slim` lacks. It aborts with a signal, which `@azure/mcp` reports as exit code 0 |
+| `chroma` | `chroma-mcp` 0.2.6 pins `mcp` 1.6.0, which fails to import against the current pydantic (`cannot import name 'eval_type_backport'`) |
+| `gcloud` | `gcloud executable not found`: it wraps the gcloud CLI, which the image lacks |
+| `pulumi` | It creates `dist/.cache` inside its own package at start, and the package is mounted read-only |
 
 ### Timeouts and pinning
 
