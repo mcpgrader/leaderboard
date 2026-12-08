@@ -1,10 +1,10 @@
 name: daily
 
-# The scheduled run is disabled until the maintainer approves it (docs/ops.md, phase 4).
-# To enable it later, uncomment the schedule trigger below.
+# A scheduled run always grades, but it pushes data and deploys only while the repository variable
+# PUBLISH_ENABLED is 'true'. With it off, a scheduled run grades and then discards everything.
 on:
-  # schedule:
-  #   - cron: "0 6 * * *"   # 06:00 UTC. Enable after approval.
+  schedule:
+    - cron: "0 6 * * *"   # 06:00 UTC
   workflow_dispatch:
     inputs:
       ids:
@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       push_data:
-        description: "Commit the results to the data branch"
+        description: "Commit the results to the data branch (also needs the PUBLISH_ENABLED variable)"
         type: boolean
         default: false
 
@@ -154,30 +154,34 @@ jobs:
             --artifacts artifacts --data data-branch --mcpgrader "$RUNNER_TEMP/bin/mcpgrader" \
             --site site --run-id "$RUN_ID" --base-url "$BASE_URL" --issues-url "$ISSUES_URL" \
             --site-url "$SITE_URL"
-      - name: Commit to the data branch
-        if: inputs.push_data
+      # The data branch is a single orphan commit: no history of past grades. Only its tip is read above.
+      - name: Replace the data branch with one orphan commit
+        if: (github.event_name == 'schedule' || inputs.push_data == true) && vars.PUBLISH_ENABLED == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           cd data-branch
+          old_tree="$(git rev-parse -q --verify 'HEAD^{tree}' || true)"
+          git checkout --quiet --orphan publish
+          git rm -r -f --cached --quiet . || true
           git add -A data
-          if git diff --cached --quiet; then
+          if [ "$(git write-tree)" = "$old_tree" ]; then
             echo "No changes to commit."
             exit 0
           fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit --quiet -m "data: $(date -u +%Y-%m-%d)"
           auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:data
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --force origin publish:data
       # No `site` artifact: to inspect a real run, build it locally (docs/ops.md, "Inspecting a run").
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: inputs.publish == true && vars.PUBLISH_ENABLED == 'true'
+        if: (github.event_name == 'schedule' || inputs.publish == true) && vars.PUBLISH_ENABLED == 'true'
         with:
           path: site
 
   deploy:
     needs: aggregate
-    if: inputs.publish == true && vars.PUBLISH_ENABLED == 'true'
+    if: (github.event_name == 'schedule' || inputs.publish == true) && vars.PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

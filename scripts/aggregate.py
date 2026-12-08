@@ -13,11 +13,17 @@ through the pinned mcpgrader (`batch --regrade`), so the grade is always compute
 servers/index.json and meta.json. The site is written to --site. Nothing is committed or pushed.
 The output shows counts only, never grades or ids of failures.
 
-A server is published only while it has stored evidence of a grade at or above `min_public_grade`
-(servers.yaml, default D). A server graded below it has its directory and history removed, and a
-server with no stored public state gets no directory, row or count (even when its probe fails). Its
-id is never printed. After the site is built a guard checks --data and --site against an allowlist of
-published ids and fails the run if anything else is there.
+In `public_set: full` mode (the default) a server is published only while it has stored evidence of a
+grade at or above `min_public_grade` (servers.yaml, default D). A server graded below it has its
+directory and history removed, and a server with no stored public state gets no directory, row or
+count (even when its probe fails).
+
+In `public_set: demo` mode the published set is the graded servers whose current grade is at least
+`demo_min_grade`, minus `demo_exclude`, by score then id, at most `demo_max`. Requires-login, paused,
+failing and kept rows are not published. A server outside the set has its directory and history removed.
+
+An id outside the published set is never printed. After the site is built a guard checks --data and
+--site against an allowlist of published ids and fails the run if anything else is there.
 """
 
 from __future__ import annotations
@@ -34,7 +40,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from common import ID_RE, REPO_URL, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade
+from common import ID_RE, REPO_URL, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade, public_set_config
 
 ALLOWED_FILES = {"snapshot.json", "report.json", "report.md", "error.txt", "index.json"}
 MAX_FILE = 5 * 1024 * 1024
@@ -48,6 +54,11 @@ ERROR_KINDS = {
 REQUIRES_LOGIN_NOTE = "Requires login: submit a snapshot"
 TEXT_SUFFIXES = {".html", ".json", ".jsonl", ".md", ".txt", ".xml", ".svg", ".js", ".css", ".yaml", ".yml", ".toml"}
 GUARD_MAX_READ = 20 * 1024 * 1024
+SITE_PAGES_DIR = Path(__file__).resolve().parent.parent / "docs" / "site"
+DEMO_NOTICE = (
+    "Demo: a small selection of MCP servers that currently grade A, re-checked daily. "
+    "It is not a full ranking. See the methodology and disclaimer."
+)
 
 
 def clean_text(text: str, limit: int = ERROR_CHARS) -> str:
@@ -178,7 +189,12 @@ class Run:
         self.args = args
         self.today = args.date
         self.rows = {e["id"]: e for e in load_servers(args.servers)}
-        self.minimum = min_public_grade(args.servers)
+        config = public_set_config(args.servers)
+        self.demo = config["mode"] == "demo"
+        self.demo_max = config["max"]
+        self.demo_exclude = set(config["exclude"])
+        self.minimum = config["min_grade"] if self.demo else min_public_grade(args.servers)
+        self.published: set[str] | None = None
         self.kept: set[str] = set()
         self.plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
         self.root = Path(args.data) / "data"
@@ -203,15 +219,40 @@ class Run:
         return grade is not None and is_public_grade(grade, self.minimum)
 
     def hide(self, ident: str) -> None:
-        """Forget a server graded below the minimum: no files, no history, no row."""
+        """Forget a server outside the published set: no files, no history, no row."""
         self.failed_rows.pop(ident, None)
         self.kept.discard(ident)
         shutil.rmtree(self.dir(ident), ignore_errors=True)
 
-    def hide_below_minimum(self) -> None:
-        """Remove every stored server whose report or state grades below the minimum."""
+    def demo_set(self) -> set[str]:
+        """Demo mode: the best graded servers at or above the minimum, by score then id, at most `demo_max`."""
+        candidates = []
+        for child in sorted(self.servers.iterdir()) if self.servers.is_dir() else []:
+            entry = self.rows.get(child.name)
+            if not child.is_dir() or entry is None or not is_enabled(entry) or entry.get("mode") != "graded":
+                continue
+            if child.name in self.demo_exclude or self.state(child.name).get("status") != "graded":
+                continue
+            report = read_json(child / "report.json")
+            if not isinstance(report, dict) or not is_public_grade(report.get("grade"), self.minimum):
+                continue
+            score = report.get("score")
+            candidates.append((-(score if isinstance(score, (int, float)) else 0), child.name))
+        return {ident for _, ident in sorted(candidates)[: self.demo_max]}
+
+    def hide_unpublished(self) -> None:
+        """Remove every stored server outside the published set.
+
+        Full mode: those whose report or state grades below the minimum. Demo mode: everything not in the demo set.
+        """
+        if self.demo:
+            self.published = self.demo_set()
         for child in sorted(self.servers.iterdir()) if self.servers.is_dir() else []:
             if not child.is_dir():
+                continue
+            if self.published is not None:
+                if child.name not in self.published:
+                    self.hide(child.name)
                 continue
             for name in ("report.json", "state.json"):
                 data = read_json(child / name)
@@ -250,7 +291,7 @@ class Run:
         if not isinstance(report, dict) or not isinstance(report.get("grade"), str):
             self.fail(ident, "the snapshot could not be graded", None)
             return
-        if not is_public_grade(report["grade"], self.minimum):
+        if ident in self.demo_exclude or not is_public_grade(report["grade"], self.minimum):
             self.hide(ident)
             return
         self.succeed(plan_entry, report, staged / ident / "snapshot.json")
@@ -302,10 +343,7 @@ class Run:
         })
 
     def fail(self, ident: str, reason: str, kind: str | None) -> None:
-        if not self.public_state(ident):
-            self.hide(ident)
-            return
-        if not self.public_state(ident):
+        if self.demo or not self.public_state(ident):
             self.hide(ident)
             return
         previous = self.state(ident)
@@ -368,7 +406,7 @@ class Run:
         if any((d / "snapshot.json").is_file() for d in self.servers.iterdir() if d.is_dir()):
             if not regrade(self.args.mcpgrader, self.servers):
                 raise SystemExit("error: regrading the stored snapshots failed")
-        self.hide_below_minimum()
+        self.hide_unpublished()
         old = read_json(self.servers / "index.json", [])
         graded = [
             r for r in (old if isinstance(old, list) else [])
@@ -377,7 +415,7 @@ class Run:
             and (self.servers / r["name"] / "snapshot.json").is_file()
         ]
         for row in graded:
-            if not is_public_grade(row["grade"], self.minimum):
+            if not is_public_grade(row["grade"], self.minimum) or (self.published is not None and row["name"] not in self.published):
                 self.hide(row["name"])
         rows = []
         for row in graded:
@@ -389,7 +427,7 @@ class Run:
             rows.append(self.decorate(row))
         extra = []
         for ident, entry in sorted(self.rows.items()):
-            if entry.get("opted_out") is True:
+            if self.demo or entry.get("opted_out") is True:
                 continue
             if not is_enabled(entry):
                 if not self.public_state(ident):
@@ -438,12 +476,16 @@ class Run:
             cmd += ["--policy-url", a.policy_url]
         if a.site_url:
             cmd += ["--site-url", a.site_url]
+        if self.demo:
+            cmd += ["--notice", DEMO_NOTICE]
+        for page in sorted((SITE_PAGES_DIR).glob("*.md")):
+            cmd += ["--page", f"{page.stem}={page}"]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def guard(self, index: list[dict]) -> None:
         """Fail unless everything published or committed belongs to a server with stored public evidence. Prints no id."""
-        public = set()
-        for row in index:
+        public = set(self.published) if self.published is not None else set()
+        for row in index if self.published is None else []:
             name = row.get("name")
             if row.get("grade") is not None:
                 if is_public_grade(row["grade"], self.minimum):

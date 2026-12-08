@@ -27,6 +27,7 @@ from common import (
     env_name_problem,
     load_servers,
     min_public_grade,
+    public_set_config,
 )
 
 ENTRY_FIELDS = {
@@ -384,6 +385,14 @@ def main() -> int:
         min_public_grade(args.file)
     except ValueError as error:
         report.add("min_public_grade", str(error).split(": ", 1)[-1])
+    try:
+        public_set = public_set_config(args.file)
+        known = {e.get("id") for e in entries if isinstance(e, dict)}
+        for ident in public_set["exclude"]:
+            if ident not in known:
+                report.add("demo_exclude", f"{ident} is not an id in servers")
+    except ValueError as error:
+        report.add("public_set", str(error).split(": ", 1)[-1])
     for index, entry in enumerate(entries):
         check_entry(index, entry, report)
     check_unique(entries, report)
