@@ -5,11 +5,8 @@
 
 A stdio server runs from the pre-installed package in --pkg-dir (see grade_one.py), not
 through npx or uvx, so nothing is downloaded while it is graded. A remote gets an
-identifying User-Agent header.
-
-TODO(mcpgrader): drop the User-Agent header once mcpgrader sends its own default
-User-Agent and has a --user-agent flag. A header counts as a credential today, so a 401
-reads "the server rejected the credentials that were sent".
+identifying User-Agent, set with the batch entry's `user_agent` (mcpgrader 0.3.0 and later), which
+is not treated as a credential.
 """
 
 from __future__ import annotations
@@ -159,7 +156,7 @@ def build_config(entry: dict, host_pkg: Path, runtime_pkg: str, python: str = "p
     lines = ["[[server]]", f"name = {toml_str(entry['id'])}"]
     if entry["kind"] == "remote":
         lines.append(f"url = {toml_str(entry['url'])}")
-        lines.append(f"headers = {toml_table({'User-Agent': USER_AGENT})}")
+        lines.append(f"user_agent = {toml_str(USER_AGENT)}")
     else:
         env = {name: ANONYMOUS_PLACEHOLDER for name in entry.get("anonymous_env", [])}
         env.update(entry.get("env", {}))

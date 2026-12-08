@@ -648,7 +648,8 @@ servers:
   args: [start-mcp-server]
   auth: none
   mode: graded
-  enabled: true
+  enabled: false
+  paused_reason: "Its dependency proxy_tools (via pywebview) is published only as a source package, and the sandbox installs wheels only, with source builds off. Unpause when it installs from wheels."
   popularity:
     pypi_weekly: 30692
     github_stars: 32041

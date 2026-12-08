@@ -92,15 +92,15 @@ data/servers/<id>/history.jsonl      one line per run
  "detected_version":"0.0.86","server_version":"0.0.86",
  "pinned":{"npm":"@playwright/mcp","version":"0.0.86","integrity":"sha512-..."},
  "tools_hash":"sha256:...","grade":"B","score":84,
- "mcpgrader":"0.2.0-alpha.8","rules":{"rubric":"..","security":"..","performance":"..","migration":".."},
+ "mcpgrader":"0.3.1","rules":{"rubric":"..","security":"..","performance":"..","migration":".."},
  "last_success":"2026-12-09","failing_since":null,
- "reproduce":"npx -y mcpgrader@0.2.0-alpha.8 -- npx -y @playwright/mcp@0.0.86"}
+ "reproduce":"npx -y mcpgrader@0.3.1 -- npx -y @playwright/mcp@0.0.86"}
 ```
 
 `history.jsonl`, one compact line per run per server (about 150 bytes, so about 6 MB a year for 112 servers):
 
 ```json
-{"d":"2026-12-09","v":"0.0.86","g":"B","s":84,"t":"3f9a1c2e","m":"0.2.0-alpha.8","src":"probe","st":"ok"}
+{"d":"2026-12-09","v":"0.0.86","g":"B","s":84,"t":"3f9a1c2e","m":"0.3.1","src":"probe","st":"ok"}
 ```
 
 `st` is `ok`, `fail`, `skip` or `regrade`. `t` is the first 8 hex characters of `tools_hash`.
@@ -162,7 +162,7 @@ Each matrix job runs on a fresh GitHub-hosted VM, which is the main isolation bo
 2. Install the pinned mcpgrader binary.
 3. Prepare `/tmp/example/fs` and a one-commit git repository at `/tmp/example/repo` on the host (needed by the reference filesystem and git servers), mounted read-only. The same directory holds `kubeconfig` (a dummy cluster, no credentials) and `k8s.toml` for `kubernetes-containers`.
 4. **Install container** (network on): `npm install --ignore-scripts --no-audit --no-fund --prefix /pkg <pkg>@<version>`, or `uv pip install --no-build --target /pkg <pkg>==<version>`. Only npm or uv runs here; package code does not, because install scripts and source builds are off unless `install_scripts: true`.
-5. `scripts/stage.py` writes the one-server TOML: `command` is the package's executable inside the container, `timeout = 90`, `args = { no_warmup = true }`. A remote gets `url` and `headers = { "User-Agent" = "mcpgrader-leaderboard/1 (+https://github.com/mcpgrader/leaderboard)" }`.
+5. `scripts/stage.py` writes the one-server TOML: `command` is the package's executable inside the container, `timeout = 90`, `args = { no_warmup = true }`. A remote gets `url` and `user_agent = "mcpgrader-leaderboard (+https://github.com/mcpgrader/leaderboard)"` (mcpgrader 0.3.0 and later; not treated as a credential).
 6. **Grade container**, started with a plain `docker run` from a host step:
 
 ```bash
@@ -268,6 +268,7 @@ Paused (`enabled: false`), because no safe setting makes them start in the sandb
 | `chroma` | `chroma-mcp` 0.2.6 pins `mcp` 1.6.0, which fails to import against the current pydantic (`cannot import name 'eval_type_backport'`) |
 | `gcloud` | `gcloud executable not found`: it wraps the gcloud CLI, which the image lacks |
 | `pulumi` | It creates `dist/.cache` inside its own package at start, and the package is mounted read-only |
+| `serena` | `serena-agent` depends (through `pywebview`) on `proxy_tools`, which has no wheel, and installs use `--only-binary :all:` |
 
 ### Timeouts and pinning
 
@@ -333,7 +334,7 @@ Each maintainer gets a preview before anything is published (phase 3): an issue 
 ## Rate and etiquette
 
 - One probe series per server per day, plus re-grades a maintainer asks for.
-- User-Agent for HTTP: `--header "User-Agent: ..."` (or `headers` in the batch TOML) works today. rmcp reserves only `Accept`, `Mcp-Session-Id`, `MCP-Protocol-Version` and `Last-Event-Id`, and mcpgrader's client sets no default User-Agent, so the header goes on the rmcp requests, the raw POSTs and the `OPTIONS` baseline. Two drawbacks need a small CLI change: header values are treated as secrets (never printed), and any header makes a 401 read "the server rejected the credentials that were sent" instead of "needs authentication". Follow-up: a default `mcpgrader/<version>` User-Agent and a `--user-agent` flag that does not count as credentials.
+- User-Agent for HTTP: the batch entry's `user_agent` (mcpgrader 0.3.0 and later). It goes on the rmcp requests, the raw POSTs and the `OPTIONS` baseline, is not a secret, and does not make a 401 read as rejected credentials.
 - stdio servers make no HTTP request on mcpgrader's behalf; package downloads use npm's and uv's own User-Agents.
 - OAuth remotes are not probed: they answer 401 and would only add noise to their logs.
 
@@ -349,7 +350,7 @@ Follow-up work in the mcpgrader repository (needed before phase 4, except where 
 2. `site`: render an optional `history` array as a table and an inline SVG sparkline (no script).
 3. `site`: a distinct "Requires credentials" section, separate from failures and skips.
 4. `site`: `--policy-url` and a configurable issue template name.
-5. Probe: default User-Agent and `--user-agent`, not counted as credentials in auth messages.
+5. Probe: default User-Agent and `--user-agent`, not counted as credentials in auth messages. (Done in 0.3.0.)
 6. `check --snapshot` and `batch --regrade`: a size cap when loading a snapshot (defence in depth; the aggregate job already enforces one).
 7. `batch --regrade`: keep note-only rows from the old index (nice to have; the aggregate re-adds them).
 8. Report: a top-level `toolsHash` (nice to have; the aggregate computes it from `tools[].hash`).
