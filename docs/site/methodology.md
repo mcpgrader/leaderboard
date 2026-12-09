@@ -32,7 +32,7 @@ Servers equal on all three share a rank, shown as "=3", and the next rank is 5. 
 ## How often, and which version
 
 - Every server is graded once a day at 06:00 UTC.
-- Grades come from the mcpgrader version pinned in [`mcpgrader.version`](https://github.com/mcpgrader/leaderboard/blob/main/mcpgrader.version), with rubric v2. The version used is printed on each server page and in the site footer.
+- Grades come from the mcpgrader version pinned in [`mcpgrader.version`](https://github.com/mcpgrader/leaderboard/blob/main/mcpgrader.version), and the MCP rubric of that version (v3 from mcpgrader 0.4.4). The rubric used is printed on each server page and in the site footer.
 - The date on each page is the date of the run that built it. A grade describes one version of a server at one time.
 
 ## The rubric
