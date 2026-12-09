@@ -122,6 +122,24 @@ def row_kind(entry: dict) -> str:
     return entry.get("kind", "mcp")
 
 
+def cli_command(entry: dict) -> list[str]:
+    """The command a CLI row is graded and reproduced with: the executable name, then the row's fixed `args`.
+
+    The name is `bin`, else the package name (npm without its scope, PyPI) or the file name of a release's
+    `bin_path`. An `image` row with no `bin` is named by `args` alone (for example `python3 -m pip`)."""
+    kind = launch_kind(entry)
+    value = entry["launch"][kind]
+    if kind == "npm":
+        name = entry.get("bin") or value.split("/")[-1]
+    elif kind == "pypi":
+        name = entry.get("bin") or value
+    elif kind == "release":
+        name = value["bin_path"].rsplit("/", 1)[-1]
+    else:
+        name = entry.get("bin") or ""
+    return ([name] if name else []) + list(entry.get("args", []))
+
+
 PUBLIC_SETS = ("demo", "full")
 DEFAULT_DEMO_MAX = 10
 DEFAULT_DEMO_MIN_GRADE = "A"

@@ -584,7 +584,7 @@ class CliWithheldTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, run.work, True)
         for ident in ("srv-a", "cli-a"):
             for name, content in (("state.json", {"grade": "A", "status": "graded", "last_checked": "2026-12-09"}),
-                                  ("report.json", {"grade": "A"}), ("snapshot.json", {})):
+                                  ("report.json", {"grade": "A", **({"kind": "cli"} if ident == "cli-a" else {})}), ("snapshot.json", {})):
                 path = run.servers / ident / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps(content), encoding="utf-8")
@@ -602,7 +602,7 @@ class CliWithheldTest(unittest.TestCase):
                 run.hide_unpublished()
                 self.assertFalse((run.servers / "cli-a").exists())
                 self.assertTrue((run.servers / "srv-a").is_dir())
-                self.assertFalse(run.gradable("cli-a"))
+                self.assertTrue(run.gradable("cli-a"), "a withheld CLI is still graded, for the private history")
                 if demo:
                     self.assertEqual(run.published, {"srv-a"})
 
@@ -628,7 +628,7 @@ class CliWithheldTest(unittest.TestCase):
 
     def test_the_guard_accepts_the_same_layout_when_cli_public_is_true(self):
         run = self.build(demo=False, cli_public=True)
-        index = [{"name": "srv-a", "grade": "A"}, {"name": "cli-a", "grade": "A"}]
+        index = [{"name": "srv-a", "grade": "A"}, {"name": "cli-a", "grade": "A", "kind": "cli"}]
         for path in (run.servers / "index.json", Path(run.args.site) / "data" / "index.json"):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(index), encoding="utf-8")

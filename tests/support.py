@@ -36,6 +36,14 @@ def server_row(ident: str, mode: str = "graded", **overrides) -> dict:
     return row
 
 
+def cli_row(ident: str, **overrides) -> dict:
+    """A valid servers.yaml row for a CLI (an npm package whose executable is named after the id)."""
+    row = server_row(ident, kind="cli", launch={"npm": ident}, bin=ident)
+    del row["transport"]
+    row.update(copy.deepcopy(overrides))
+    return row
+
+
 def dump_servers(rows: list, **top) -> str:
     """servers.yaml text: the top-level settings in `top`, then the rows."""
     return yaml.safe_dump({**top, "servers": rows}, sort_keys=False)
@@ -43,12 +51,18 @@ def dump_servers(rows: list, **top) -> str:
 
 def plan_entry(ident: str, **overrides) -> dict:
     entry = {
-        "id": ident, "kind": "remote", "package": "", "version": "", "integrity": "",
+        "id": ident, "subject": "mcp", "kind": "remote", "package": "", "version": "", "integrity": "",
         "url": f"https://example.invalid/{ident}", "bin": "", "args": [], "network": False,
         "install_scripts": False, "anonymous_env": [], "env": {},
     }
     entry.update(overrides)
     return entry
+
+
+def cli_plan_entry(ident: str, **overrides) -> dict:
+    """The plan entry of `cli_row(ident)`."""
+    return plan_entry(ident, subject="cli", kind="npm", package=ident, version="1.2.3", url="", bin=ident,
+                      command=[ident], **overrides)
 
 
 class AggregateCase(unittest.TestCase):
@@ -72,8 +86,9 @@ class AggregateCase(unittest.TestCase):
         self.set_plan(plan_ids)
 
     def set_plan(self, ids, unresolved=(), **entry_overrides) -> None:
+        kinds = {r["id"]: r.get("kind", "mcp") for r in yaml.safe_load(self.servers_file.read_text(encoding="utf-8"))["servers"]}
         self.plan_file.write_text(json.dumps({
-            "entries": [plan_entry(i, **entry_overrides) for i in ids],
+            "entries": [(cli_plan_entry if kinds.get(i) == "cli" else plan_entry)(i, **entry_overrides) for i in ids],
             "unresolved": [{"id": i, "reason": "could not pin a version"} for i in unresolved],
         }), encoding="utf-8")
 
@@ -82,6 +97,11 @@ class AggregateCase(unittest.TestCase):
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "snapshot.json").write_text(
             json.dumps({"grade": grade, "score": score, **snapshot}), encoding="utf-8")
+
+    def grade_cli(self, ident: str, grade: str, score: int = 50, **snapshot) -> None:
+        """A CLI snapshot, as `mcpgrader cli snapshot` writes it (the stub reads `grade` and `score` from it)."""
+        self.grade(ident, grade, score, **{"kind": "cli", "snapshotVersion": "1", "command": [ident], "name": ident,
+                                           "cli_version": "1.2.3", "tokens": 100, **snapshot})
 
     def remove_artifact(self, ident: str) -> None:
         directory = self.artifacts / f"grade-{ident}"

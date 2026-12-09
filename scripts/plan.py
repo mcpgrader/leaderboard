@@ -5,9 +5,13 @@
     python3 scripts/plan.py --ids ref-time,ref-memory --out plan.json
     python3 scripts/plan.py --ids ref-time --changed-from base.yaml --max-changed 5 --out plan.json
 
-Rows with `kind: cli` are skipped for now. Only entries with `enabled: true`, `mode: graded` and an npm, PyPI or URL launch are
+Only entries with `enabled: true`, `mode: graded` and an npm, PyPI, URL, release or image launch are
 planned. npm and PyPI versions are resolved from the registries now, so every probe of
-a run uses the same version. In `public_set: demo` mode the ids in `demo_exclude` are never planned,
+a run uses the same version. A CLI row (`kind: cli`) is planned like any other row, whether or not
+`cli_public` is true: grading is private, and aggregate.py never publishes a CLI while `cli_public` is false.
+Every entry has a `subject` (`mcp` or `cli`); `kind` stays the launch type. A `release` entry carries the
+version, url, sha256, archive and bin_path pinned in servers.yaml (no lookup, never "latest"). An `image`
+entry names a digest-pinned image of scripts/images.json and has no version: it is detected later. In `public_set: demo` mode the ids in `demo_exclude` are never planned,
 so they are never probed. plan.json has `entries` (the matrix) and `unresolved`
 (id and reason, for entries whose version could not be pinned).
 """
@@ -27,6 +31,8 @@ from common import (
     PYPI_RE,
     USER_AGENT,
     VERSION_RE,
+    cli_command,
+    cli_public,
     is_enabled,
     launch_kind,
     load_servers,
@@ -79,7 +85,8 @@ def plan_entry(entry: dict) -> dict:
     kind = launch_kind(entry)
     base = {
         "id": entry["id"],
-        "kind": {"npm": "npm", "pypi": "pypi", "url": "remote"}[kind],
+        "subject": row_kind(entry),
+        "kind": {"npm": "npm", "pypi": "pypi", "url": "remote", "release": "release", "image": "image"}[kind],
         "package": "",
         "version": "",
         "integrity": "",
@@ -91,8 +98,20 @@ def plan_entry(entry: dict) -> dict:
         "anonymous_env": list(entry.get("anonymous_env", [])),
         "env": dict(entry.get("env", {})),
     }
+    if base["subject"] == "cli":
+        base["command"] = cli_command(entry)
     if kind == "url":
         base["url"] = entry["launch"]["url"]
+        return base
+    if kind == "release":
+        release = entry["launch"]["release"]
+        base.update(
+            version=release["version"], url=release["url"], integrity=f"sha256:{release['sha256'].lower()}",
+            sha256=release["sha256"].lower(), archive=release["archive"], bin_path=release["bin_path"],
+        )
+        return base
+    if kind == "image":
+        base["image"] = entry["launch"]["image"]
         return base
     package = entry["launch"][kind]
     if kind == "npm":
@@ -132,6 +151,7 @@ def main() -> int:
 
     config = public_set_config(args.servers)
     skipped = set(config["exclude"]) if config["mode"] == "demo" else set()
+    plan_cli = cli_public(args.servers)
     plan = {"entries": [], "unresolved": []}
     seen = set()
     for ident in wanted:
@@ -139,8 +159,7 @@ def main() -> int:
             continue
         seen.add(ident)
         entry = by_id[ident]
-        # CLI rows are not planned or probed yet; a later phase adds CLI planning.
-        if row_kind(entry) == "cli":
+        if row_kind(entry) == "cli" and not plan_cli:
             continue
         if ident in skipped or not is_enabled(entry) or entry.get("mode") != "graded" or launch_kind(entry) == "docker":
             continue

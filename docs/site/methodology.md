@@ -105,6 +105,15 @@ Some rules check a fact, such as a missing description or the token count. Other
 
 A grade of F must rest on measured facts. If a grade would be F only because of heuristic findings, it is D instead, and the report says so.
 
+## Command-line tools (experimental)
+
+The leaderboard can also grade command-line tools (CLIs). CLI grading is experimental, and a tool is shown only when it is published.
+
+- **What is run.** Only parser-level invocations: the help forms, a version form, one unknown flag and, for a tool with subcommands, no arguments. Subcommands are read through `help <name>` or `<name> --help`. The tool runs in the same isolated container as a server, with no network, a throwaway home folder and working directory, and no input. It is a pinned version: an npm or PyPI package, a release file whose checksum is checked before it is unpacked, or a pinned container image.
+- **Rubric.** CLIs are graded with the `cli-v0` rubric, which is separate from the MCP rubric and may change.
+- **Ranks per kind.** MCP servers and CLIs are ranked separately, never against each other. Each kind has its own top 10 in demo mode, picked with the rank order above.
+- **Token tie-break.** For a CLI the third signal is the size of its root help text (`--help` output) in tokens (o200k) instead of the `tools/list` size.
+
 ## Reproduce a grade
 
 Each server page shows the exact command. It has this form:
@@ -113,7 +122,7 @@ Each server page shows the exact command. It has this form:
 npx -y mcpgrader@<version> -- <launch command>
 ```
 
-`<version>` is the pinned version in [`mcpgrader.version`](https://github.com/mcpgrader/leaderboard/blob/main/mcpgrader.version) and `<launch command>` is how the server starts, with its version pinned. Results can differ slightly in Performance, because timing depends on the machine.
+`<version>` is the pinned version in [`mcpgrader.version`](https://github.com/mcpgrader/leaderboard/blob/main/mcpgrader.version) and `<launch command>` is how the server starts, with its version pinned. Results can differ slightly in Performance, because timing depends on the machine. For a command-line tool the command is `npx -y mcpgrader@<version> cli -- <tool> [args]`, with the tool installed at the version shown.
 
 ## Full rules
 
