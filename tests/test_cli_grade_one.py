@@ -6,6 +6,7 @@ subprocess.run and urllib.request.urlopen are patched: no Docker, npm, network o
 
 from __future__ import annotations
 
+import email.message
 import hashlib
 import io
 import json
@@ -15,6 +16,8 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+import urllib.request
+import urllib.response
 import zipfile
 from pathlib import Path
 from unittest import mock
@@ -104,7 +107,7 @@ class CliCase(GradeCase):
         super().setUp()
         self.fake.calls.clear()
         self.cli = CliFake()
-        for patcher in (mock.patch("subprocess.run", self.cli), mock.patch("urllib.request.urlopen", self.urlopen)):
+        for patcher in (mock.patch("subprocess.run", self.cli), mock.patch.object(grade_one, "open_url", self.urlopen)):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.cli.entry_id = "cli-rel"
@@ -164,7 +167,7 @@ class ReleaseInstallTest(CliCase):
         self.assertFalse((self.root / "work" / "pkg" / "bin").exists())
 
     def test_a_failed_download_is_an_install_error(self):
-        with mock.patch("urllib.request.urlopen", side_effect=OSError("no route")):
+        with mock.patch.object(grade_one, "open_url", side_effect=OSError("no route")):
             text = self.install_error(release_entry())
         self.assertIn("install failed: download failed", text)
 
@@ -195,22 +198,36 @@ class SafeExtractionTest(CliCase):
         self.rejected(tar_bytes([(str(target), "file", "x")]), message="unsafe path")
         self.assertFalse(target.exists())
 
-    def test_a_symlink_that_points_outside_is_rejected(self):
-        self.rejected(tar_bytes([("link", "symlink", "../../outside"), ("sample", "exec", "x")]), message="points outside")
-        self.rejected(tar_bytes([("link", "symlink", "/etc/passwd")]), message="points outside")
+    def test_every_symlink_is_rejected_even_one_that_stays_inside(self):
+        self.rejected(tar_bytes([("link", "symlink", "../../outside"), ("sample", "exec", "x")]), message="a link")
+        self.rejected(tar_bytes([("link", "symlink", "/etc/passwd")]), message="a link")
+        self.rejected(tar_bytes([("sample", "exec", "x"), ("link", "symlink", "sample")]), message="a link")
 
-    def test_a_hardlink_that_points_outside_is_rejected(self):
-        self.rejected(tar_bytes([("hard", "hardlink", "../outside")]), message="points outside")
-        self.rejected(tar_bytes([("hard", "hardlink", "/etc/passwd")]), message="points outside")
+    def test_every_hardlink_is_rejected_even_one_that_stays_inside(self):
+        self.rejected(tar_bytes([("hard", "hardlink", "../outside")]), message="a link")
+        self.rejected(tar_bytes([("sample", "exec", "x"), ("hard", "hardlink", "sample")]), message="a link")
 
-    def test_nothing_is_written_through_a_symlinked_folder(self):
-        data = tar_bytes([("dir", "symlink", "."), ("sample", "exec", "x"), ("dir/inner", "file", "x")])
-        self.body = data
-        self.grade_cmd(release_entry(data, bin_path="sample"))   # a link that stays inside is allowed, and files land inside the folder
-        self.assertTrue((self.root / "work" / "extracted" / "inner").is_file())
+    def test_the_chained_symlink_escape_is_rejected_and_nothing_is_created_outside(self):
+        # s -> . then s/e -> ../ (the lexical check passes both); then folders and links under e/ would land outside.
+        data = tar_bytes([("s", "symlink", "."), ("s/e", "symlink", "../"), ("e/pwned_dir", "dir", ""),
+                          ("e/pwned_link", "symlink", "../extracted/x"), ("sample", "exec", "x")])
+        self.rejected(data, message="a link")
+        work = self.root / "work"
+        self.assertEqual(sorted(p.name for p in work.iterdir() if p.name not in ("pkg", "cfg", "out", "download", "extracted")), [])
+        self.assertEqual(list((work / "extracted").iterdir()), [])
+        self.assertFalse((work / "pwned_dir").exists())
 
-    def test_a_symlink_to_a_folder_cannot_redirect_a_later_file(self):
-        self.rejected(tar_bytes([("dir", "symlink", "a/.."), ("a/../../escape", "file", "x")]), message="")
+    def test_a_folder_can_never_be_made_through_a_link_that_is_already_there(self):
+        root = self.root / "extracted-root"
+        outside = self.root / "outside"
+        root.mkdir()
+        outside.mkdir()
+        (root / "e").symlink_to(outside)
+        with self.assertRaises(grade_one.InstallError):
+            grade_one.make_dir(root.resolve(), root.resolve() / "e" / "pwned")
+        with self.assertRaises(grade_one.InstallError):
+            grade_one.write_member(root.resolve(), root.resolve() / "e" / "f", io.BytesIO(b"x"), False, grade_one.Budget(), 1)
+        self.assertEqual(list(outside.iterdir()), [])
 
     def test_devices_and_fifos_are_rejected(self):
         buffer = io.BytesIO()
@@ -218,12 +235,13 @@ class SafeExtractionTest(CliCase):
             info = tarfile.TarInfo("fifo")
             info.type = tarfile.FIFOTYPE
             tar.addfile(info)
-        self.rejected(buffer.getvalue(), message="not a file, folder or link")
+        self.rejected(buffer.getvalue(), message="not a file or folder")
 
     def test_zip_paths_and_symlinks_are_checked_too(self):
         self.rejected(zip_bytes([("../evil", "file", "x")]), archive="zip", message="unsafe path")
         self.rejected(zip_bytes([("/abs", "file", "x")]), archive="zip", message="unsafe path")
-        self.rejected(zip_bytes([("link", "symlink", "../../outside")]), archive="zip", message="points outside")
+        self.rejected(zip_bytes([("link", "symlink", "../../outside")]), archive="zip", message="a link")
+        self.rejected(zip_bytes([("sample", "exec", "x"), ("link", "symlink", "sample")]), archive="zip", message="a link")
 
     def test_a_corrupt_archive_is_an_install_error(self):
         self.rejected(b"not a tarball", message="cannot read the archive")
@@ -233,6 +251,110 @@ class SafeExtractionTest(CliCase):
         self.body = data
         self.grade_cmd(release_entry(data, bin_path="sample"))
         self.assertTrue((self.root / "work" / "pkg" / "bin" / "sample").is_file())
+
+
+class BombTest(SafeExtractionTest):
+    """Inherits the helpers only; its own tests are below."""
+
+    test_every_symlink_is_rejected_even_one_that_stays_inside = None
+    test_every_hardlink_is_rejected_even_one_that_stays_inside = None
+    test_the_chained_symlink_escape_is_rejected_and_nothing_is_created_outside = None
+    test_a_folder_can_never_be_made_through_a_link_that_is_already_there = None
+    test_parent_directory_paths_are_rejected = None
+    test_absolute_paths_are_rejected = None
+    test_devices_and_fifos_are_rejected = None
+    test_zip_paths_and_symlinks_are_checked_too = None
+    test_a_corrupt_archive_is_an_install_error = None
+    test_ownership_is_not_preserved_and_leading_dot_slash_is_accepted = None
+
+    def test_a_small_archive_that_expands_past_the_cap_is_rejected(self):
+        data = tar_bytes([("sample", "exec", b"\0" * 2_000_000)])
+        self.assertLess(len(data), 10_000)
+        with mock.patch.object(grade_one, "MAX_EXTRACTED", 100_000):
+            self.rejected(data, message="too large when extracted")
+        zipped = zip_bytes([("sample", "exec", b"\0" * 2_000_000)])
+        with mock.patch.object(grade_one, "MAX_EXTRACTED", 100_000):
+            self.rejected(zipped, archive="zip", message="too large when extracted")
+
+    def test_the_bytes_actually_read_count_when_the_declared_size_is_small(self):
+        budget = grade_one.Budget()
+        budget.entry(0)
+        with self.assertRaises(grade_one.InstallError), mock.patch.object(grade_one, "MAX_EXTRACTED", 5000):
+            grade_one.write_member(self.root, self.root / "f", io.BytesIO(b"\0" * 100_000), False, budget, 1)
+
+    def test_folders_count_toward_the_member_cap(self):
+        data = tar_bytes([(f"d{i}", "dir", "") for i in range(6)] + [("sample", "exec", "x")])
+        with mock.patch.object(grade_one, "MAX_MEMBERS", 5):
+            self.rejected(data, message="too many entries")
+
+    def test_folders_count_toward_the_size_cap(self):
+        data = tar_bytes([(f"d{i}", "dir", "") for i in range(50)] + [("sample", "exec", "x")])
+        with mock.patch.object(grade_one, "MAX_EXTRACTED", 10_000):
+            self.rejected(data, message="too large when extracted")
+
+
+class DownloadTest(CliCase):
+    def test_hosts(self):
+        for url in (URL, "https://dl.k8s.io/x", "https://get.helm.sh/x", "https://release-assets.githubusercontent.com/x",
+                    "https://objects.githubusercontent.com/x", "https://github-releases.githubusercontent.com/x"):
+            self.assertTrue(grade_one.release_host_allowed(url), url)
+        for url in ("http://github.com/x", "https://evil.example/x", "https://github.com.evil.example/x",
+                    "https://user@github.com/x", "https://github.com:8443/x", "file:///etc/passwd", "ftp://github.com/x"):
+            self.assertFalse(grade_one.release_host_allowed(url), url)
+
+    def test_a_disallowed_first_url_is_refused_before_any_request(self):
+        text = self.install_error(release_entry(url="https://evil.example/x.tar.gz"))
+        self.assertIn("not an allowed https host", text)
+        self.assertEqual(self.opened, [])
+
+    def redirect(self, target):
+        handler = grade_one.CheckedRedirect()
+        request = urllib.request.Request(URL)
+        return handler.redirect_request(request, None, 302, "Found", {}, target)
+
+    def test_redirects_to_the_release_cdn_are_followed(self):
+        result = self.redirect("https://release-assets.githubusercontent.com/github-production-release-asset/1?sig=x")
+        self.assertEqual(result.full_url, "https://release-assets.githubusercontent.com/github-production-release-asset/1?sig=x")
+
+    def test_a_redirect_to_a_disallowed_host_or_to_http_is_refused_before_requesting_it(self):
+        for target in ("https://evil.example/x", "http://objects.githubusercontent.com/x", "https://169.254.169.254/x",
+                       "//evil.example/x", "https://github.com@evil.example/x"):
+            with self.subTest(target=target), self.assertRaises(grade_one.InstallError):
+                self.redirect(target)
+
+    def test_the_real_opener_stops_on_a_bad_redirect(self):
+        class Handler(urllib.request.BaseHandler):
+            handler_order = 100
+            calls = []
+
+            def https_open(self, req):
+                Handler.calls.append(req.full_url)
+                if req.full_url == URL:
+                    headers = email.message.Message()
+                    headers["Location"] = "https://evil.example/x"
+                    reply = urllib.response.addinfourl(io.BytesIO(b""), headers, req.full_url, 302)
+                    reply.msg = "Found"
+                    return reply
+                raise AssertionError("a request was made to a disallowed host")
+
+        opener = urllib.request.build_opener(grade_one.CheckedRedirect, Handler)
+        with self.assertRaises(grade_one.InstallError):
+            opener.open(urllib.request.Request(URL))
+        self.assertEqual(Handler.calls, [URL])
+
+    def test_a_response_that_ends_on_a_disallowed_host_is_refused(self):
+        class Elsewhere(Response):
+            def geturl(self):
+                return "http://evil.example/x"
+
+        self.body = GOOD_TAR
+        with mock.patch.object(grade_one, "open_url", lambda request, timeout: Elsewhere(GOOD_TAR)):
+            self.assertIn("not allowed", self.install_error(release_entry()))
+
+    def test_the_download_has_a_wall_clock_deadline(self):
+        with mock.patch.object(grade_one, "DOWNLOAD_DEADLINE", -1):
+            self.assertIn("took too long", self.install_error(release_entry()))
+        self.assertFalse((self.root / "work" / "pkg" / "bin").exists())
 
 
 class CliGradeCommandTest(CliCase):

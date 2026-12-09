@@ -41,7 +41,7 @@ servers:
 | `demo_max` | no, default `10` | Most servers published in `demo` mode, for each kind separately: at most `demo_max` MCP servers and at most `demo_max` CLIs (a whole number, at least 1) |
 | `demo_min_grade` | no, default `A` | Lowest grade letter that is published in `demo` mode |
 | `grace_days` | no, default `0` (`servers.yaml` sets `3`) | Whole number from 0 to 14. In `demo` mode, a server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most this many calendar days before today (days with no run count). Its row shows the date of the last good check, and nothing is added to its `history.jsonl`. Past that it is dropped and its directory deleted. A successful check starts the window again. A regrade below `demo_min_grade` drops it at once, and a server that is not already published never gets grace. `0` means no grace |
-| `cli_public` | no, default `false` | `true` or `false`. While `false`, a row with `kind: cli` is never published: `aggregate.py` withholds it from the published set and its guard fails if one is stored. CLI rows are still planned and graded, and each day is recorded in the private history with `pub: false` (see "CLI rows"). With `true`, CLI rows are published per kind (see `public_set`) |
+| `cli_public` | no, default `false` | `true` or `false`. While `false`, a row with `kind: cli` is never published: `aggregate.py` withholds it from the published set and its guard fails if one is stored. CLI rows are not planned or graded either (no job, artifact or log line), so they are not in the private history until it is `true` (see "CLI rows"). With `true`, CLI rows are published per kind (see `public_set`) |
 | `demo_exclude` | no, default none | Mapping of server id to a reason. An excluded server is never published in `demo` mode. The reasons are public |
 
 The `data` branch holds only the public days of a server. The full per-day history of every graded server, including days outside the set, is kept in a private repository and is not part of this schema (see `docs/ops.md`, "Private history").
@@ -84,7 +84,7 @@ Not allowed: `last_checked`, `last_changed`, `detected_version`. They moved to t
 
 ## CLI rows
 
-A row with `kind: cli` describes a command-line tool instead of an MCP server. `plan.py` plans it (with `subject: cli`), the grading job installs it and runs `mcpgrader cli snapshot`, and `aggregate.py` grades the snapshot with the `cli-v0` rubric. While `cli_public` is `false` it is graded but never published (see `docs/ops.md`, "CLI grading"). Ids are unique across both kinds.
+A row with `kind: cli` describes a command-line tool instead of an MCP server. `plan.py` plans it (with `subject: cli`), the grading job installs it and runs `mcpgrader cli snapshot`, and `aggregate.py` grades the snapshot with the `cli-v0` rubric. While `cli_public` is `false` it is not planned, and never published (see `docs/ops.md`, "CLI grading"). Ids are unique across both kinds.
 
 A CLI row has no `transport`, no remote `url` launch, no `anonymous_env`, no `install_scripts`, no `variants`, `auth: none` and `mode: graded` only (no requires-login). CLIs are graded offline, so `network: true` is rejected. `args` is allowed as a fixed prefix (for example `python3 -m pip`) with the same rules as for a server. `env` follows the `ENV_ALLOWED` rules. `launch` has exactly one of:
 

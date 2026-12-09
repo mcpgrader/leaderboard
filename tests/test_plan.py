@@ -126,14 +126,21 @@ class SelectionTest(PlanCase):
 
     def test_cli_rows_are_planned_with_a_subject_and_mcp_rows_too(self):
         rows = [server_row("srv-a"), cli_row("cli-a")]
-        self.assertEqual(self.planned(rows), ["srv-a", "cli-a"])
-        self.assertEqual(self.planned(rows, "--ids", "cli-a"), ["cli-a"])
-        _, result, _, _ = self.run_plan(rows, cli_public=False)
+        self.assertEqual(self.planned(rows, cli_public=True), ["srv-a", "cli-a"])
+        self.assertEqual(self.planned(rows, "--ids", "cli-a", cli_public=True), ["cli-a"])
+        _, result, _, _ = self.run_plan(rows, cli_public=True)
         self.assertEqual({e["id"]: e["subject"] for e in result["entries"]}, {"srv-a": "mcp", "cli-a": "cli"})
+
+    def test_cli_rows_are_not_planned_while_cli_public_is_false(self):
+        rows = [server_row("srv-a"), cli_row("cli-a")]
+        for top in ({}, {"cli_public": False}):
+            self.assertEqual(self.planned(rows, **top), ["srv-a"])
+            self.assertEqual(self.planned(rows, "--ids", "cli-a,srv-a", **top), ["srv-a"])
+        self.assertEqual(self.registry.requested, [], "a withheld CLI must not be looked up")
 
     def test_disabled_and_excluded_cli_rows_are_not_planned(self):
         rows = [cli_row("cli-a", enabled=False, paused_reason="x"), cli_row("cli-b"), cli_row("cli-c")]
-        self.assertEqual(self.planned(rows, public_set="demo", demo_exclude={"cli-c": "terms"}), ["cli-b"])
+        self.assertEqual(self.planned(rows, public_set="demo", demo_exclude={"cli-c": "terms"}, cli_public=True), ["cli-b"])
 
     def test_docker_launch_is_not_planned(self):
         rows = [server_row("srv-docker", "requires-login", transport="stdio", launch={"docker": "example/img:1"}, auth="api-key"),
@@ -290,7 +297,7 @@ class CliPlanTest(PlanCase):
                "sha256": SHA, "archive": "tar.gz", "bin_path": "sample_2.50.0/bin/sample"}
 
     def entry(self, row):
-        _, result, _, err = self.run_plan([row])
+        _, result, _, err = self.run_plan([row], cli_public=True)
         self.assertEqual(result["unresolved"], [], err)
         return result["entries"][0]
 

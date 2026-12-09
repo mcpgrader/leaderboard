@@ -32,6 +32,7 @@ from common import (
     USER_AGENT,
     VERSION_RE,
     cli_command,
+    cli_public,
     is_enabled,
     launch_kind,
     load_servers,
@@ -150,6 +151,7 @@ def main() -> int:
 
     config = public_set_config(args.servers)
     skipped = set(config["exclude"]) if config["mode"] == "demo" else set()
+    plan_cli = cli_public(args.servers)
     plan = {"entries": [], "unresolved": []}
     seen = set()
     for ident in wanted:
@@ -157,6 +159,8 @@ def main() -> int:
             continue
         seen.add(ident)
         entry = by_id[ident]
+        if row_kind(entry) == "cli" and not plan_cli:
+            continue
         if ident in skipped or not is_enabled(entry) or entry.get("mode") != "graded" or launch_kind(entry) == "docker":
             continue
         try:
