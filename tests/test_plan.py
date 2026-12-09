@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import support
-from support import dump_servers, server_row
+from support import cli_row, dump_servers, server_row
 
 import plan
 
@@ -124,13 +124,16 @@ class SelectionTest(PlanCase):
         self.assertEqual(self.planned(rows, "--ids", "srv-paused,srv-out,srv-login,srv-ok"), ["srv-ok"],
                          "naming a server in --ids must not override its state")
 
-    def test_cli_rows_are_not_planned_even_when_named(self):
-        cli = server_row("cli-a", kind="cli", launch={"npm": "some-cli"})
-        del cli["transport"]
-        rows = [server_row("srv-a"), cli]
-        self.assertEqual(self.planned(rows), ["srv-a"])
-        self.assertEqual(self.planned(rows, "--ids", "cli-a,srv-a"), ["srv-a"])
-        self.assertEqual(self.registry.requested, [], "a CLI row must not be probed or pinned")
+    def test_cli_rows_are_planned_with_a_subject_and_mcp_rows_too(self):
+        rows = [server_row("srv-a"), cli_row("cli-a")]
+        self.assertEqual(self.planned(rows), ["srv-a", "cli-a"])
+        self.assertEqual(self.planned(rows, "--ids", "cli-a"), ["cli-a"])
+        _, result, _, _ = self.run_plan(rows, cli_public=False)
+        self.assertEqual({e["id"]: e["subject"] for e in result["entries"]}, {"srv-a": "mcp", "cli-a": "cli"})
+
+    def test_disabled_and_excluded_cli_rows_are_not_planned(self):
+        rows = [cli_row("cli-a", enabled=False, paused_reason="x"), cli_row("cli-b"), cli_row("cli-c")]
+        self.assertEqual(self.planned(rows, public_set="demo", demo_exclude={"cli-c": "terms"}), ["cli-b"])
 
     def test_docker_launch_is_not_planned(self):
         rows = [server_row("srv-docker", "requires-login", transport="stdio", launch={"docker": "example/img:1"}, auth="api-key"),
@@ -202,7 +205,7 @@ class PinningTest(PlanCase):
                                           install_scripts=True, env={"GIT_PYTHON_REFRESH": "quiet"}))
         entry = result["entries"][0]
         self.assertEqual(entry, {
-            "id": "srv-a", "kind": "npm", "package": "@scope/pkg", "version": "1.2.3", "integrity": "sha512-abc",
+            "id": "srv-a", "subject": "mcp", "kind": "npm", "package": "@scope/pkg", "version": "1.2.3", "integrity": "sha512-abc",
             "url": "", "bin": "tool", "args": ["--flag"], "network": True, "install_scripts": True,
             "anonymous_env": [], "env": {"GIT_PYTHON_REFRESH": "quiet"},
         })
@@ -279,6 +282,43 @@ class PinningTest(PlanCase):
         text = (self.root / "plan.json").read_text(encoding="utf-8")
         self.assertTrue(text.endswith("}\n"))
         self.assertEqual(json.loads(text)["unresolved"], [])
+
+
+class CliPlanTest(PlanCase):
+    SHA = "0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef"
+    RELEASE = {"version": "2.50.0", "url": "https://github.com/example/sample/releases/download/v2.50.0/sample.tar.gz",
+               "sha256": SHA, "archive": "tar.gz", "bin_path": "sample_2.50.0/bin/sample"}
+
+    def entry(self, row):
+        _, result, _, err = self.run_plan([row])
+        self.assertEqual(result["unresolved"], [], err)
+        return result["entries"][0]
+
+    def test_npm_cli_resolves_its_version_like_a_server(self):
+        entry = self.entry(cli_row("cli-a", launch={"npm": "@scope/some-cli"}, bin=None, args=["--x"]))
+        self.assertEqual((entry["subject"], entry["kind"], entry["version"], entry["integrity"]), ("cli", "npm", "1.2.3", "sha512-abc"))
+        self.assertEqual(entry["command"], ["some-cli", "--x"])
+        self.assertEqual(self.registry.requested, ["https://registry.npmjs.org/@scope%2Fsome-cli/latest"])
+
+    def test_pypi_cli_resolves_its_version_like_a_server(self):
+        entry = self.entry(cli_row("cli-a", launch={"pypi": "some_cli"}, bin="sc"))
+        self.assertEqual((entry["subject"], entry["kind"], entry["version"], entry["command"]), ("cli", "pypi", "2.0.0", ["sc"]))
+
+    def test_release_cli_uses_the_pinned_values_with_no_lookup(self):
+        entry = self.entry(cli_row("cli-a", launch={"release": self.RELEASE}, bin=None))
+        self.assertEqual((entry["kind"], entry["version"], entry["url"]), ("release", "2.50.0", self.RELEASE["url"]))
+        self.assertEqual((entry["sha256"], entry["archive"], entry["bin_path"]), (self.SHA.lower(), "tar.gz", "sample_2.50.0/bin/sample"))
+        self.assertEqual((entry["integrity"], entry["command"]), (f"sha256:{self.SHA.lower()}", ["sample"]))
+        self.assertEqual(self.registry.requested, [], "a release is never looked up, and never `latest`")
+
+    def test_image_cli_uses_the_image_key_and_has_no_version(self):
+        entry = self.entry(cli_row("cli-a", launch={"image": "python"}, bin=None, args=["python3", "-m", "pip"]))
+        self.assertEqual((entry["kind"], entry["image"], entry["version"], entry["command"]), ("image", "python", "", ["python3", "-m", "pip"]))
+        self.assertEqual(self.registry.requested, [])
+
+    def test_cli_env_is_carried_into_the_plan(self):
+        entry = self.entry(cli_row("cli-a", env={"GH_NO_UPDATE_NOTIFIER": "1"}))
+        self.assertEqual(entry["env"], {"GH_NO_UPDATE_NOTIFIER": "1"})
 
 
 class FetchJsonTest(unittest.TestCase):

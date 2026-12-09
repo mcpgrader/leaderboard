@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Write the one-server batch TOML for a plan entry.
+"""Write the one-server batch TOML for a plan entry (an MCP server), or work out how a CLI is run.
 
     python3 scripts/stage.py --entry entry.json --pkg-dir DIR --out one.toml
+
+A CLI (`subject: cli`) has no TOML: `cli_launch` gives the command, the PATH and the extra environment that
+grade_one.py passes to `mcpgrader cli snapshot`.
 
 A stdio server runs from the pre-installed package in --pkg-dir (see grade_one.py), not
 through npx or uvx, so nothing is downloaded while it is graded. A remote gets an
@@ -14,39 +17,65 @@ from __future__ import annotations
 import argparse
 import configparser
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 from common import (
-    ANONYMOUS_PLACEHOLDER, BIN_RE, ENV_RE, ID_RE, NPM_RE, PYPI_RE, USER_AGENT, VERSION_RE,
-    env_name_problem, env_value_problem,
+    ANONYMOUS_PLACEHOLDER, BIN_RE, ENV_RE, ID_RE, NPM_RE, PYPI_RE, SHA256_RE, USER_AGENT, VERSION_RE,
+    env_name_problem, env_value_problem, image_keys,
 )
 
 PROBE_TIMEOUT = 90
 ENTRY_POINT_RE = re.compile(r"^([A-Za-z_][\w.]*):([A-Za-z_][\w.]*)\s*(\[.*\])?$")
 PATH_PART_RE = re.compile(r"^[^\x00-\x1f]+$")
+RELEASE_ARCHIVES = ("tar.gz", "tar.xz", "zip", "raw")
+SYSTEM_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 
 class StageError(Exception):
     """The package cannot be run. The message is safe to show."""
 
 
+def safe_relative_path(value) -> bool:
+    """A relative path with no empty part, `.`, `..`, backslash or control character."""
+    if not (isinstance(value, str) and PATH_PART_RE.match(value)) or value.startswith("/") or "\\" in value:
+        return False
+    return all(part not in ("", ".", "..") for part in value.split("/"))
+
+
 def check_entry(entry: dict) -> None:
     """Re-check a plan entry. The plan is trusted, but the shell commands built from it are not."""
     if not (isinstance(entry.get("id"), str) and ID_RE.match(entry["id"])):
         raise StageError("invalid id")
-    if entry.get("kind") not in {"npm", "pypi", "remote"}:
+    subject = entry.get("subject", "mcp")
+    if subject not in {"mcp", "cli"}:
+        raise StageError("invalid subject")
+    kinds = {"npm", "pypi", "remote"} if subject == "mcp" else {"npm", "pypi", "release", "image"}
+    if entry.get("kind") not in kinds:
         raise StageError("invalid kind")
     if entry["kind"] == "remote":
         if not (isinstance(entry.get("url"), str) and entry["url"].startswith("https://")):
             raise StageError("invalid url")
         return
-    pattern = NPM_RE if entry["kind"] == "npm" else PYPI_RE
-    if not (isinstance(entry.get("package"), str) and pattern.match(entry["package"])):
-        raise StageError("invalid package name")
-    if not (isinstance(entry.get("version"), str) and VERSION_RE.match(entry["version"])):
+    if entry["kind"] in {"npm", "pypi"}:
+        pattern = NPM_RE if entry["kind"] == "npm" else PYPI_RE
+        if not (isinstance(entry.get("package"), str) and pattern.match(entry["package"])):
+            raise StageError("invalid package name")
+    if entry["kind"] != "image" and not (isinstance(entry.get("version"), str) and VERSION_RE.match(entry["version"])):
         raise StageError("invalid version")
+    if entry["kind"] == "release":
+        if not (isinstance(entry.get("url"), str) and entry["url"].startswith("https://")):
+            raise StageError("invalid url")
+        if not (isinstance(entry.get("sha256"), str) and SHA256_RE.match(entry["sha256"])):
+            raise StageError("invalid sha256")
+        if entry.get("archive") not in RELEASE_ARCHIVES:
+            raise StageError("invalid archive")
+        if not safe_relative_path(entry.get("bin_path")):
+            raise StageError("invalid bin_path")
+    if entry["kind"] == "image" and entry.get("image") not in image_keys():
+        raise StageError("invalid image")
     args = entry.get("args", [])
     if not (isinstance(args, list) and all(isinstance(a, str) for a in args)):
         raise StageError("invalid args")
@@ -79,6 +108,11 @@ def pick(names: list[str], wanted: str, fallback: str, what: str) -> str:
 
 def npm_script(entry: dict, host_pkg: Path) -> str:
     """Path of the package's executable, relative to the package directory."""
+    return npm_bin(entry, host_pkg)[1]
+
+
+def npm_bin(entry: dict, host_pkg: Path) -> tuple[str, str]:
+    """(executable name, its path relative to the package directory) of an installed npm package."""
     package = entry["package"]
     root = host_pkg / "node_modules"
     info_path = root / package / "package.json"
@@ -110,7 +144,7 @@ def npm_script(entry: dict, host_pkg: Path) -> str:
     target = (root / package / relative).resolve()
     if not target.is_relative_to((root / package).resolve()) or not target.is_file():
         raise StageError("the executable is outside the package or missing")
-    return f"node_modules/{package}/{target.relative_to((root / package).resolve()).as_posix()}"
+    return name, f"node_modules/{package}/{target.relative_to((root / package).resolve()).as_posix()}"
 
 
 def py_entry_point(entry: dict, host_pkg: Path) -> tuple[str, str, str]:
@@ -150,9 +184,41 @@ def toml_table(items: dict[str, str]) -> str:
     return "{ " + ", ".join(f"{toml_str(k)} = {toml_str(v)}" for k, v in items.items()) + " }"
 
 
+def cli_launch(entry: dict, host_pkg: Path, runtime_pkg: str) -> dict:
+    """How a CLI is run: `command` (the executable name, then the fixed args, as pinned in the plan), `path` (PATH for
+    the tool) and `env` (settings for the tool: the allowed `env` of the row, and PYTHONPATH for a PyPI package).
+    `runtime_pkg` is where the package is when the tool runs."""
+    check_entry(entry)
+    command = entry.get("command")
+    if entry.get("subject") != "cli":
+        raise StageError("not a CLI entry")
+    if not (isinstance(command, list) and command and all(isinstance(c, str) for c in command)):
+        raise StageError("invalid command")
+    name, kind = command[0], entry["kind"]
+    env = dict(entry.get("env", {}))
+    if kind != "image" and not BIN_RE.match(name):
+        raise StageError("invalid command")
+    if kind == "npm":
+        npm_bin(dict(entry, bin=name), host_pkg)
+        if not os.path.lexists(host_pkg / "node_modules" / ".bin" / name):
+            raise StageError("the installed package has no executable in node_modules/.bin")
+    elif kind == "pypi":
+        py_entry_point(dict(entry, bin=name), host_pkg)
+        if not (host_pkg / "bin" / name).is_file():
+            raise StageError("the installed package has no executable in bin")
+        env["PYTHONPATH"] = runtime_pkg
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+    elif kind == "release" and not (host_pkg / "bin" / name).is_file():
+        raise StageError("the release has no executable at bin_path")
+    path = ":".join([f"{runtime_pkg}/bin", f"{runtime_pkg}/node_modules/.bin", SYSTEM_PATH])
+    return {"command": command, "path": path, "env": env}
+
+
 def build_config(entry: dict, host_pkg: Path, runtime_pkg: str, python: str = "python3") -> str:
     """The batch TOML text. `runtime_pkg` is where the package is when the server runs."""
     check_entry(entry)
+    if entry.get("subject", "mcp") != "mcp":
+        raise StageError("a CLI has no batch config")
     lines = ["[[server]]", f"name = {toml_str(entry['id'])}"]
     if entry["kind"] == "remote":
         lines.append(f"url = {toml_str(entry['url'])}")

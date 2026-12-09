@@ -49,8 +49,14 @@ Other checks CI runs and the suite does not: `python3 scripts/validate.py server
 | Top-level settings: `min_public_grade`, `public_set`, `demo_max`, `demo_min_grade`, `grace_days`, `demo_exclude` | `TopLevelSettingsTest` |
 | `env` allowlist (`ENV_ALLOWED`) | `EnvAllowlistTest` |
 | CLI rows (`kind: cli`): each launch form, release url host and pins, `image` keys, fields a CLI cannot have, `env`, ids unique across kinds, `cli_public`; sample rows in `tests/fixtures/servers_cli.yaml` | `CliRowsTest` |
-| `plan.py` skips CLI rows | `SelectionTest.test_cli_rows_are_not_planned_even_when_named` |
-| `aggregate.py` never publishes a CLI row while `cli_public` is false | `CliWithheldTest` in `tests/test_aggregate.py` |
+| `plan.py` plans CLI rows (always, `subject: cli`) and pins each install form: npm, PyPI, release (no lookup), image | `SelectionTest`, `CliPlanTest` in `tests/test_plan.py` |
+| `aggregate.py` never publishes a CLI row while `cli_public` is false | `CliWithheldTest` in `tests/test_aggregate.py`, `CliPublicTest` in `tests/test_cli_aggregate.py` |
+| CLI release install: sha256 checked before extraction (`install` error kind), safe extraction (`..`, absolute path, symlink, hardlink, devices, zip), size cap, executable copied to `/pkg/bin` | `ReleaseInstallTest`, `SafeExtractionTest` in `tests/test_cli_grade_one.py` (`urllib` patched) |
+| CLI grade command: `cli snapshot`, `--network none`, read-only root, `PATH`, `--env`, image per install form, only `snapshot.json` uploaded; `stage.cli_launch` checks | `CliGradeCommandTest`, `CliLaunchTest` |
+| Per-kind demo sets (top N per kind, ties, tokens tie-break, no padding, one kind empty, exclusion), `full` mode, `cli_public` true and false, notice text | `PerKindDemoSetTest`, `CliPublicTest`, `NoticeTest` in `tests/test_cli_aggregate.py` |
+| CLI failures: kind mismatch, refused snapshot (`invalid_snapshot`), `install` kind, unresolved; snapshot `command` and `name` replaced from the plan | `FailureTest`, `CliPublicTest` |
+| CLI grace, private history `k` and `pub: false`, public history rebuild and first import with `k` | `GraceAndHistoryTest`, `CliPublicTest` |
+| Guard: CLI row while `cli_public` is false, wrong row or report kind, history `k` | `GuardTest` in `tests/test_cli_aggregate.py` |
 | `--base`: opt-out cannot be undone, `network`, `install_scripts` and `env` diffs in stdout and the job summary | `BaseComparisonTest` |
 | The repository's own `servers.yaml` is valid | `RepositoryFileTest` |
 | `plan.py` selection: `--ids`, paused, opted-out, requires-login, docker, `demo_exclude` in demo only, `--changed-from`, `--max-changed` | `tests/test_plan.py` (`SelectionTest`, `ChangedFromTest`), `tests/test_demo_set.py` |
@@ -81,6 +87,7 @@ Other checks CI runs and the suite does not: `python3 scripts/validate.py server
 - Real registries are not contacted. The npm and PyPI response shapes are what the fakes return.
 - `scripts/install-mcpgrader.sh` has no test (it downloads). CI runs shellcheck only.
 - The golden test is skipped unless `MCPGRADER` is set, and `ci.yml` does not set it. The binary the dry-run job installs is used for the link check, not for the golden test.
+- The CLI parts are tested only against the stub mcpgrader, which emulates the 0.4.1 contract (`cli snapshot`, `batch --regrade` of CLI snapshots, `invalid_snapshot`). The real `cli snapshot` command, its `--env` option and its snapshot and report field names (`command`, `name`, `commands[]`) are untested until 0.4.1 ships.
 - The stub mcpgrader used by most `aggregate.py` tests reports only a grade, a score, tools and a version. Rules that depend on real report fields (rubric and rule versions, `regrade` history lines) are covered only by the golden test and not asserted there.
 - `push_data.sh` is tested against a local remote, which ignores the `http.extraheader` credential, so the GitHub token exchange itself is untested. The script uses `base64 -w0` (GNU); the test puts a shim for it on `PATH` so it also runs on macOS.
 - The link checker looks at `href` and `src` only: not `srcset`, CSS `url()`, `<meta>` image URLs or `<base>`. It does not fetch external links.

@@ -149,8 +149,9 @@ jobs:
 - PyPI: `https://pypi.org/pypi/<pkg>/json`: `info.version`, the wheel sha256, and whether a wheel exists.
 - Docker: `docker buildx imagetools inspect` digest (recorded for listed entries, not run).
 - Remote: nothing to resolve. The detected version is `serverInfo.version` from the snapshot.
+- CLI release or image: nothing to resolve, the pins are in `servers.yaml` (see [CLI grading](#cli-grading)).
 
-The output is a JSON matrix of `{id, kind, package, version, integrity, url, bin, args, network, install_scripts, anonymous_env, env}`. The aggregate job reads this plan output, never the artifact, for anything it trusts.
+The output is a JSON matrix of `{id, subject, kind, package, version, integrity, url, bin, args, network, install_scripts, anonymous_env, env}` (a CLI entry adds `command`, and a release or image entry `sha256`, `archive`, `bin_path` or `image`). The aggregate job reads this plan output, never the artifact, for anything it trusts.
 
 ### 2. Grade (one job per server, untrusted)
 
@@ -396,7 +397,23 @@ The leaderboard launches as a demo. Keys in `servers.yaml` (see [schema.md](sche
 
 In demo mode only servers that grade A on today's run are published. Requires-login, paused and failing servers are not published, and a server that was not published before and fails its probe is not published (see [Grace period](#grace-period) for one that was). Submitted snapshots are on hold. No grade below A is published, so the 14-day notice does not apply yet.
 
-CLI grading is being added in phases. Today `servers.yaml` accepts `kind: cli` rows and `validate.py` checks them, but `plan.py` skips them and, while the top-level `cli_public` is `false` (the default), `aggregate.py` never publishes one. Nothing published changes. See [schema.md](schema.md#cli-rows).
+CLI rows (`kind: cli`) are graded in every run, but while the top-level `cli_public` is `false` (the default) `aggregate.py` never publishes one: nothing published changes. With `cli_public: true` the demo set is chosen per kind (top `demo_max` MCP servers and top `demo_max` CLIs, same ties, grace and exclusion rules), and the site notice mentions command-line tools. See [CLI grading](#cli-grading) and [schema.md](schema.md#cli-rows).
+
+### CLI grading
+
+A `kind: cli` row is graded by a different mcpgrader command and rubric, and goes through the same plan, grade and aggregate jobs.
+
+1. **Plan.** `plan.py` always plans CLI rows, whatever `cli_public` says: grading is private, and `aggregate.py` withholds them. Planning them in a non-publishing run would only make the result differ between runs. Every entry has `subject` (`mcp` or `cli`); `kind` is the launch type. `npm` and `pypi` are resolved from the registries. `release` uses the `version`, `url`, `sha256`, `archive` and `bin_path` pinned in `servers.yaml`: no network lookup, never "latest". `image` uses a digest-pinned image of `scripts/images.json`; its version is detected later (`cli.version`). The entry also holds `command`, the executable and fixed `args`.
+2. **Install** (network on, in the grade job, before the isolated grade step):
+   - `npm` and `pypi`: as for a server, in the install container, with install scripts and source builds off.
+   - `release`: `grade_one.py` downloads the url (https, size capped) with `urllib`, then compares the sha256 with the pin **before it extracts anything**. A mismatch, a failed download, an unsafe archive or a missing `bin_path` fails the server with error kind `install`.
+   - `image`: nothing to install, the tool is in the image.
+3. **Safe extraction** (`tar.gz`, `tar.xz`, `zip`; `raw` is the executable itself). Each entry is checked before it is written: absolute paths, `..` parts, backslashes and control characters are rejected; a symlink or hardlink must resolve inside the extraction folder; devices and fifos are rejected; nothing is written through a symlink; file ownership and `setuid` bits are not kept (files are 0755 or 0644); entry count and extracted size are capped. Only the file at `bin_path` is copied to `/pkg/bin/<name>`; the rest of the archive is discarded.
+4. **Grade.** The same isolation as a server (`--network none --read-only --tmpfs /tmp -e HOME=/tmp`, the limits, `/pkg:ro`, the non-root user), without the example directory. `PATH` starts with `/pkg/bin:/pkg/node_modules/.bin`. The container runs `mcpgrader --no-interactive cli snapshot --out /out/<id>/snapshot.json -- <command>`, with the allowed `env` of the row passed as `--env KEY=VALUE` (and `PATH`, and `PYTHONPATH` for PyPI the same way). Images: `node` for npm, `python` for PyPI, `debian` for a release, the row's key for `image`. The artifact holds only `snapshot.json` or the error files, as for a server.
+5. **Aggregate.** The snapshot must say `kind: cli` (a missing `kind` means `mcp`); a snapshot of the other kind fails the server. Because the artifact is untrusted, `command` and `name` in the snapshot are replaced by the command from the plan before `batch --regrade`, and the site target is the command from `servers.yaml`. A snapshot that mcpgrader refuses (`errorKind: invalid_snapshot`, forged or over its limits) is a failed probe. The report uses the `cli-v0` rubric; the version is `cli.version` (else the pinned version, else empty); the content hash is made of the sorted command paths and the root help tokens. State and history lines of a CLI have `kind: cli` and `k: "cli"`. The reproduce command is `npx -y mcpgrader@<version> cli -- <command>`, which assumes the tool is already installed.
+6. **Publishing.** `cli_public: false`: a CLI is never stored in `data` or published, but every day (graded or failed) is recorded in the private history with `k: "cli"` and `pub: false`. `cli_public: true`: CLIs are published like servers, per kind. The guard checks every published row's `kind` against `servers.yaml`, that no CLI row is public while `cli_public` is false, and that a CLI history line has exactly the public keys plus `k`.
+
+Error kinds: those of mcpgrader, plus `install` (a release that could not be installed) and `invalid_snapshot`.
 
 #### Grace period
 

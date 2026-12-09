@@ -53,7 +53,7 @@ import tempfile
 from pathlib import Path
 
 from common import (
-    ID_RE, REPO_URL, cli_public, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade,
+    ID_RE, REPO_URL, cli_command, cli_public, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade,
     public_set_config, row_kind,
 )
 
@@ -64,17 +64,23 @@ ERROR_CHARS = 400
 KEEP_FAILING_DAYS = 7
 ERROR_KINDS = {
     "auth_required", "connection_refused", "dns_failure", "tls_failure", "not_found",
-    "method_not_allowed", "timeout", "process_exited", "spawn_failed", "other",
+    "method_not_allowed", "timeout", "process_exited", "spawn_failed", "other", "install", "invalid_snapshot",
 }
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 REQUIRES_LOGIN_NOTE = "Requires login: submit a snapshot"
 STATE_FILES = {"snapshot.json", "report.json", "report.md", "state.json", "history.jsonl", "error.txt"}
 DATA_ROOT_FILES = {"meta.json"}
 HISTORY_KEYS = ("d", "v", "g", "s", "t", "m", "src", "st")
+# A CLI day also has `k: "cli"`. MCP lines have no `k`.
+CLI_HISTORY_KEYS = HISTORY_KEYS + ("k",)
 SITE_PAGES_DIR = Path(__file__).resolve().parent.parent / "docs" / "site"
 DEMO_NOTICE = (
     "Demo: a small selection of MCP servers that currently grade A, re-checked daily. "
     "It is not a full ranking. See the methodology and disclaimer."
+)
+DEMO_NOTICE_CLI = (
+    "Demo: a small selection of MCP servers and command-line tools that currently grade A, re-checked daily. "
+    "It is not a full ranking. CLI grading is experimental. See the methodology and disclaimer."
 )
 
 
@@ -142,12 +148,32 @@ def read_artifact(directory: Path) -> dict:
     return {"error": "the grading job produced no snapshot", "kind": kind}
 
 
+def is_cli_report(report: dict) -> bool:
+    return report.get("kind") == "cli"
+
+
+def public_line(day: dict) -> dict:
+    """The public keys of a stored day: `k` is kept only when the day has it (a CLI)."""
+    return {k: day.get(k) for k in CLI_HISTORY_KEYS if k in HISTORY_KEYS or k in day}
+
+
 def tools_hash(report: dict) -> str:
+    """A content hash of what was graded: the tools of an MCP server, or the command paths and root help tokens of a CLI."""
+    if is_cli_report(report):
+        paths = []
+        for command in report.get("commands") or []:
+            path = command.get("path", command.get("name")) if isinstance(command, dict) else command
+            paths.append(" ".join(str(part) for part in path) if isinstance(path, list) else str(path))
+        tokens = ((report.get("metrics") or {}).get("rootHelpTokens") or {}).get("o200k_base")
+        text = "\n".join(sorted(paths)) + f"\ntokens={tokens}"
+        return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
     hashes = sorted(str(t.get("hash", "")) for t in report.get("tools", []) if isinstance(t, dict))
     return "sha256:" + hashlib.sha256("\n".join(hashes).encode()).hexdigest()
 
 
 def rules_of(report: dict) -> dict:
+    if is_cli_report(report):
+        return {"rubric": report.get("rubric") or "cli-v0"}
     return {
         "rubric": report.get("rubric"), "security": report.get("securityRules"),
         "performance": report.get("performanceRules"), "migration": report.get("migrationRules"),
@@ -155,7 +181,9 @@ def rules_of(report: dict) -> dict:
 
 
 def target_of(entry: dict, version: str = "") -> dict:
-    """The server as a user would start it. `version` pins an npm or PyPI package."""
+    """The server as a user would start it. `version` pins an npm or PyPI package. A CLI is its command."""
+    if row_kind(entry) == "cli":
+        return {"type": "stdio", "command": cli_command(entry)}
     kind = launch_kind(entry)
     value = entry["launch"][kind]
     args = list(entry.get("args", []))
@@ -170,6 +198,8 @@ def target_of(entry: dict, version: str = "") -> dict:
 
 def reproduce_command(entry: dict, plan_entry: dict, mcpgrader_version: str) -> str:
     grader = ["npx", "-y", f"mcpgrader@{mcpgrader_version}"]
+    if plan_entry.get("subject") == "cli":
+        return shlex.join(grader + ["cli", "--"] + list(plan_entry["command"]))
     if plan_entry["kind"] == "remote":
         return shlex.join(grader + [plan_entry["url"]])
     args = list(plan_entry.get("args", []))
@@ -214,7 +244,8 @@ def _number(value, default: float) -> float:
 def rank_key(report: dict) -> tuple:
     """The leaderboard's rank order, the same as `mcpgrader site` (0.3.3): higher unrounded score
     (`scoreExact`, else `score`), then fewer errors, warnings and info findings, then fewer tools/list
-    tokens (o200k). Smaller sorts first. Equal keys share a rank; popularity is never used."""
+    tokens (o200k). For a CLI the tokens are those of its root help text. Smaller sorts first. Equal keys share a
+    rank; popularity is never used. Ranks are per kind: an MCP server is never compared with a CLI."""
     score = _number(report.get("score"), 0.0)
     exact = _number(report.get("scoreExact"), -1.0)
     # Trust scoreExact only when it is in range and rounds (half up) to the integer score.
@@ -223,9 +254,12 @@ def rank_key(report: dict) -> tuple:
     counts = {"error": 0, "warn": 0, "info": 0}
     for finding in report.get("findings") or []:
         severity = finding.get("severity") if isinstance(finding, dict) else None
+        severity = "warn" if severity == "warning" else severity
         if severity in counts:
             counts[severity] += 1
-    tokens = ((report.get("metrics") or {}).get("toolsListTokens") or {}).get("o200k_base")
+    # Tokens: tools/list for an MCP server, the root help text for a CLI (both o200k).
+    measure = "rootHelpTokens" if is_cli_report(report) else "toolsListTokens"
+    tokens = ((report.get("metrics") or {}).get(measure) or {}).get("o200k_base")
     return (-round(score, 4), counts["error"], counts["warn"], counts["info"], _number(tokens, float("inf")))
 
 
@@ -297,6 +331,10 @@ class Run:
         entry = self.rows.get(ident)
         return entry is not None and row_kind(entry) == "cli" and not self.cli_public
 
+    def is_cli(self, ident: str) -> bool:
+        entry = self.rows.get(ident)
+        return entry is not None and row_kind(entry) == "cli"
+
     def is_published(self, ident: str) -> bool:
         if self.published is not None:
             return ident in self.published
@@ -324,7 +362,7 @@ class Run:
             for text in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 line = read_json_line(text)
                 if isinstance(line, dict) and isinstance(line.get("d"), str):
-                    lines[line["d"]] = {k: line.get(k) for k in HISTORY_KEYS} | {"pub": self.qualifies(line)}
+                    lines[line["d"]] = public_line(line) | {"pub": self.qualifies(line)}
             if lines:
                 self.store_private(child.name, lines)
 
@@ -338,7 +376,7 @@ class Run:
             if not self.is_published(ident):
                 continue
             days = self.read_private(ident)
-            rebuilt = [{k: days[d].get(k) for k in HISTORY_KEYS} for d in sorted(days)
+            rebuilt = [public_line(days[d]) for d in sorted(days)
                        if days[d].get("pub") is True and days[d].get("st") == "ok"]
             (self.dir(ident) / "history.jsonl").write_text("".join(dump_line(l) + "\n" for l in rebuilt), encoding="utf-8")
 
@@ -358,10 +396,11 @@ class Run:
         shutil.rmtree(self.dir(ident), ignore_errors=True)
 
     def demo_set(self) -> set[str]:
-        """Demo mode: the best graded servers at or above the minimum, at most `demo_max`, in the
-        leaderboard's rank order (`rank_key`). Servers tied on every rank signal with the last one in
-        share its rank, so they are all included, even past `demo_max`."""
-        candidates = []
+        """Demo mode, per kind (MCP servers and CLIs): the best graded rows at or above the minimum, at most
+        `demo_max` of each kind, in the leaderboard's rank order (`rank_key`). Rows tied on every rank signal with the
+        last one of their kind share its rank, so they are all included, even past `demo_max`. The published set is
+        the union. A CLI is never in it while `cli_public` is false."""
+        candidates: dict[str, list] = {"mcp": [], "cli": []}
         for child in sorted(self.servers.iterdir()) if self.servers.is_dir() else []:
             entry = self.rows.get(child.name)
             if not child.is_dir() or entry is None or not is_enabled(entry) or entry.get("mode") != "graded":
@@ -374,12 +413,17 @@ class Run:
             report = read_json(child / "report.json")
             if not isinstance(report, dict) or not is_public_grade(report.get("grade"), self.minimum):
                 continue
-            candidates.append((rank_key(report), child.name))
-        candidates.sort()
-        chosen = candidates[: self.demo_max]
-        if chosen:
-            last = chosen[-1][0]
-            chosen += [c for c in candidates[self.demo_max:] if c[0] == last]
+            kind = row_kind(entry)
+            if report.get("kind", "mcp") != kind:
+                continue
+            candidates[kind].append((rank_key(report), child.name))
+        chosen = []
+        for ranked in candidates.values():
+            ranked.sort()
+            top = ranked[: self.demo_max]
+            if top:
+                top += [c for c in ranked[self.demo_max:] if c[0] == top[-1][0]]
+            chosen += top
         return {ident for _, ident in chosen}
 
     def hide_unpublished(self) -> None:
@@ -420,45 +464,73 @@ class Run:
                 path.unlink()
 
     def gradable(self, ident) -> bool:
-        """Only ids that servers.yaml lists as enabled and graded are taken from the plan."""
+        """Only ids that servers.yaml lists as enabled and graded are taken from the plan. A CLI withheld by
+        `cli_public: false` is graded too: it is recorded in the private history and never stored or published."""
         entry = self.rows.get(ident) if isinstance(ident, str) and ID_RE.match(ident) else None
-        return entry is not None and is_enabled(entry) and entry.get("mode") == "graded" and not self.withheld(ident)
+        return entry is not None and is_enabled(entry) and entry.get("mode") == "graded"
 
     def process(self, plan_entry: dict) -> None:
         ident = plan_entry["id"]
+        subject = plan_entry.get("subject", "mcp")
         artifact = read_artifact(Path(self.args.artifacts) / f"grade-{ident}")
         if "snapshot" not in artifact:
             self.fail(ident, artifact["error"], artifact.get("kind"))
             return
+        snapshot = artifact["snapshot"]
+        if subject != row_kind(self.rows[ident]) or snapshot.get("kind", "mcp") != subject:
+            self.fail(ident, f"the snapshot is not a {subject} snapshot", None)
+            return
+        if subject == "cli":
+            # The artifact is untrusted: the command and name that are graded and shown come from the plan.
+            for key, value in (("command", plan_entry["command"]), ("name", plan_entry["command"][0])):
+                if key in snapshot:
+                    snapshot[key] = value
         staged = self.work / ident
         shutil.rmtree(staged, ignore_errors=True)
         (staged / ident).mkdir(parents=True)
-        write_json(staged / ident / "snapshot.json", artifact["snapshot"], indent=2)
+        write_json(staged / ident / "snapshot.json", snapshot, indent=2)
         if not regrade(self.args.mcpgrader, staged):
             self.fail(ident, "the snapshot could not be loaded by mcpgrader", None)
+            return
+        refused = [
+            row for row in read_json(staged / "index.json", []) if isinstance(row, dict) and row.get("errorKind") == "invalid_snapshot"
+        ] if subject == "cli" else []
+        if refused:
+            self.fail(ident, "mcpgrader refused the snapshot", "invalid_snapshot")
             return
         report = read_json(staged / ident / "report.json")
         if not isinstance(report, dict) or not isinstance(report.get("grade"), str):
             self.fail(ident, "the snapshot could not be graded", None)
             return
-        if ident in self.demo_exclude or not is_public_grade(report["grade"], self.minimum):
+        if report.get("kind", "mcp") != subject:
+            self.fail(ident, f"the snapshot is not a {subject} snapshot", None)
+            return
+        if ident in self.demo_exclude or self.withheld(ident) or not is_public_grade(report["grade"], self.minimum):
             self.note(ident, self.ok_line(plan_entry, report, "probe"))
             self.hide(ident)
             return
         self.succeed(plan_entry, report, staged / ident / "snapshot.json")
 
+    def detected_version(self, plan_entry: dict, report: dict) -> tuple[str, str]:
+        """(detected version, the version the tool reports). An MCP server: the pinned version, else `serverInfo.version`.
+        A CLI: `cli.version` (null when unknown), else the pinned version, else empty."""
+        if is_cli_report(report):
+            reported = clean_text(str((report.get("cli") or {}).get("version") or ""), 64)
+            return reported or plan_entry["version"], reported
+        reported = clean_text(str((report.get("server") or {}).get("version") or ""), 64)
+        return plan_entry["version"] or reported, reported
+
     def ok_line(self, plan_entry: dict, report: dict, src: str) -> dict:
-        server_version = clean_text(str((report.get("server") or {}).get("version") or ""), 64)
-        return {
-            "d": self.today, "v": plan_entry["version"] or server_version, "g": report["grade"], "s": report["score"],
+        line = {
+            "d": self.today, "v": self.detected_version(plan_entry, report)[0], "g": report["grade"], "s": report["score"],
             "t": tools_hash(report)[7:15], "m": str(report.get("version")), "src": src, "st": "ok",
         }
+        return line | {"k": "cli"} if is_cli_report(report) else line
 
     def succeed(self, plan_entry: dict, report: dict, snapshot_path: Path) -> None:
         ident = plan_entry["id"]
         previous = self.state(ident)
-        server_version = clean_text(str((report.get("server") or {}).get("version") or ""), 64)
-        detected = plan_entry["version"] or server_version
+        detected, server_version = self.detected_version(plan_entry, report)
         digest = tools_hash(report)
         rules = rules_of(report)
         mcpgrader = str(report.get("version"))
@@ -494,6 +566,8 @@ class Run:
             "last_success": self.today, "failing_since": None,
             "reproduce": reproduce_command(entry, plan_entry, mcpgrader),
         }
+        if is_cli_report(report):
+            state["kind"] = "cli"
         write_json(directory / "state.json", state)
         line = self.ok_line(plan_entry, report, "regrade" if rules_changed and previous else "probe")
         if not (directory / "history.jsonl").is_file():
@@ -538,7 +612,12 @@ class Run:
             "t": (previous.get("tools_hash") or "")[7:15] or None, "m": self.mcpgrader_version,
             "src": "probe", "st": "fail",
         }
+        if self.is_cli(ident):
+            failed_line["k"] = "cli"
         self.note(ident, failed_line)
+        if self.withheld(ident):
+            self.hide(ident)
+            return
         if self.demo:
             if not self.keep_in_grace(ident):
                 self.hide(ident)
@@ -572,6 +651,8 @@ class Run:
             "name": ident, "target": target_of(entry), "grade": None, "score": None, "scores": None,
             "era": None, "migration": None, "toolsCount": None, "tokens": None,
         }
+        if row_kind(entry) == "cli":
+            row["kind"] = "cli"
         row.update(fields)
         return row
 
@@ -582,7 +663,10 @@ class Run:
             return row
         state = self.state(row["name"])
         row["displayName"] = entry["name"]
-        if row.get("grade") is not None and state.get("pinned", {}).get("kind") in {"npm", "pypi"}:
+        if row_kind(entry) == "cli":
+            row["kind"] = "cli"
+            row["target"] = target_of(entry)
+        elif row.get("grade") is not None and state.get("pinned", {}).get("kind") in {"npm", "pypi"}:
             row["target"] = target_of(entry, state["pinned"]["version"])
         # The site shows `vendor` as a name: use the maintainer's display name. The `vendor` field in
         # servers.yaml is only a slug that groups rows of one vendor.
@@ -659,7 +743,7 @@ class Run:
     def write_meta(self, probed: list[dict]) -> None:
         reports = [read_json(self.dir(p["id"]) / "report.json") for p in probed]
         reports = [r for r in reports if isinstance(r, dict)]
-        sample = reports[0] if reports else {}
+        sample = next((r for r in reports if not is_cli_report(r)), reports[0] if reports else {})
         write_json(self.root / "meta.json", {
             "date": self.today, "run": self.args.run_id, "mcpgrader": self.mcpgrader_version,
             "rules": rules_of(sample) if sample else read_json(self.root / "meta.json", {}).get("rules"),
@@ -681,7 +765,8 @@ class Run:
         if a.site_url:
             cmd += ["--site-url", a.site_url]
         if self.demo:
-            cmd += ["--notice", DEMO_NOTICE, "--hide-distribution"]
+            published_cli = any(self.is_cli(ident) for ident in self.published or ())
+            cmd += ["--notice", DEMO_NOTICE_CLI if published_cli else DEMO_NOTICE, "--hide-distribution"]
         for page in sorted((SITE_PAGES_DIR).glob("*.md")):
             cmd += ["--page", f"{page.stem}={page}"]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -705,6 +790,8 @@ class Run:
                 if not isinstance(row, dict) or row.get("name") not in public:
                     problems = True
                 elif row.get("grade") is not None and not is_public_grade(row["grade"], self.minimum):
+                    problems = True
+                elif row.get("kind", "mcp") != row_kind(self.rows.get(row["name"], {})):
                     problems = True
         for folder, suffix in ((site / "servers", ".html"), (site / "og", ".png")):
             for path in folder.iterdir() if folder.is_dir() else []:
@@ -732,6 +819,9 @@ class Run:
                 data = read_json(child / name)
                 if isinstance(data, dict) and data.get("grade") is not None and not is_public_grade(data["grade"], self.minimum):
                     problems = True
+            report = read_json(child / "report.json")
+            if isinstance(report, dict) and child.name in self.rows and report.get("kind", "mcp") != row_kind(self.rows[child.name]):
+                problems = True
             if (child / "history.jsonl").is_file() and self.history_problem(child.name):
                 problems = True
         if problems:
@@ -748,9 +838,14 @@ class Run:
             line = read_json_line(text)
             if isinstance(line, dict) and "pub" in line:
                 return True
+            if isinstance(line, dict) and ("k" in line) != self.is_cli(ident):
+                return True
             if not self.demo:
                 continue
-            if not isinstance(line, dict) or set(line) != set(HISTORY_KEYS) or not isinstance(line["d"], str) or not self.qualifies(line):
+            allowed = CLI_HISTORY_KEYS if self.is_cli(ident) else HISTORY_KEYS
+            if not isinstance(line, dict) or set(line) != set(allowed) or not isinstance(line["d"], str) or not self.qualifies(line):
+                return True
+            if self.is_cli(ident) and line["k"] != "cli":
                 return True
             if private is None:
                 continue
