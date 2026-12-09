@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -19,13 +20,30 @@ DOCKER_RE = re.compile(r"^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$")
 VERSION_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.+!_-]{0,63}$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 BIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-# `env` in servers.yaml: fixed, non-secret settings for a graded stdio server. Only the exact names and
+SHA256_RE = re.compile(r"^[0-9A-Fa-f]{64}$")
+IMAGES_FILE = Path(__file__).resolve().parent / "images.json"
+# Hosts a CLI `release.url` may use besides github.com release downloads (github.com is checked by path
+# in validate.py). Official vendor download hosts only; a new one is added by a reviewed pull request.
+RELEASE_HOSTS = frozenset({"dl.k8s.io", "static.rust-lang.org", "download.docker.com", "get.helm.sh"})
+# `env` in servers.yaml: fixed, non-secret settings for a graded stdio server or a CLI. Only the exact names and
 # values below are allowed. A denylist cannot keep up with variables that change what code runs or where
 # traffic goes (loaders, interpreters, git config, proxies, CA bundles, package indexes), so a new
 # variable is added here by a reviewed pull request, with the reason in a comment.
 ENV_ALLOWED: dict[str, frozenset[str]] = {
     # GitPython raises ImportError at import when no git executable exists; "quiet" only silences that.
     "GIT_PYTHON_REFRESH": frozenset({"quiet"}),
+    # The GitHub CLI checks for a newer release on start, which is a network call and extra output.
+    "GH_NO_UPDATE_NOTIFIER": frozenset({"1"}),
+    # Many CLIs send usage telemetry unless this console-do-not-track convention is set.
+    "DO_NOT_TRACK": frozenset({"1"}),
+    # npm-based CLIs (update-notifier) print an update banner and check the registry unless it is set.
+    "NO_UPDATE_NOTIFIER": frozenset({"1"}),
+    # HashiCorp CLIs (Terraform and others) check for updates and announcements unless it is set.
+    "CHECKPOINT_DISABLE": frozenset({"1"}),
+    # The Docker CLI prints hint lines after commands, which would change the output being graded.
+    "DOCKER_CLI_HINTS": frozenset({"false"}),
+    # deno's startup update check.
+    "DENO_NO_UPDATE_CHECK": frozenset({"1"}),
 }
 
 
@@ -42,6 +60,12 @@ def env_value_problem(name: str, value) -> str | None:
     if not isinstance(value, str) or value not in allowed:
         return f"allowed values: {', '.join(sorted(allowed)) or 'none'}"
     return None
+
+
+def image_keys() -> frozenset[str]:
+    """The keys of scripts/images.json: the digest-pinned images a CLI row may name in `image`."""
+    with open(IMAGES_FILE, encoding="utf-8") as handle:
+        return frozenset(json.load(handle))
 
 
 def load_yaml(path: str | Path):
@@ -82,6 +106,20 @@ def min_public_grade(path: str | Path) -> str:
     if not isinstance(value, str) or value not in tuple(GRADE_LETTERS):
         raise ValueError(f"{path}: min_public_grade must be one of {', '.join(GRADE_LETTERS)}")
     return value
+
+
+def cli_public(path: str | Path) -> bool:
+    """`cli_public` from servers.yaml: whether CLI rows may be published (default false)."""
+    doc = load_yaml(path)
+    value = doc.get("cli_public", False) if isinstance(doc, dict) else False
+    if not isinstance(value, bool):
+        raise ValueError(f"{path}: cli_public must be true or false")
+    return value
+
+
+def row_kind(entry: dict) -> str:
+    """`mcp` or `cli`: what a servers.yaml row is (default `mcp`). Not the launch kind, see `launch_kind`."""
+    return entry.get("kind", "mcp")
 
 
 PUBLIC_SETS = ("demo", "full")

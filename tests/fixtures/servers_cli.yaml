@@ -1,0 +1,78 @@
+# Sample CLI rows, one per launch form, for tests/test_validate.py. Not part of the published list.
+cli_public: false
+servers:
+- id: sample-cli-npm
+  kind: cli
+  name: Sample CLI (npm)
+  maintainer: Test
+  official: false
+  category: test
+  homepage: https://example.invalid/npm
+  launch:
+    npm: sample-cli
+  bin: sample
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    NO_UPDATE_NOTIFIER: "1"
+    DO_NOT_TRACK: "1"
+  popularity:
+    score: 1.0
+    evidence: "fixture"
+- id: sample-cli-pypi
+  kind: cli
+  name: Sample CLI (PyPI)
+  maintainer: Test
+  official: false
+  category: test
+  homepage: https://example.invalid/pypi
+  launch:
+    pypi: sample-cli
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    score: 1.0
+    evidence: "fixture"
+- id: sample-cli-release
+  kind: cli
+  name: Sample CLI (release)
+  maintainer: Test
+  official: false
+  category: test
+  homepage: https://example.invalid/release
+  launch:
+    release:
+      version: "2.50.0"
+      url: https://github.com/example/sample/releases/download/v2.50.0/sample_2.50.0_linux_amd64.tar.gz
+      sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      archive: tar.gz
+      bin_path: sample_2.50.0_linux_amd64/bin/sample
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    GH_NO_UPDATE_NOTIFIER: "1"
+  popularity:
+    score: 1.0
+    evidence: "fixture"
+- id: sample-cli-image
+  kind: cli
+  name: Sample CLI (image)
+  maintainer: Test
+  official: false
+  category: test
+  homepage: https://example.invalid/image
+  launch:
+    image: python
+  args: [python3, -m, pip]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    score: 1.0
+    evidence: "fixture"

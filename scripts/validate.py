@@ -11,6 +11,7 @@ in the job summary. Exits 1 and lists every problem when the file is invalid.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -24,17 +25,23 @@ from common import (
     ID_RE,
     NPM_RE,
     PYPI_RE,
+    RELEASE_HOSTS,
+    SHA256_RE,
+    VERSION_RE,
+    cli_public,
     env_name_problem,
+    image_keys,
     load_servers,
     min_public_grade,
     public_set_config,
+    row_kind,
 )
 
 ENTRY_FIELDS = {
     "id", "name", "vendor", "maintainer", "official", "category", "homepage", "repo",
     "transport", "launch", "args", "auth", "auth_env", "mode", "enabled", "opted_out",
     "paused_reason", "bin", "network", "install_scripts", "anonymous_env", "env", "variants",
-    "popularity",
+    "popularity", "kind",
 }
 REQUIRED = {
     "id", "name", "maintainer", "official", "category", "homepage", "transport",
@@ -49,6 +56,10 @@ TRANSPORTS = {"stdio", "remote"}
 AUTHS = {"none", "api-key", "oauth"}
 MODES = {"graded", "requires-login"}
 LAUNCH_KEYS = {"npm", "pypi", "docker", "url"}
+KINDS = ("mcp", "cli")
+CLI_LAUNCH_KEYS = ("npm", "pypi", "release", "image")
+RELEASE_FIELDS = {"version", "url", "sha256", "archive", "bin_path"}
+RELEASE_ARCHIVES = ("tar.gz", "tar.xz", "zip", "raw")
 
 SECRET_PATTERNS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
@@ -133,6 +144,75 @@ def check_launch(where: str, transport, launch, report: Report) -> str | None:
     return kind
 
 
+def release_url_problem(value) -> str | None:
+    """None when `value` is an https GitHub release download or an allowlisted official host, else the reason."""
+    problem = https_url(value)
+    if problem:
+        return problem
+    parts = urlsplit(value)
+    try:
+        port = parts.port
+    except ValueError:
+        port = -1
+    if port is not None:
+        return "must not name a port"
+    segments = parts.path.split("/")[1:]
+    if any(part in ("", ".", "..") for part in segments):
+        return "must not have empty or dot path segments"
+    if parts.hostname == "github.com":
+        if len(segments) < 6 or segments[2:4] != ["releases", "download"]:
+            return "on github.com must be /<owner>/<repo>/releases/download/<tag>/<file>"
+    elif parts.hostname not in RELEASE_HOSTS:
+        return f"host must be github.com or one of {', '.join(sorted(RELEASE_HOSTS))}"
+    return None
+
+
+def check_release(where: str, release, report: Report) -> None:
+    if not isinstance(release, dict):
+        report.add(where, "launch.release must be a mapping")
+        return
+    for key in sorted(set(release) - RELEASE_FIELDS):
+        report.add(where, f"unknown launch.release field `{key}`")
+    for key in sorted(RELEASE_FIELDS - set(release)):
+        report.add(where, f"launch.release is missing `{key}`")
+    if "version" in release and not (isinstance(release["version"], str) and VERSION_RE.match(release["version"])):
+        report.add(where, "launch.release.version is not a valid version")
+    if "url" in release:
+        problem = release_url_problem(release["url"])
+        if problem:
+            report.add(where, f"launch.release.url {problem}")
+    if "sha256" in release and not (isinstance(release["sha256"], str) and SHA256_RE.match(release["sha256"])):
+        report.add(where, "launch.release.sha256 must be 64 hex characters")
+    if "archive" in release and release["archive"] not in RELEASE_ARCHIVES:
+        report.add(where, f"launch.release.archive must be one of {', '.join(RELEASE_ARCHIVES)}")
+    if "bin_path" in release:
+        path = release["bin_path"]
+        if not (is_str(path, 200) and not any(ord(c) < 32 or c == "\\" for c in path)
+                and not path.startswith("/") and all(part not in ("", ".", "..") for part in path.split("/"))):
+            report.add(where, "launch.release.bin_path must be a relative path with no `..`, no leading `/` and no empty parts")
+
+
+def check_cli_launch(where: str, launch, report: Report) -> str | None:
+    """Check the `launch` of a CLI row. Returns the launch kind."""
+    if not isinstance(launch, dict) or len(launch) != 1:
+        report.add(where, "launch must have exactly one key (npm, pypi, release or image)")
+        return None
+    kind, value = next(iter(launch.items()))
+    if kind not in CLI_LAUNCH_KEYS:
+        report.add(where, f"launch key `{kind}` is not one of npm, pypi, release, image for a CLI")
+    elif kind == "release":
+        check_release(where, value, report)
+    elif not is_str(value, 300):
+        report.add(where, f"launch.{kind} must be a non-empty string")
+    elif kind == "npm" and not NPM_RE.match(value):
+        report.add(where, f"launch.npm `{value}` is not a valid npm package name")
+    elif kind == "pypi" and not PYPI_RE.match(value):
+        report.add(where, f"launch.pypi `{value}` is not a valid PyPI project name")
+    elif kind == "image" and value not in image_keys():
+        report.add(where, f"launch.image `{value}` is not a key in scripts/images.json")
+    return kind
+
+
 def check_args(where: str, args, transport, report: Report) -> None:
     if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
         report.add(where, "args must be a list of strings")
@@ -188,7 +268,11 @@ def check_entry(index: int, entry, report: Report) -> None:
             "last_checked", "last_changed", "detected_version"
         } else ""
         report.add(where, f"unknown field `{key}`{hint}")
-    for key in sorted(REQUIRED - set(entry)):
+    row = row_kind(entry)
+    if "kind" in entry and row not in KINDS:
+        report.add(where, "kind must be mcp or cli")
+    cli = row == "cli"
+    for key in sorted((REQUIRED - {"transport"} if cli else REQUIRED) - set(entry)):
         report.add(where, f"missing required field `{key}`")
 
     if "id" in entry and not (ident and ID_RE.match(ident) and len(ident) <= 60):
@@ -212,12 +296,20 @@ def check_entry(index: int, entry, report: Report) -> None:
         report.add(where, "vendor must be a lowercase slug")
 
     transport = entry.get("transport")
-    if "transport" in entry and transport not in TRANSPORTS:
+    if cli:
+        if "transport" in entry:
+            report.add(where, "a CLI has no transport")
+    elif "transport" in entry and transport not in TRANSPORTS:
         report.add(where, "transport must be stdio or remote")
     auth = entry.get("auth")
     if "auth" in entry and auth not in AUTHS:
         report.add(where, "auth must be none, api-key or oauth")
-    kind = check_launch(where, transport, entry["launch"], report) if "launch" in entry else None
+    if cli and "auth" in entry and auth != "none":
+        report.add(where, "a CLI has auth none")
+    if cli:
+        kind = check_cli_launch(where, entry["launch"], report) if "launch" in entry else None
+    else:
+        kind = check_launch(where, transport, entry["launch"], report) if "launch" in entry else None
     if "args" in entry:
         check_args(where, entry["args"], transport, report)
     check_auth_env(where, entry.get("auth_env"), auth, report)
@@ -229,6 +321,8 @@ def check_entry(index: int, entry, report: Report) -> None:
         report.add(where, "an oauth server cannot be graded: use mode requires-login")
     if auth == "none" and mode == "requires-login":
         report.add(where, "a server with auth none is graded: use mode graded")
+    if cli and "mode" in entry and mode != "graded":
+        report.add(where, "a CLI is graded: use mode graded")
     if kind == "docker" and mode == "graded":
         report.add(where, "a docker server is listed, not run: use mode requires-login")
 
@@ -251,9 +345,17 @@ def check_entry(index: int, entry, report: Report) -> None:
         if kind not in {"npm", "pypi"}:
             report.add(where, "bin only applies to npm and pypi servers")
     for key in ("network", "install_scripts"):
+        if cli:
+            continue
         if entry.get(key) is True and transport != "stdio":
             report.add(where, f"{key} only applies to stdio servers")
-    if "anonymous_env" in entry:
+    if cli:
+        if entry.get("network") is True:
+            report.add(where, "a CLI is graded offline: network cannot be true")
+        for key in ("install_scripts", "anonymous_env", "variants"):
+            if key in entry:
+                report.add(where, f"a CLI has no `{key}`")
+    elif "anonymous_env" in entry:
         names = entry["anonymous_env"]
         if not (isinstance(names, list) and all(isinstance(n, str) and ENV_RE.match(n) for n in names)):
             report.add(where, "anonymous_env must be a list of environment variable names")
@@ -271,8 +373,8 @@ def check_entry(index: int, entry, report: Report) -> None:
                     report.add(where, f"env name `{name}`: {problem}")
                 elif problem := env_value_problem(name, value):
                     report.add(where, f"env `{name}`: {problem}")
-        if transport != "stdio" or mode != "graded":
-            report.add(where, "env only applies to graded stdio servers")
+        if (not cli and transport != "stdio") or mode != "graded":
+            report.add(where, "env only applies to graded stdio servers and CLIs")
 
     popularity = entry.get("popularity")
     if "popularity" in entry:
@@ -288,7 +390,7 @@ def check_entry(index: int, entry, report: Report) -> None:
                 report.add(where, "popularity.evidence must be a non-empty string")
 
     variants = entry.get("variants")
-    if variants is not None:
+    if variants is not None and not cli:
         if not isinstance(variants, list) or not variants:
             report.add(where, "variants must be a non-empty list")
         else:
@@ -320,6 +422,11 @@ def targets(entry: dict):
             yield item["launch"]
 
 
+def target_key(launch: dict) -> tuple:
+    """A hashable form of a launch mapping (release values are mappings themselves)."""
+    return tuple((key, json.dumps(value, sort_keys=True)) for key, value in launch.items())
+
+
 def check_unique(entries: list, report: Report) -> None:
     ids: dict[str, int] = {}
     launches: dict[tuple, str] = {}
@@ -335,7 +442,7 @@ def check_unique(entries: list, report: Report) -> None:
             if not isinstance(launch, dict) or len(launch) != 1:
                 continue
             key = next(iter(launch.items()))
-            if not isinstance(key[1], str):
+            if not isinstance(key[1], str) or key[0] == "image":
                 continue
             key = (key[0], key[1].lower().rstrip("/"))
             if key in launches and launches[key] != entry["id"]:
@@ -355,11 +462,11 @@ def check_against_base(entries: list, base: list, report: Report, summary: list[
         new = head_by_id.get(ident)
         if new is None or new.get("opted_out") is not True or new.get("enabled", True) is not False:
             report.add(ident, "this entry opted out and must stay as enabled: false, opted_out: true")
-        old_targets = {tuple(t.items()) for t in targets(old)}
+        old_targets = {target_key(t) for t in targets(old)}
         for other_id, other in head_by_id.items():
             if other_id == ident or other.get("opted_out") is True:
                 continue
-            if old_targets & {tuple(t.items()) for t in targets(other)}:
+            if old_targets & {target_key(t) for t in targets(other)}:
                 report.add(other_id, f"re-adds the package or URL of opted-out entry `{ident}`")
     for ident, new in head_by_id.items():
         old = base_by_id.get(ident, {})
@@ -386,6 +493,10 @@ def main() -> int:
         min_public_grade(args.file)
     except ValueError as error:
         report.add("min_public_grade", str(error).split(": ", 1)[-1])
+    try:
+        cli_public(args.file)
+    except ValueError as error:
+        report.add("cli_public", str(error).split(": ", 1)[-1])
     try:
         public_set = public_set_config(args.file)
         known = {e.get("id") for e in entries if isinstance(e, dict)}

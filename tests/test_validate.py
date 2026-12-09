@@ -242,6 +242,128 @@ class EnvAllowlistTest(ValidateCase):
             self.stdio(env={"GIT_PYTHON_REFRESH": "quiet"}, mode="requires-login", auth="api-key")])
 
 
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "servers_cli.yaml"
+RELEASE = {
+    "version": "1.2.3",
+    "url": "https://github.com/example/tool/releases/download/v1.2.3/tool.tar.gz",
+    "sha256": "a" * 64,
+    "archive": "tar.gz",
+    "bin_path": "tool/bin/tool",
+}
+
+
+def cli_row(ident="cli-a", **overrides):
+    row = server_row(ident, kind="cli")
+    del row["transport"]
+    row["launch"] = {"npm": "some-cli"}
+    row.update(overrides)
+    return row
+
+
+class CliRowsTest(ValidateCase):
+    def release(self, **overrides):
+        return cli_row(launch={"release": {**RELEASE, **overrides}})
+
+    def test_fixture_with_every_launch_form_is_valid(self):
+        code, out, err, _ = self.run_validate(text=FIXTURE.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0, err)
+        self.assertIn("4 rows", out)
+
+    def test_each_launch_form_is_valid(self):
+        for launch in ({"npm": "some-cli"}, {"pypi": "some-cli"}, {"release": RELEASE}, {"image": "node"}):
+            with self.subTest(launch=launch):
+                self.assert_valid(rows=[cli_row(launch=launch)])
+
+    def test_release_hosts(self):
+        base = "https://github.com/example/tool/releases/download/v1/tool.zip"
+        for url in (base, "https://dl.k8s.io/release/v1.30.0/bin/linux/amd64/kubectl",
+                    "https://static.rust-lang.org/dist/x.tar.xz", "https://get.helm.sh/helm-v3.15.0-linux-amd64.tar.gz", "https://download.docker.com/linux/static/stable/x.tgz"):
+            with self.subTest(url=url):
+                self.assert_valid(rows=[self.release(url=url)])
+        bad = {
+            "launch.release.url host must be github.com or one of": "https://example.com/tool.tar.gz",
+            "launch.release.url must be an https URL": "http://github.com/example/tool/releases/download/v1/tool.zip",
+            "launch.release.url on github.com must be": "https://github.com/example/tool/archive/v1.zip",
+            "launch.release.url must not contain userinfo": "https://user@github.com/example/tool/releases/download/v1/t.zip",
+            "launch.release.url must not name a port": "https://github.com:8443/example/tool/releases/download/v1/t.zip",
+            "launch.release.url must not have empty or dot path segments": "https://github.com/example/tool/releases/download/../t.zip",
+            "launch.release.url host must be": "https://dl.k8s.io.evil.invalid/x",
+        }
+        for expected, url in bad.items():
+            with self.subTest(expected=expected):
+                self.assert_invalid(expected, rows=[self.release(url=url)])
+
+    def test_release_fields(self):
+        cases = {
+            "launch.release.sha256 must be 64 hex characters": self.release(sha256="abc"),
+            "launch.release.version is not a valid version": self.release(version="latest now"),
+            "launch.release.archive must be one of": self.release(archive="rar"),
+            "launch.release.bin_path must be a relative path": self.release(bin_path="../tool"),
+            "launch.release.bin_path must be a relative path ": self.release(bin_path="a/../tool"),
+            "launch.release.bin_path must be a relative path  ": self.release(bin_path="/usr/bin/tool"),
+            "unknown launch.release field `extra`": self.release(extra="x"),
+            "launch.release must be a mapping": cli_row(launch={"release": "https://github.com/a/b"}),
+        }
+        for expected, row in cases.items():
+            with self.subTest(expected=expected):
+                self.assert_invalid(expected.strip(), rows=[row])
+        missing = dict(RELEASE)
+        del missing["sha256"]
+        self.assert_invalid("launch.release is missing `sha256`", rows=[cli_row(launch={"release": missing})])
+
+    def test_image_must_be_a_key_in_images_json(self):
+        self.assert_invalid("launch.image `nope` is not a key in scripts/images.json", rows=[cli_row(launch={"image": "nope"})])
+
+    def test_launch_keys_for_a_cli(self):
+        self.assert_invalid("is not one of npm, pypi, release, image for a CLI", rows=[cli_row(launch={"url": "https://example.invalid/x"})])
+        self.assert_invalid("is not one of npm, pypi, release, image for a CLI", rows=[cli_row(launch={"docker": "x/y:1"})])
+        self.assert_invalid("launch must have exactly one key", rows=[cli_row(launch={"npm": "a-cli", "pypi": "a-cli"})])
+
+    def test_rows_that_a_cli_cannot_have(self):
+        cases = {
+            "a CLI has no transport": cli_row(transport="stdio"),
+            "a CLI is graded offline: network cannot be true": cli_row(network=True),
+            "a CLI has no `install_scripts`": cli_row(install_scripts=False),
+            "a CLI has no `anonymous_env`": cli_row(anonymous_env=["SOME_KEY"]),
+            "a CLI has no `variants`": cli_row(variants=[]),
+            "a CLI has auth none": cli_row(auth="api-key"),
+            "a CLI is graded: use mode graded": cli_row(mode="requires-login", auth="none"),
+            "kind must be mcp or cli": server_row("cli-a", kind="tool"),
+        }
+        for expected, row in cases.items():
+            with self.subTest(expected=expected):
+                self.assert_invalid(expected, rows=[row])
+
+    def test_network_false_and_args_prefix_are_fine(self):
+        self.assert_valid(rows=[cli_row(network=False, args=["python3", "-m", "pip"], launch={"image": "python"})])
+        self.assert_invalid("args[0] has control characters", rows=[cli_row(args=["bad\x07"])])
+
+    def test_env_on_a_cli_uses_the_allowlist(self):
+        quiet = {"GH_NO_UPDATE_NOTIFIER": "1", "DO_NOT_TRACK": "1", "NO_UPDATE_NOTIFIER": "1",
+                 "CHECKPOINT_DISABLE": "1", "DOCKER_CLI_HINTS": "false", "DENO_NO_UPDATE_CHECK": "1"}
+        self.assert_valid(rows=[cli_row(env=quiet)])
+        self.assert_invalid("env `DOCKER_CLI_HINTS`: allowed values: false", rows=[cli_row(env={"DOCKER_CLI_HINTS": "true"})])
+        self.assert_invalid("env name `LD_PRELOAD`", rows=[cli_row(env={"LD_PRELOAD": "x"})])
+
+    def test_ids_are_unique_across_both_kinds(self):
+        self.assert_invalid("duplicate id", rows=[server_row("same-id"), cli_row("same-id")])
+
+    def test_the_same_image_may_back_two_cli_rows(self):
+        self.assert_valid(rows=[cli_row("cli-a", launch={"image": "python"}), cli_row("cli-b", launch={"image": "python"})])
+
+    def test_base_comparison_handles_release_rows(self):
+        rows = [self.release()]
+        code, _, err, _ = self.run_validate(rows=rows, base_rows=rows)
+        self.assertEqual(code, 0, err)
+
+    def test_cli_public_must_be_a_bool(self):
+        self.assert_valid(rows=[server_row("srv-a")], cli_public=True)
+        self.assert_valid(rows=[server_row("srv-a")], cli_public=False)
+        for value in ("yes", 1, None):
+            with self.subTest(value=value):
+                self.assert_invalid("cli_public must be true or false", rows=[server_row("srv-a")], cli_public=value)
+
+
 class TopLevelSettingsTest(ValidateCase):
     rows = [server_row("srv-a"), server_row("srv-b")]
 

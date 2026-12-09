@@ -396,6 +396,8 @@ The leaderboard launches as a demo. Keys in `servers.yaml` (see [schema.md](sche
 
 In demo mode only servers that grade A on today's run are published. Requires-login, paused and failing servers are not published, and a server that was not published before and fails its probe is not published (see [Grace period](#grace-period) for one that was). Submitted snapshots are on hold. No grade below A is published, so the 14-day notice does not apply yet.
 
+CLI grading is being added in phases. Today `servers.yaml` accepts `kind: cli` rows and `validate.py` checks them, but `plan.py` skips them and, while the top-level `cli_public` is `false` (the default), `aggregate.py` never publishes one. Nothing published changes. See [schema.md](schema.md#cli-rows).
+
 #### Grace period
 
 A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most `grace_days` calendar days before today. This keeps one flaky night from emptying the list.
