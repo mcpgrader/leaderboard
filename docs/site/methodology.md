@@ -110,7 +110,7 @@ A grade of F must rest on measured facts. If a grade would be F only because of 
 The leaderboard can also grade command-line tools (CLIs). CLI grading is experimental, and a tool is shown only when it is published.
 
 - **What is run.** Only parser-level invocations: the help forms, a version form, one unknown flag and, for a tool with subcommands, no arguments. Subcommands are read through `help <name>` or `<name> --help`. The tool runs in the same isolated container as a server, with no network, a throwaway home folder and working directory, and no input. It is a pinned version: an npm or PyPI package, a release file whose checksum is checked before it is unpacked, or a pinned container image.
-- **Rubric.** CLIs are graded with the `cli-v0` rubric, which is separate from the MCP rubric and may change.
+- **Rubric.** CLIs are graded with the experimental CLI rubric (`cli-v0`, `cli-v1` and so on), which is separate from the MCP rubric and may change. Each report shows the rubric version it was graded with. Every daily run regrades all listed CLIs with the same mcpgrader version, so the list never mixes rubric versions.
 - **Ranks per kind.** MCP servers and CLIs are ranked separately, never against each other. Each kind has its own top 10 in demo mode, picked with the rank order above.
 - **Token tie-break.** For a CLI the third signal is the size of its root help text (`--help` output) in tokens (o200k) instead of the `tools/list` size.
 

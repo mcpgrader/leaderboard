@@ -84,7 +84,7 @@ Not allowed: `last_checked`, `last_changed`, `detected_version`. They moved to t
 
 ## CLI rows
 
-A row with `kind: cli` describes a command-line tool instead of an MCP server. `plan.py` plans it (with `subject: cli`), the grading job installs it and runs `mcpgrader cli snapshot`, and `aggregate.py` grades the snapshot with the `cli-v0` rubric. While `cli_public` is `false` it is not planned, and never published (see `docs/ops.md`, "CLI grading"). Ids are unique across both kinds.
+A row with `kind: cli` describes a command-line tool instead of an MCP server. `plan.py` plans it (with `subject: cli`), the grading job installs it and runs `mcpgrader cli snapshot`, and `aggregate.py` grades the snapshot with the pinned mcpgrader's CLI rubric (the version is in each report). While `cli_public` is `false` it is not planned, and never published (see `docs/ops.md`, "CLI grading"). Ids are unique across both kinds.
 
 A CLI row has no `transport`, no remote `url` launch, no `anonymous_env`, no `install_scripts`, no `variants`, `auth: none` and `mode: graded` only (no requires-login). CLIs are graded offline, so `network: true` is rejected. `args` is allowed as a fixed prefix (for example `python3 -m pip`) with the same rules as for a server. `env` follows the `ENV_ALLOWED` rules. `launch` has exactly one of:
 
