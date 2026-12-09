@@ -9,6 +9,7 @@ demo_exclude:
   # once a maintainer has read them in full or the vendor has agreed.
   microsoft-learn: "Hosted service; its terms of use have not yet been reviewed for publishing results."
   deepwiki: "Hosted service; its terms of use have not yet been reviewed for publishing results."
+  aws-knowledge: "Hosted service; its terms of use have not yet been reviewed for publishing results."
 cli_public: true
 servers:
 - id: playwright
