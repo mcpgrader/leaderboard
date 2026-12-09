@@ -2126,3 +2126,504 @@ servers:
     github_stars: null
     score: 36.6
     evidence: "GitHub code search for the endpoint host/URL: 716 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as io.github.PagerDuty/pagerduty-mcp"
+- id: gh
+  kind: cli
+  name: "GitHub CLI"
+  maintainer: "GitHub"
+  official: true
+  category: source-control
+  homepage: https://cli.github.com/
+  repo: https://github.com/cli/cli
+  launch:
+    release:
+      version: "2.106.1"
+      url: "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
+      sha256: "1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
+      archive: "tar.gz"
+      bin_path: "gh_2.106.1_linux_amd64/bin/gh"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    GH_NO_UPDATE_NOTIFIER: "1"
+  popularity:
+    github_stars: 47619
+    score: 54.8
+    evidence: "GitHub cli/cli 47,619 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: git
+  kind: cli
+  name: "Git"
+  maintainer: "Git project"
+  official: true
+  category: source-control
+  homepage: https://git-scm.com/
+  repo: https://github.com/git/git
+  launch:
+    image: git
+  args: [git]
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 64678
+    score: 56.1
+    evidence: "GitHub git/git 64,678 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: uv
+  kind: cli
+  name: "uv"
+  maintainer: "Astral"
+  official: true
+  category: dev-tools
+  homepage: https://docs.astral.sh/uv/
+  repo: https://github.com/astral-sh/uv
+  launch:
+    pypi: uv
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 48705399
+    github_stars: 93207
+    score: 134.6
+    evidence: "pypi uv@0.13.13: 48,705,399 downloads last week; GitHub astral-sh/uv 93,207 stars; CLI row, no code-hit count"
+- id: ruff
+  kind: cli
+  name: "Ruff"
+  maintainer: "Astral"
+  official: true
+  category: dev-tools
+  homepage: https://docs.astral.sh/ruff/
+  repo: https://github.com/astral-sh/ruff
+  launch:
+    pypi: ruff
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 51972
+    score: 55.2
+    evidence: "pypi ruff@0.17.6: weekly downloads not collected; GitHub astral-sh/ruff 51,972 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: jq
+  kind: cli
+  name: "jq"
+  maintainer: "jq"
+  official: true
+  category: dev-tools
+  homepage: https://jqlang.org/
+  repo: https://github.com/jqlang/jq
+  launch:
+    release:
+      version: "1.8.2"
+      url: "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64"
+      sha256: "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f"
+      archive: "raw"
+      bin_path: "jq"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 36713
+    score: 53.6
+    evidence: "GitHub jqlang/jq 36,713 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: yq
+  kind: cli
+  name: "yq"
+  maintainer: "Mike Farah"
+  official: true
+  category: dev-tools
+  homepage: https://mikefarah.gitbook.io/yq/
+  repo: https://github.com/mikefarah/yq
+  launch:
+    release:
+      version: "4.54.3"
+      url: "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64"
+      sha256: "129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
+      archive: "raw"
+      bin_path: "yq"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 16500
+    score: 50.2
+    evidence: "GitHub mikefarah/yq 16,500 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: ripgrep
+  kind: cli
+  name: "ripgrep"
+  maintainer: "BurntSushi"
+  official: true
+  category: dev-tools
+  homepage: https://github.com/BurntSushi/ripgrep
+  repo: https://github.com/BurntSushi/ripgrep
+  launch:
+    release:
+      version: "16.0.0"
+      url: "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256: "54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0"
+      archive: "tar.gz"
+      bin_path: "ripgrep-16.0.0-x86_64-unknown-linux-musl/rg"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 70973
+    score: 56.5
+    evidence: "GitHub BurntSushi/ripgrep 70,973 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: fd
+  kind: cli
+  name: "fd"
+  maintainer: "sharkdp"
+  official: true
+  category: dev-tools
+  homepage: https://github.com/sharkdp/fd
+  repo: https://github.com/sharkdp/fd
+  launch:
+    # no upstream checksum; first-seen hash on 2026-12-09
+    release:
+      version: "10.5.2"
+      url: "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz"
+      sha256: "7e2d07fa2b8807642aaec67b7e2972a9fbe4db26fcb340a7372392db42b26694"
+      archive: "tar.gz"
+      bin_path: "fd-v10.5.2-x86_64-unknown-linux-musl/fd"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 45485
+    score: 54.6
+    evidence: "GitHub sharkdp/fd 45,485 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: bat
+  kind: cli
+  name: "bat"
+  maintainer: "sharkdp"
+  official: true
+  category: dev-tools
+  homepage: https://github.com/sharkdp/bat
+  repo: https://github.com/sharkdp/bat
+  launch:
+    # no upstream checksum; first-seen hash on 2026-12-09
+    release:
+      version: "0.27.0"
+      url: "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256: "350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c"
+      archive: "tar.gz"
+      bin_path: "bat-v0.27.0-x86_64-unknown-linux-musl/bat"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 61900
+    score: 55.9
+    evidence: "GitHub sharkdp/bat 61,900 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: eza
+  kind: cli
+  name: "eza"
+  maintainer: "eza-community"
+  official: true
+  category: dev-tools
+  homepage: https://eza.rocks/
+  repo: https://github.com/eza-community/eza
+  launch:
+    # no upstream checksum; first-seen hash on 2026-12-09
+    release:
+      version: "0.23.5"
+      url: "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-musl.tar.gz"
+      sha256: "e06eebab74b73d6b7d51a796a353824b001bea82df077706382e100815d28904"
+      archive: "tar.gz"
+      bin_path: "eza"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 24380
+    score: 51.9
+    evidence: "GitHub eza-community/eza 24,380 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: fzf
+  kind: cli
+  name: "fzf"
+  maintainer: "Junegunn Choi"
+  official: true
+  category: dev-tools
+  homepage: https://github.com/junegunn/fzf
+  repo: https://github.com/junegunn/fzf
+  launch:
+    release:
+      version: "0.75.0"
+      url: "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_amd64.tar.gz"
+      sha256: "0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c"
+      archive: "tar.gz"
+      bin_path: "fzf"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 84989
+    score: 57.3
+    evidence: "GitHub junegunn/fzf 84,989 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: kubectl
+  kind: cli
+  name: "kubectl"
+  maintainer: "Kubernetes"
+  official: true
+  category: cloud-infra
+  homepage: https://kubernetes.io/docs/reference/kubectl/
+  repo: https://github.com/kubernetes/kubernetes
+  launch:
+    release:
+      version: "1.37.4"
+      url: "https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl"
+      sha256: "dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8"
+      archive: "raw"
+      bin_path: "kubectl"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 129009
+    score: 59.1
+    evidence: "GitHub kubernetes/kubernetes 129,009 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: helm
+  kind: cli
+  name: "Helm"
+  maintainer: "Helm"
+  official: true
+  category: cloud-infra
+  homepage: https://helm.sh/
+  repo: https://github.com/helm/helm
+  launch:
+    release:
+      version: "4.3.3"
+      url: "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
+      sha256: "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+      archive: "tar.gz"
+      bin_path: "linux-amd64/helm"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 30731
+    score: 52.9
+    evidence: "GitHub helm/helm 30,731 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: docker
+  kind: cli
+  name: "Docker CLI"
+  maintainer: "Docker"
+  official: true
+  category: cloud-infra
+  homepage: https://docs.docker.com/reference/cli/docker/
+  repo: https://github.com/docker/cli
+  launch:
+    release:
+      version: "29.10.1"
+      url: "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.1.tgz"
+      sha256: "061642059fa7f2ed9b2f04a327a951cff4249585cf04b2661c2a6539197c9962"
+      archive: "tar.gz"
+      bin_path: "docker/docker"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    DOCKER_CLI_HINTS: "false"
+  popularity:
+    github_stars: 6166
+    score: 45.9
+    evidence: "GitHub docker/cli 6,166 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: opentofu
+  kind: cli
+  name: "OpenTofu"
+  maintainer: "OpenTofu"
+  official: true
+  category: cloud-infra
+  homepage: https://opentofu.org/
+  repo: https://github.com/opentofu/opentofu
+  launch:
+    release:
+      version: "1.13.11"
+      url: "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz"
+      sha256: "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44"
+      archive: "tar.gz"
+      bin_path: "tofu"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    CHECKPOINT_DISABLE: "1"
+  popularity:
+    github_stars: 31128
+    score: 52.9
+    evidence: "GitHub opentofu/opentofu 31,128 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: deno
+  kind: cli
+  name: "Deno"
+  maintainer: "Deno"
+  official: true
+  category: dev-tools
+  homepage: https://deno.com/
+  repo: https://github.com/denoland/deno
+  launch:
+    release:
+      version: "2.9.8"
+      url: "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-unknown-linux-gnu.zip"
+      sha256: "e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609"
+      archive: "zip"
+      bin_path: "deno"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    DENO_NO_UPDATE_CHECK: "1"
+  popularity:
+    github_stars: 109168
+    score: 58.4
+    evidence: "GitHub denoland/deno 109,168 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: bun
+  kind: cli
+  name: "Bun"
+  maintainer: "Oven"
+  official: true
+  category: dev-tools
+  homepage: https://bun.sh/
+  repo: https://github.com/oven-sh/bun
+  launch:
+    release:
+      version: "1.4.5"
+      url: "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip"
+      sha256: "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"
+      archive: "zip"
+      bin_path: "bun-linux-x64/bun"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    DO_NOT_TRACK: "1"
+  popularity:
+    github_stars: 97385
+    score: 57.9
+    evidence: "GitHub oven-sh/bun 97,385 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: pnpm
+  kind: cli
+  name: "pnpm"
+  maintainer: "pnpm"
+  official: true
+  category: dev-tools
+  homepage: https://pnpm.io/
+  repo: https://github.com/pnpm/pnpm
+  bin: pnpm
+  launch:
+    npm: pnpm
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  env:
+    NO_UPDATE_NOTIFIER: "1"
+  popularity:
+    npm_weekly: 384055668
+    github_stars: 37239
+    score: 139.6
+    evidence: "npm pnpm@12.28.0: 384,055,668 downloads last week; GitHub pnpm/pnpm 37,239 stars; CLI row, no code-hit count"
+- id: poetry
+  kind: cli
+  name: "Poetry"
+  maintainer: "Poetry"
+  official: true
+  category: dev-tools
+  homepage: https://python-poetry.org/
+  repo: https://github.com/python-poetry/poetry
+  bin: poetry
+  launch:
+    pypi: poetry
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    pypi_weekly: 10527785
+    github_stars: 34308
+    score: 123.6
+    evidence: "pypi poetry@2.5.3: 10,527,785 downloads last week; GitHub python-poetry/poetry 34,308 stars; CLI row, no code-hit count"
+- id: kind
+  kind: cli
+  name: "kind"
+  maintainer: "Kubernetes SIGs"
+  official: true
+  category: cloud-infra
+  homepage: https://kind.sigs.k8s.io/
+  repo: https://github.com/kubernetes-sigs/kind
+  launch:
+    release:
+      version: "0.33.0"
+      url: "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64"
+      sha256: "aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d"
+      archive: "raw"
+      bin_path: "kind"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 15680
+    score: 50.0
+    evidence: "GitHub kubernetes-sigs/kind 15,680 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: k9s
+  kind: cli
+  name: "K9s"
+  maintainer: "K9s"
+  official: true
+  category: cloud-infra
+  homepage: https://k9scli.io/
+  repo: https://github.com/derailed/k9s
+  launch:
+    release:
+      version: "0.60.0"
+      url: "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_amd64.tar.gz"
+      sha256: "5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d"
+      archive: "tar.gz"
+      bin_path: "k9s"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 35265
+    score: 53.5
+    evidence: "GitHub derailed/k9s 35,265 stars; CLI row, no code-hit count; stars and official bonus only"
+- id: starship
+  kind: cli
+  name: "Starship"
+  maintainer: "Starship"
+  official: true
+  category: dev-tools
+  homepage: https://starship.rs/
+  repo: https://github.com/starship/starship
+  launch:
+    release:
+      version: "1.28.0"
+      url: "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-musl.tar.gz"
+      sha256: "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04"
+      archive: "tar.gz"
+      bin_path: "starship"
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    github_stars: 61265
+    score: 55.9
+    evidence: "GitHub starship/starship 61,265 stars; CLI row, no code-hit count; stars and official bonus only"
