@@ -202,7 +202,10 @@ class SiteGoldenTest(unittest.TestCase):
         index = (site / "index.html").read_text(encoding="utf-8")
         self.assertIn('<time datetime="2026-12-09">2d ago</time><span class="sr-only">, last successful check</span>', index)
         page = (site / "servers" / f"{failed}.html").read_text(encoding="utf-8")
-        self.assertIn('Last checked</dt><dd class="mt-0.5"><time datetime="2026-12-09">9 Dec</time>', page)
+        # mcpgrader 0.4.0 and later: the stale marker on "Last checked" and the neutral grace note.
+        self.assertRegex(page, r'Last checked</dt><dd class="mt-0.5"><span class="[^"]*text-warn"[^>]*>.*?<time datetime="2026-12-09">9 Dec</time><span class="sr-only">, last successful check</span>')
+        self.assertIn("The latest check didn&#39;t complete. Showing the last good result from 9 Dec 2026.", page)
+        self.assertIn("The latest check didn&#39;t complete.", index)
         lines = (data / "data" / "servers" / failed / "history.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual([json.loads(line)["d"] for line in lines], ["2026-12-09"])
         self.assertFalse((data / "data" / "servers" / failed / "error.txt").exists())

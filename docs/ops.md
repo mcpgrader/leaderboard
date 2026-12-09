@@ -92,15 +92,15 @@ data/servers/<id>/history.jsonl      one line per run
  "detected_version":"0.0.86","server_version":"0.0.86",
  "pinned":{"npm":"@playwright/mcp","version":"0.0.86","integrity":"sha512-..."},
  "tools_hash":"sha256:...","grade":"B","score":84,
- "mcpgrader":"0.3.3","rules":{"rubric":"..","security":"..","performance":"..","migration":".."},
+ "mcpgrader":"0.4.0","rules":{"rubric":"..","security":"..","performance":"..","migration":".."},
  "last_success":"2026-12-09","failing_since":null,
- "reproduce":"npx -y mcpgrader@0.3.3 -- npx -y @playwright/mcp@0.0.86"}
+ "reproduce":"npx -y mcpgrader@0.4.0 -- npx -y @playwright/mcp@0.0.86"}
 ```
 
 `history.jsonl`, one compact line per run per server (about 150 bytes, so about 6 MB a year for 112 servers):
 
 ```json
-{"d":"2026-12-09","v":"0.0.86","g":"B","s":84,"t":"3f9a1c2e","m":"0.3.3","src":"probe","st":"ok"}
+{"d":"2026-12-09","v":"0.0.86","g":"B","s":84,"t":"3f9a1c2e","m":"0.4.0","src":"probe","st":"ok"}
 ```
 
 `st` is `ok`, `fail`, `skip` or `regrade`. `t` is the first 8 hex characters of `tools_hash`.
@@ -401,7 +401,7 @@ In demo mode only servers that grade A on today's run are published. Requires-lo
 A server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most `grace_days` calendar days before today. This keeps one flaky night from emptying the list.
 
 - The window is anchored on the last good check, not on the first failure. Days with no run count too, several runs on one day count once, and a failing re-run on a day that already succeeded changes nothing. Good on D0 and failing on D1 to D3 stays; the failure on D4 drops it. A date earlier than the last good check gets no grace.
-- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker, and the index row carries the `note` "The latest check didn't complete. Showing the last good result from <D Mon YYYY>." mcpgrader 0.3.3 does not render a `note` on a graded row; 0.3.4 will.
+- The row shows the date of the last good check, so after two days it carries the "Nd ago" stale marker, and the index row carries the `note` "The latest check didn't complete. Showing the last good result from <D Mon YYYY>." mcpgrader 0.4.0 does not render a `note` on a graded row; 0.3.4 will.
 - Nothing is added to its public `history.jsonl` on those days. It keeps its rank by its last good report and counts toward `demo_max`, so better servers that graded today can push it out.
 - Once it drops, its directory is deleted. A successful check starts the window again.
 - A regrade below `demo_min_grade` (a new check or a rule change), `demo_exclude`, pausing or opting out drops it at once. A server that was never published gets no grace.
