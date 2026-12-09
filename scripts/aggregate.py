@@ -174,7 +174,7 @@ def tools_hash(report: dict) -> str:
 
 def rules_of(report: dict) -> dict:
     if is_cli_report(report):
-        return {"rubric": report.get("rubric") or "cli-v0"}
+        return {"rubric": report.get("rubric") or "cli"}
     return {
         "rubric": report.get("rubric"), "security": report.get("securityRules"),
         "performance": report.get("performanceRules"), "migration": report.get("migrationRules"),
