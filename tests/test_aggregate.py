@@ -566,6 +566,76 @@ class SiteRefusalTest(AggregateCase):
         self.assertFalse((self.site / "old.html").exists())
 
 
+class CliWithheldTest(unittest.TestCase):
+    """While `cli_public` is false, a servers.yaml row with `kind: cli` is never published (defence in depth)."""
+
+    def build(self, demo: bool, cli_public: bool = False):
+        root = Path(tempfile.mkdtemp(dir=self.root))
+        cli = server_row("cli-a", kind="cli", launch={"npm": "some-cli"})
+        del cli["transport"]
+        top = {"cli_public": cli_public, **({"public_set": "demo"} if demo else {})}
+        servers = root / "servers.yaml"
+        servers.write_text(dump_servers([server_row("srv-a"), cli], **top), encoding="utf-8")
+        plan = root / "plan.json"
+        plan.write_text(json.dumps({"entries": [], "unresolved": []}), encoding="utf-8")
+        args = argparse.Namespace(servers=str(servers), plan=str(plan), data=str(root / "data"), mcpgrader=str(support.STUB),
+                                  site=str(root / "site"), date="2026-12-09", artifacts=str(root / "a"), run_id="t")
+        run = aggregate.Run(args)
+        self.addCleanup(shutil.rmtree, run.work, True)
+        for ident in ("srv-a", "cli-a"):
+            for name, content in (("state.json", {"grade": "A", "status": "graded", "last_checked": "2026-12-09"}),
+                                  ("report.json", {"grade": "A"}), ("snapshot.json", {})):
+                path = run.servers / ident / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(content), encoding="utf-8")
+        return run
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_a_cli_row_is_not_in_the_published_set_or_the_stored_data(self):
+        for demo in (False, True):
+            with self.subTest(demo=demo):
+                run = self.build(demo)
+                run.hide_unpublished()
+                self.assertFalse((run.servers / "cli-a").exists())
+                self.assertTrue((run.servers / "srv-a").is_dir())
+                self.assertFalse(run.gradable("cli-a"))
+                if demo:
+                    self.assertEqual(run.published, {"srv-a"})
+
+    def test_cli_rows_are_published_once_cli_public_is_true(self):
+        run = self.build(demo=False, cli_public=True)
+        run.hide_unpublished()
+        self.assertTrue((run.servers / "cli-a").is_dir())
+        self.assertTrue(run.gradable("cli-a"))
+
+    def test_the_guard_fails_on_a_stored_cli_row(self):
+        for demo in (False, True):
+            with self.subTest(demo=demo):
+                run = self.build(demo)
+                if demo:
+                    run.published = {"srv-a", "cli-a"}
+                index = [{"name": "srv-a", "grade": "A"}, {"name": "cli-a", "grade": "A"}]
+                for path in (run.servers / "index.json", Path(run.args.site) / "data" / "index.json"):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(json.dumps([index[0]]), encoding="utf-8")
+                (run.root / "meta.json").write_text("{}", encoding="utf-8")
+                with self.assertRaises(SystemExit):
+                    run.guard(index)
+
+    def test_the_guard_accepts_the_same_layout_when_cli_public_is_true(self):
+        run = self.build(demo=False, cli_public=True)
+        index = [{"name": "srv-a", "grade": "A"}, {"name": "cli-a", "grade": "A"}]
+        for path in (run.servers / "index.json", Path(run.args.site) / "data" / "index.json"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(index), encoding="utf-8")
+        (run.root / "meta.json").write_text("{}", encoding="utf-8")
+        run.guard(index)
+
+
 class GuardTest(unittest.TestCase):
     """aggregate.Run.guard, called directly on hand-built directories."""
 

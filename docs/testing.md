@@ -48,6 +48,9 @@ Other checks CI runs and the suite does not: `python3 scripts/validate.py server
 | `servers.yaml` schema: required and unknown fields, enums, launch and transport, auth and mode rules, opted-out and paused rules, secrets, variants, popularity, duplicate ids and launch targets | `tests/test_validate.py` (`EntrySchemaTest`, `FieldRulesTest`) |
 | Top-level settings: `min_public_grade`, `public_set`, `demo_max`, `demo_min_grade`, `grace_days`, `demo_exclude` | `TopLevelSettingsTest` |
 | `env` allowlist (`ENV_ALLOWED`) | `EnvAllowlistTest` |
+| CLI rows (`kind: cli`): each launch form, release url host and pins, `image` keys, fields a CLI cannot have, `env`, ids unique across kinds, `cli_public`; sample rows in `tests/fixtures/servers_cli.yaml` | `CliRowsTest` |
+| `plan.py` skips CLI rows | `SelectionTest.test_cli_rows_are_not_planned_even_when_named` |
+| `aggregate.py` never publishes a CLI row while `cli_public` is false | `CliWithheldTest` in `tests/test_aggregate.py` |
 | `--base`: opt-out cannot be undone, `network`, `install_scripts` and `env` diffs in stdout and the job summary | `BaseComparisonTest` |
 | The repository's own `servers.yaml` is valid | `RepositoryFileTest` |
 | `plan.py` selection: `--ids`, paused, opted-out, requires-login, docker, `demo_exclude` in demo only, `--changed-from`, `--max-changed` | `tests/test_plan.py` (`SelectionTest`, `ChangedFromTest`), `tests/test_demo_set.py` |

@@ -52,7 +52,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from common import ID_RE, REPO_URL, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade, public_set_config
+from common import (
+    ID_RE, REPO_URL, cli_public, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade,
+    public_set_config, row_kind,
+)
 
 ALLOWED_FILES = {"snapshot.json", "report.json", "report.md", "error.txt", "index.json"}
 MAX_FILE = 5 * 1024 * 1024
@@ -236,6 +239,7 @@ class Run:
         self.demo_max = config["max"]
         self.demo_exclude = set(config["exclude"])
         self.grace_days = config["grace_days"]
+        self.cli_public = cli_public(args.servers)
         self.grace: set[str] = set()
         self.minimum = config["min_grade"] if self.demo else min_public_grade(args.servers)
         self.published: set[str] | None = None
@@ -287,6 +291,11 @@ class Run:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"".join(raw + b"\n" for raw in other)
                          + "".join(dump_line(lines[d]) + "\n" for d in sorted(lines)).encode("utf-8"))
+
+    def withheld(self, ident: str) -> bool:
+        """True for a CLI row while `cli_public` is false: it is never published."""
+        entry = self.rows.get(ident)
+        return entry is not None and row_kind(entry) == "cli" and not self.cli_public
 
     def is_published(self, ident: str) -> bool:
         if self.published is not None:
@@ -358,7 +367,7 @@ class Run:
             if not child.is_dir() or entry is None or not is_enabled(entry) or entry.get("mode") != "graded":
                 continue
             state = self.state(child.name)
-            if child.name in self.demo_exclude or state.get("status") != "graded":
+            if child.name in self.demo_exclude or self.withheld(child.name) or state.get("status") != "graded":
                 continue
             if state.get("last_checked") != self.today and child.name not in self.grace:
                 continue
@@ -382,6 +391,9 @@ class Run:
             self.published = self.demo_set()
         for child in sorted(self.servers.iterdir()) if self.servers.is_dir() else []:
             if not child.is_dir():
+                continue
+            if self.withheld(child.name):
+                self.hide(child.name)
                 continue
             if self.published is not None:
                 if child.name not in self.published:
@@ -410,7 +422,7 @@ class Run:
     def gradable(self, ident) -> bool:
         """Only ids that servers.yaml lists as enabled and graded are taken from the plan."""
         entry = self.rows.get(ident) if isinstance(ident, str) and ID_RE.match(ident) else None
-        return entry is not None and is_enabled(entry) and entry.get("mode") == "graded"
+        return entry is not None and is_enabled(entry) and entry.get("mode") == "graded" and not self.withheld(ident)
 
     def process(self, plan_entry: dict) -> None:
         ident = plan_entry["id"]
@@ -684,6 +696,7 @@ class Run:
                     public.add(name)
             elif self.rows.get(name, {}).get("mode") == "requires-login" or self.public_state(name):
                 public.add(name)
+        public = {ident for ident in public if not self.withheld(ident)}
         site = Path(self.args.site)
         problems = False
         for base in (self.servers / "index.json", site / "data" / "index.json"):

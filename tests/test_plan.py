@@ -124,6 +124,14 @@ class SelectionTest(PlanCase):
         self.assertEqual(self.planned(rows, "--ids", "srv-paused,srv-out,srv-login,srv-ok"), ["srv-ok"],
                          "naming a server in --ids must not override its state")
 
+    def test_cli_rows_are_not_planned_even_when_named(self):
+        cli = server_row("cli-a", kind="cli", launch={"npm": "some-cli"})
+        del cli["transport"]
+        rows = [server_row("srv-a"), cli]
+        self.assertEqual(self.planned(rows), ["srv-a"])
+        self.assertEqual(self.planned(rows, "--ids", "cli-a,srv-a"), ["srv-a"])
+        self.assertEqual(self.registry.requested, [], "a CLI row must not be probed or pinned")
+
     def test_docker_launch_is_not_planned(self):
         rows = [server_row("srv-docker", "requires-login", transport="stdio", launch={"docker": "example/img:1"}, auth="api-key"),
                 server_row("srv-docker-graded", transport="stdio", launch={"docker": "example/img:2"}, auth="api-key")]

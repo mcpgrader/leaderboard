@@ -5,7 +5,7 @@
     python3 scripts/plan.py --ids ref-time,ref-memory --out plan.json
     python3 scripts/plan.py --ids ref-time --changed-from base.yaml --max-changed 5 --out plan.json
 
-Only entries with `enabled: true`, `mode: graded` and an npm, PyPI or URL launch are
+Rows with `kind: cli` are skipped for now. Only entries with `enabled: true`, `mode: graded` and an npm, PyPI or URL launch are
 planned. npm and PyPI versions are resolved from the registries now, so every probe of
 a run uses the same version. In `public_set: demo` mode the ids in `demo_exclude` are never planned,
 so they are never probed. plan.json has `entries` (the matrix) and `unresolved`
@@ -31,6 +31,7 @@ from common import (
     launch_kind,
     load_servers,
     public_set_config,
+    row_kind,
 )
 
 MAX_RESPONSE = 8 * 1024 * 1024
@@ -138,6 +139,9 @@ def main() -> int:
             continue
         seen.add(ident)
         entry = by_id[ident]
+        # CLI rows are not planned or probed yet; a later phase adds CLI planning.
+        if row_kind(entry) == "cli":
+            continue
         if ident in skipped or not is_enabled(entry) or entry.get("mode") != "graded" or launch_kind(entry) == "docker":
             continue
         try:

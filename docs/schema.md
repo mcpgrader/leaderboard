@@ -41,6 +41,7 @@ servers:
 | `demo_max` | no, default `10` | Most servers published in `demo` mode (a whole number, at least 1) |
 | `demo_min_grade` | no, default `A` | Lowest grade letter that is published in `demo` mode |
 | `grace_days` | no, default `0` (`servers.yaml` sets `3`) | Whole number from 0 to 14. In `demo` mode, a server that is already published and whose probe fails (install error, timeout, start failure, or an unresolvable version) stays published with its last good grade while its last good check is at most this many calendar days before today (days with no run count). Its row shows the date of the last good check, and nothing is added to its `history.jsonl`. Past that it is dropped and its directory deleted. A successful check starts the window again. A regrade below `demo_min_grade` drops it at once, and a server that is not already published never gets grace. `0` means no grace |
+| `cli_public` | no, default `false` | `true` or `false`. While `false`, a row with `kind: cli` is never published: `aggregate.py` withholds it from the published set and its guard fails if one is stored. No CLI rows are planned or graded yet (see "CLI rows") |
 | `demo_exclude` | no, default none | Mapping of server id to a reason. An excluded server is never published in `demo` mode. The reasons are public |
 
 The `data` branch holds only the public days of a server. The full per-day history of every graded server, including days outside the set, is kept in a private repository and is not part of this schema (see `docs/ops.md`, "Private history").
@@ -59,7 +60,8 @@ Grade artifacts hold the snapshot of every planned server until the `cleanup` jo
 | `category` | yes | Lowercase slug, for example `database` |
 | `homepage` | yes | https link |
 | `repo` | no | https link or `null` |
-| `transport` | yes | `stdio` or `remote` |
+| `kind` | no, default `mcp` | `mcp` or `cli`. What the row is (see "CLI rows"). Not the launch kind that `plan.json` calls `kind` (`npm`, `pypi`, `remote`) |
+| `transport` | yes for `mcp`, not allowed for `cli` | `stdio` or `remote` |
 | `launch` | yes | Exactly one key: `npm`, `pypi`, `docker` or `url`. A remote uses `url` (https, no userinfo, no query string). A stdio server uses `npm`, `pypi` or `docker` |
 | `args` | yes | Command line arguments for a stdio server, strings. Empty for a remote |
 | `auth` | yes | `none`, `api-key` or `oauth`: what listing the tools needs |
@@ -71,7 +73,7 @@ Grade artifacts hold the snapshot of every planned server until the `cleanup` jo
 | `bin` | no | Executable name when the package has several, or it differs from the package name |
 | `network` | no, default `false` | `true` lets a stdio server reach the network while it is graded. Reviewed per entry |
 | `install_scripts` | no, default `false` | `true` allows npm install scripts and PyPI source builds. Reviewed per entry |
-| `env` | no | Fixed, non-secret settings for a graded stdio server, a mapping of name to value. Only the exact names and values listed in `ENV_ALLOWED` in `scripts/common.py` are accepted (today `GIT_PYTHON_REFRESH: quiet`). A new variable is added there by a reviewed pull request, with a reason |
+| `env` | no | Fixed, non-secret settings for a graded stdio server or a CLI, a mapping of name to value. Only the exact names and values listed in `ENV_ALLOWED` in `scripts/common.py` are accepted (today `GIT_PYTHON_REFRESH: quiet`, and the CLI-quieting `GH_NO_UPDATE_NOTIFIER`, `DO_NOT_TRACK`, `NO_UPDATE_NOTIFIER`, `CHECKPOINT_DISABLE`, `DOCKER_CLI_HINTS`, `DENO_NO_UPDATE_CHECK`). A new variable is added there by a reviewed pull request, with a reason |
 | `anonymous_env` | no | Names of variables set to the placeholder `mcpgrader-no-credentials` for a graded `api-key` server that refuses to start without them |
 | `variants` | no | Other ways to run the same product, see below |
 | `popularity` | yes | How the entry was selected and ranked, see `SOURCES.md` |
@@ -79,6 +81,23 @@ Grade artifacts hold the snapshot of every planned server until the `cleanup` jo
 Not allowed: `last_checked`, `last_changed`, `detected_version`. They moved to the `data` branch.
 
 `popularity` holds `score` (number) and `evidence` (text), and optionally `npm_weekly`, `pypi_weekly`, `github_stars` and `registry`.
+
+## CLI rows
+
+A row with `kind: cli` describes a command-line tool instead of an MCP server. CLI grading is being added in phases: today a CLI row is validated only. `plan.py` skips it, and while `cli_public` is `false` it is never published. Ids are unique across both kinds.
+
+A CLI row has no `transport`, no remote `url` launch, no `anonymous_env`, no `install_scripts`, no `variants`, `auth: none` and `mode: graded` only (no requires-login). CLIs are graded offline, so `network: true` is rejected. `args` is allowed as a fixed prefix (for example `python3 -m pip`) with the same rules as for a server. `env` follows the `ENV_ALLOWED` rules. `launch` has exactly one of:
+
+| Key | Meaning |
+|---|---|
+| `npm: <package>` | As for a server. `bin` is optional |
+| `pypi: <package>` | As for a server. `bin` is optional |
+| `release` | A pinned download: `version` (matches the version pattern), `url`, `sha256` (64 hex characters), `archive` (`tar.gz`, `tar.xz`, `zip` or `raw`) and `bin_path` (a relative path inside the archive: no `..`, no leading `/`) |
+| `image: <key>` | A key in `scripts/images.json` (digest-pinned images) |
+
+A release `url` must be https, without userinfo, port, query string or fragment, and either `github.com/<owner>/<repo>/releases/download/...` or a host in `RELEASE_HOSTS` in `scripts/common.py` (`dl.k8s.io`, `static.rust-lang.org`, `download.docker.com`, `get.helm.sh`). A new host is added there by a reviewed pull request.
+
+Release pin policy: the `version` and `sha256` are written in the file and change only through a reviewed pull request. "Latest" is never resolved at run time.
 
 ## mode
 
@@ -106,6 +125,7 @@ Servers of one vendor that are different software with different tools (the four
 - `opted_out` implies `enabled: false`. With `--base`, an opted-out entry cannot be removed, and its package or URL cannot be re-added under another id.
 - No value that looks like a secret: token prefixes, private keys, `Bearer` values, URLs with a user name or password, long token-like strings in `launch` or `args`.
 - `env` names and values follow the rules above, and `env` only applies to graded stdio servers.
+- `cli_public`, when present, is `true` or `false`. A `kind: cli` row follows the CLI rules above: release url, `sha256`, `version`, `bin_path`, `image` key, and none of the fields a CLI cannot have.
 - With `--base`, changes to `network`, `install_scripts` and `env` are listed in the job summary for review.
 
 ```bash
