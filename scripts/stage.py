@@ -147,8 +147,8 @@ def npm_bin(entry: dict, host_pkg: Path) -> tuple[str, str]:
     return name, f"node_modules/{package}/{target.relative_to((root / package).resolve()).as_posix()}"
 
 
-def py_entry_point(entry: dict, host_pkg: Path) -> tuple[str, str, str]:
-    """(script name, module, attribute) of the package's console script."""
+def py_dist_info(entry: dict, host_pkg: Path) -> Path:
+    """The installed package's .dist-info directory, after checking it holds the pinned version."""
     wanted = re.sub(r"[-_.]+", "_", entry["package"]).lower()
     dist_infos = [
         d for d in host_pkg.glob("*.dist-info")
@@ -160,6 +160,28 @@ def py_entry_point(entry: dict, host_pkg: Path) -> tuple[str, str, str]:
     match = re.search(r"^Version:\s*(\S+)", metadata, re.M)
     if not match or match.group(1) != entry["version"]:
         raise StageError("the installed version is not the pinned version")
+    return dist_infos[0]
+
+
+def py_data_script(entry: dict, host_pkg: Path, name: str) -> bool:
+    """Whether the pinned package itself installed `bin/<name>` as a wheel data script (uv and ruff ship their
+    binary this way, with no console script). The file must be listed in the package's RECORD."""
+    dist_info = py_dist_info(entry, host_pkg)
+    try:
+        record = (dist_info / "RECORD").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    listed = {line.split(",", 1)[0] for line in record.splitlines()}
+    target = host_pkg / "bin" / name
+    # RECORD paths are relative to site-packages, so a data script reads `../../bin/<name>`; `pip --target` puts it
+    # in `<target>/bin/<name>`.
+    recorded = f"bin/{name}" in listed or f"../../bin/{name}" in listed
+    return recorded and target.is_file() and not target.is_symlink()
+
+
+def py_entry_point(entry: dict, host_pkg: Path) -> tuple[str, str, str]:
+    """(script name, module, attribute) of the package's console script."""
+    dist_infos = [py_dist_info(entry, host_pkg)]
     parser = configparser.RawConfigParser(delimiters=("=",), strict=False)
     parser.optionxform = str
     try:
@@ -203,7 +225,9 @@ def cli_launch(entry: dict, host_pkg: Path, runtime_pkg: str) -> dict:
         if not os.path.lexists(host_pkg / "node_modules" / ".bin" / name):
             raise StageError("the installed package has no executable in node_modules/.bin")
     elif kind == "pypi":
-        py_entry_point(dict(entry, bin=name), host_pkg)
+        # A console script, or a binary the wheel installs as a data script (uv, ruff).
+        if not py_data_script(entry, host_pkg, name):
+            py_entry_point(dict(entry, bin=name), host_pkg)
         if not (host_pkg / "bin" / name).is_file():
             raise StageError("the installed package has no executable in bin")
         env["PYTHONPATH"] = runtime_pkg
