@@ -43,6 +43,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import re
 import math
 import os
 import shlex
@@ -239,6 +240,20 @@ def _number(value, default: float) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value:
         return default
     return float(value)
+
+
+VERSION_IN_TEXT_RE = re.compile(r"\bv?(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.]+)?)")
+
+
+DEFAULT_TITLE = "MCP server leaderboard"
+DEFAULT_TITLE_CLI = "MCP server and CLI leaderboard"
+
+
+def version_in(text: str) -> str:
+    """The first version number in a tool's `--version` text, without escapes or prose; empty when there is none."""
+    text = re.sub(r"\\x1b\[[0-9;]*m|\x1b\[[0-9;]*m", "", text)
+    match = VERSION_IN_TEXT_RE.search(text)
+    return match.group(1)[:64] if match else ""
 
 
 def rank_key(report: dict) -> tuple:
@@ -513,10 +528,11 @@ class Run:
 
     def detected_version(self, plan_entry: dict, report: dict) -> tuple[str, str]:
         """(detected version, the version the tool reports). An MCP server: the pinned version, else `serverInfo.version`.
-        A CLI: `cli.version` (null when unknown), else the pinned version, else empty."""
+        A CLI: the pinned version, else the first version number in what `--version` printed (`cli.version`, which is
+        free text such as "yq (https://...) version v4.54.3"), else empty."""
         if is_cli_report(report):
             reported = clean_text(str((report.get("cli") or {}).get("version") or ""), 64)
-            return reported or plan_entry["version"], reported
+            return plan_entry["version"] or version_in(reported), reported
         reported = clean_text(str((report.get("server") or {}).get("version") or ""), 64)
         return plan_entry["version"] or reported, reported
 
@@ -754,8 +770,11 @@ class Run:
         a = self.args
         self.check_site_path()
         shutil.rmtree(a.site, ignore_errors=True)
+        title = a.title
+        if self.demo and title == DEFAULT_TITLE and any(self.is_cli(ident) for ident in self.published or ()):
+            title = DEFAULT_TITLE_CLI
         cmd = [a.mcpgrader, "--no-interactive", "site", str(self.servers), "--out", a.site,
-               "--title", a.title, "--date", self.today]
+               "--title", title, "--date", self.today]
         if a.base_url:
             cmd += ["--base-url", a.base_url]
         if a.issues_url:
@@ -937,7 +956,7 @@ def main() -> int:
     parser.add_argument("--site", required=True)
     parser.add_argument("--date", default=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"))
     parser.add_argument("--run-id", default="local")
-    parser.add_argument("--title", default="MCP server leaderboard")
+    parser.add_argument("--title", default=DEFAULT_TITLE)
     parser.add_argument("--base-url", default="")
     parser.add_argument("--issues-url", default=f"{REPO_URL}/issues/new")
     # Off by default: with --policy-url, mcpgrader's built-in cards promise a 7-day reply, while this
