@@ -140,6 +140,13 @@ class DemoSetTest(unittest.TestCase):
         args = json.loads((self.site / "stub-args.json").read_text(encoding="utf-8"))
         self.assertTrue(args["hide_distribution"])
 
+    def test_card_date_is_the_run_date(self):
+        self.configure(["srv-a"])
+        self.grade("srv-a", "A", 95)
+        self.aggregate(date="2026-12-09")
+        args = json.loads((self.site / "stub-args.json").read_text(encoding="utf-8"))
+        self.assertEqual(args["card_date"], "2026-12-09")
+
     def test_a_server_that_regrades_to_b_disappears(self):
         self.configure(["srv-a", "srv-b"])
         self.grade("srv-a", "A", 90)

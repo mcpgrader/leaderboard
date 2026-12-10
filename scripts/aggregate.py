@@ -788,7 +788,10 @@ class Run:
             cmd += ["--notice", DEMO_NOTICE_CLI if published_cli else DEMO_NOTICE, "--hide-distribution"]
         for page in sorted((SITE_PAGES_DIR).glob("*.md")):
             cmd += ["--page", f"{page.stem}={page}"]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Social cards (og/<id>.png, mcpgrader 0.4.5 and later) carry a date. Pin it to the run date, like `--date`,
+        # so the same inputs draw the same images.
+        env = dict(os.environ, MCPGRADER_CARD_DATE=self.today)
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
 
     def guard(self, index: list[dict]) -> None:
         """Fail unless everything published or committed belongs to a server with stored public evidence. Prints no id."""
