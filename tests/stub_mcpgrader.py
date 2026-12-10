@@ -85,6 +85,6 @@ elif args[:1] == ["site"]:
     write(out / "data" / "index.json", json.dumps(rows))
     notice = args[args.index("--notice") + 1] if "--notice" in args else None
     pages = [args[i + 1] for i, a in enumerate(args) if a == "--page"]
-    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages, "argv": args, "hide_distribution": "--hide-distribution" in args}))
+    write(out / "stub-args.json", json.dumps({"notice": notice, "pages": pages, "argv": args, "hide_distribution": "--hide-distribution" in args, "card_date": os.environ.get("MCPGRADER_CARD_DATE")}))
 else:
     sys.exit(1)
