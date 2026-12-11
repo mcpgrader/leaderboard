@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "fzf"
+    ]
+  },
+  "cli": {
+    "name": "fzf",
+    "version": "0.75.0 (c7bf2b8e)"
+  },
+  "grade": "A",
+  "score": 97,
+  "scoreExact": 97.2,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 86
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 2850,
+      "cl100k_base": 2842,
+      "claude_est": 3126
+    },
+    "helpTreeTokens": {
+      "o200k_base": 2850,
+      "cl100k_base": 2842,
+      "claude_est": 3126
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 1,
+    "commandsDiscovered": 0,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "fzf",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI301",
+      "severity": "info",
+      "category": "performance",
+      "tool": "fzf",
+      "message": "Root help is 2,850 tokens (o200k), which an agent pays every time it reads it",
+      "fix": "Keep root help short: list commands with one-line descriptions and move detail into per-command help.",
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "fzf",
+      "message": "Help tree: 2,850 tokens (o200k) across 1 commands probed. Most expensive: fzf (2,850)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI401",
+      "severity": "info",
+      "category": "quality",
+      "tool": "fzf",
+      "message": "No JSON output option found in the probed help (`--json`, `--format json`, `--output json`)",
+      "fix": "Offer `--json` (or `--format json`) so agents can read results without scraping text.",
+      "specUrl": "https://clig.dev/#output",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "fzf",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "fzf is an interactive filter program for any kind of list.",
+      "tokens": 2850,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

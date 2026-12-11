@@ -1,0 +1,73 @@
+{
+  "command": [
+    "poetry"
+  ],
+  "commands": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "--help"
+          ],
+          "durationMs": 857,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "\nDescription:\n  Lists commands.\n\nUsage:\n  list [options] [--] [<namespace>]\n\nArguments:\n  namespace                  The namespace name\n\nOptions:\n  -h, --help                 Display help for the given command. When no command is given display help for the list command.\n  -q, --quiet                Do not output any message.\n  -V, --version              Display this application version.\n      --ansi                 Force ANSI output.\n      --no-ansi              Disable ANSI output.\n  -n, --no-interaction       Do not ask any interactive question.\n      --no-plugins           Disables plugins.\n      --no-cache             Disables the use of Poetry's caches (cached package metadata and dist files from configured package sources) for the duration of the command, forcing Poetry to behave as if it had a cold cache. This does not delete the caches; use `poetry cache clear` to remove cached data.\n  -P, --project=PROJECT      Specify another path as the project root. All command-line arguments will be resolved relative to the current working directory.\n  -C, --directory=DIRECTORY  The working directory for the Poetry command (defaults to the current working directory). All command-line arguments will be resolved relative to the given directory.\n  -v|vv|vvv, --verbose       Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug.\n\nHelp:\n  The list command lists all commands:\n  \n    poetry list\n  \n  You can also display the commands for a specific namespace:\n  \n    poetry list test\n  \n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": []
+    }
+  ],
+  "errors": [],
+  "kind": "cli",
+  "mcpgraderVersion": "0.4.8",
+  "name": "poetry",
+  "noArgs": null,
+  "notes": [],
+  "rootHelp": [
+    {
+      "args": [
+        "--help"
+      ],
+      "durationMs": 857,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "\nDescription:\n  Lists commands.\n\nUsage:\n  list [options] [--] [<namespace>]\n\nArguments:\n  namespace                  The namespace name\n\nOptions:\n  -h, --help                 Display help for the given command. When no command is given display help for the list command.\n  -q, --quiet                Do not output any message.\n  -V, --version              Display this application version.\n      --ansi                 Force ANSI output.\n      --no-ansi              Disable ANSI output.\n  -n, --no-interaction       Do not ask any interactive question.\n      --no-plugins           Disables plugins.\n      --no-cache             Disables the use of Poetry's caches (cached package metadata and dist files from configured package sources) for the duration of the command, forcing Poetry to behave as if it had a cold cache. This does not delete the caches; use `poetry cache clear` to remove cached data.\n  -P, --project=PROJECT      Specify another path as the project root. All command-line arguments will be resolved relative to the current working directory.\n  -C, --directory=DIRECTORY  The working directory for the Poetry command (defaults to the current working directory). All command-line arguments will be resolved relative to the given directory.\n  -v|vv|vvv, --verbose       Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug.\n\nHelp:\n  The list command lists all commands:\n  \n    poetry list\n  \n  You can also display the commands for a specific namespace:\n  \n    poetry list test\n  \n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ],
+  "rootHelpMs": 846,
+  "snapshotVersion": "1",
+  "truncated": false,
+  "unknownFlag": {
+    "args": [
+      "--mcpgrader-probe-unknown-flag"
+    ],
+    "durationMs": 868,
+    "exitCode": 1,
+    "stderr": "\nThe option \"--mcpgrader-probe-unknown-flag\" does not exist\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "version": [
+    {
+      "args": [
+        "--version"
+      ],
+      "durationMs": 857,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "Poetry (version 2.5.3)\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ]
+}

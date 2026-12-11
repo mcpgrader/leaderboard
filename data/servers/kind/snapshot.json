@@ -1,0 +1,464 @@
+{
+  "command": [
+    "kind"
+  ],
+  "commands": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "kind creates and manages local Kubernetes clusters using Docker container 'nodes'\n\nUsage:\n  kind [command]\n\nAvailable Commands:\n  build       Build one of [node-image]\n  completion  Output shell completion code for the specified shell (bash, zsh or fish)\n  create      Creates one of [cluster]\n  delete      Deletes one of [cluster]\n  export      Exports one of [kubeconfig, logs]\n  get         Gets one of [clusters, nodes, kubeconfig]\n  help        Help about any command\n  load        Loads images into nodes\n  version     Prints the kind CLI version\n\nFlags:\n  -h, --help              help for kind\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n      --version           version for kind\n\nUse \"kind [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": []
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "build"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Build one of [node-image]\n\nUsage:\n  kind build [flags]\n  kind build [command]\n\nAvailable Commands:\n  node-image  Build the node image\n\nFlags:\n  -h, --help   help for build\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n\nUse \"kind build [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "build"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "create"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Creates one of local Kubernetes cluster (cluster)\n\nUsage:\n  kind create [flags]\n  kind create [command]\n\nAvailable Commands:\n  cluster     Creates a local Kubernetes cluster\n\nFlags:\n  -h, --help   help for create\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n\nUse \"kind create [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "create"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "delete"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Deletes one of [cluster]\n\nUsage:\n  kind delete [flags]\n  kind delete [command]\n\nAvailable Commands:\n  cluster     Deletes a cluster\n  clusters    Deletes one or more clusters\n\nFlags:\n  -h, --help   help for delete\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n\nUse \"kind delete [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "delete"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "export"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Exports one of [kubeconfig, logs]\n\nUsage:\n  kind export [flags]\n  kind export [command]\n\nAvailable Commands:\n  kubeconfig  Exports cluster kubeconfig\n  logs        Exports logs to a tempdir or [output-dir] if specified\n\nFlags:\n  -h, --help   help for export\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n\nUse \"kind export [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "export"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "get"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Gets one of [clusters, nodes, kubeconfig]\n\nUsage:\n  kind get [flags]\n  kind get [command]\n\nAvailable Commands:\n  clusters    Lists existing kind clusters by their name\n  kubeconfig  Prints cluster kubeconfig\n  nodes       Lists existing kind nodes by their name\n\nFlags:\n  -h, --help   help for get\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n\nUse \"kind get [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "get"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "load"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Loads images into node from an archive or image on host\n\nUsage:\n  kind load [flags]\n  kind load [command]\n\nAvailable Commands:\n  docker-image  Loads docker images from host into nodes\n  image-archive Loads docker image from archive into nodes\n\nFlags:\n  -h, --help   help for load\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n\nUse \"kind load [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "load"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "version"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints the kind CLI version\n\nUsage:\n  kind version [flags]\n\nFlags:\n  -h, --help   help for version\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "version"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "build",
+            "node-image",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Build the node image which contains Kubernetes build artifacts and other kind requirements.\nBy default, this will build from a local Kubernetes source directory (auto-detected if omitted).\n\nYou can also build from:\n- A local Kubernetes source directory path (e.g., /path/to/kubernetes/source)\n- A local Kubernetes release tarball path (e.g., /path/to/kubernetes-server-linux-amd64.tar.gz)\n- A URL to a Kubernetes release tarball (e.g., https://dl.k8s.io/v1.30.0/kubernetes-server-linux-amd64.tar.gz)\n- A release version (e.g., v1.36.1)\n- A Kubernetes CI build version marker prefixed with 'ci/' (e.g., ci/latest, ci/latest-1.36)\n\nUsage:\n  kind build node-image [kubernetes-source] [flags]\n\nFlags:\n      --arch string         architecture to build for, defaults to the host architecture\n      --base-image string   name:tag of the base image to use for the build (default \"docker.io/kindest/base:v20260820-69b56db7\")\n  -h, --help                help for node-image\n      --image string        name:tag of the resulting image to be built (default \"kindest/node:latest\")\n      --type string         optionally specify one of 'url', 'file', 'release', 'ci' or 'source' as the type of build\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "build",
+        "node-image"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "create",
+            "cluster",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Creates a local Kubernetes cluster using Docker container 'nodes'\n\nUsage:\n  kind create cluster [flags]\n\nFlags:\n      --config string       path to a kind config file\n  -h, --help                help for cluster\n      --image string        node docker image to use for booting the cluster\n      --kubeconfig string   sets kubeconfig path instead of $KUBECONFIG or $HOME/.kube/config\n  -n, --name string         cluster name, overrides KIND_CLUSTER_NAME, config (default kind)\n      --retain              retain nodes for debugging when cluster creation fails\n      --wait duration       The length of time to wait for control plane node to be ready (default 0s). Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h).\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "create",
+        "cluster"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "delete",
+            "cluster",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Deletes a Kind cluster from the system.\n\nThis is an idempotent operation, meaning it may be called multiple times without\nfailing (like \"rm -f\"). If the cluster resources exist they will be deleted, and\nif the cluster is already gone it will just return success.\n\nErrors will only occur if the cluster resources exist and are not able to be deleted.\n\nUsage:\n  kind delete cluster [flags]\n\nFlags:\n  -h, --help                help for cluster\n      --kubeconfig string   sets kubeconfig path instead of $KUBECONFIG or $HOME/.kube/config\n  -n, --name string         the cluster name (default \"kind\")\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "delete",
+        "cluster"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "delete",
+            "clusters",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Deletes one or more Kind clusters from the system.\n\nThis is an idempotent operation, meaning it may be called multiple times without\nfailing (like \"rm -f\"). If the cluster resources exist they will be deleted, and\nif the cluster is already gone it will just return success.\n\nErrors will only occur if the cluster resources exist and are not able to be deleted.\n\nUsage:\n  kind delete clusters [flags]\n\nFlags:\n  -A, --all                 delete all clusters\n  -h, --help                help for clusters\n      --kubeconfig string   sets kubeconfig path instead of $KUBECONFIG or $HOME/.kube/config\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "delete",
+        "clusters"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "export",
+            "kubeconfig",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Exports cluster kubeconfig\n\nUsage:\n  kind export kubeconfig [flags]\n\nFlags:\n  -h, --help                help for kubeconfig\n      --internal            use internal address instead of external\n      --kubeconfig string   sets kubeconfig path instead of $KUBECONFIG or $HOME/.kube/config\n  -n, --name string         the cluster context name (default \"kind\")\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "export",
+        "kubeconfig"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "export",
+            "logs",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Exports logs to a tempdir or [output-dir] if specified\n\nUsage:\n  kind export logs [output-dir] [flags]\n\nFlags:\n  -h, --help          help for logs\n  -n, --name string   the cluster context name (default \"kind\")\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "export",
+        "logs"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "get",
+            "clusters",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Lists existing kind clusters by their name\n\nUsage:\n  kind get clusters [flags]\n\nFlags:\n  -h, --help   help for clusters\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "get",
+        "clusters"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "get",
+            "kubeconfig",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints cluster kubeconfig\n\nUsage:\n  kind get kubeconfig [flags]\n\nFlags:\n  -h, --help          help for kubeconfig\n      --internal      use internal address instead of external\n  -n, --name string   the cluster context name (default \"kind\")\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "get",
+        "kubeconfig"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "get",
+            "nodes",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Lists existing kind nodes by their name\n\nUsage:\n  kind get nodes [flags]\n\nFlags:\n  -A, --all-clusters   If present, list all the available nodes across all cluster contexts. Current context is ignored even if specified with --name.\n  -h, --help           help for nodes\n  -n, --name string    the cluster context name (default \"kind\")\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "get",
+        "nodes"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "load",
+            "docker-image",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Loads docker images from host into all or specified nodes by name\n\nUsage:\n  kind load docker-image <IMAGE> [IMAGE...] [flags]\n\nFlags:\n  -h, --help            help for docker-image\n  -n, --name string     the cluster context name (default \"kind\")\n      --nodes strings   comma separated list of nodes to load images into\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "load",
+        "docker-image"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "load",
+            "image-archive",
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Loads docker image from archive into all or specified nodes by name\n\nUsage:\n  kind load image-archive <IMAGE.tar> [flags]\n\nFlags:\n  -h, --help            help for image-archive\n  -n, --name string     the cluster context name (default \"kind\")\n      --nodes strings   comma separated list of nodes to load images into\n\nGlobal Flags:\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "load",
+        "image-archive"
+      ]
+    }
+  ],
+  "errors": [],
+  "kind": "cli",
+  "mcpgraderVersion": "0.4.8",
+  "name": "kind",
+  "noArgs": {
+    "args": [],
+    "durationMs": 10,
+    "exitCode": 0,
+    "stderr": "",
+    "stderrTruncated": false,
+    "stdout": "kind creates and manages local Kubernetes clusters using Docker container 'nodes'\n\nUsage:\n  kind [command]\n\nAvailable Commands:\n  build       Build one of [node-image]\n  completion  Output shell completion code for the specified shell (bash, zsh or fish)\n  create      Creates one of [cluster]\n  delete      Deletes one of [cluster]\n  export      Exports one of [kubeconfig, logs]\n  get         Gets one of [clusters, nodes, kubeconfig]\n  help        Help about any command\n  load        Loads images into nodes\n  version     Prints the kind CLI version\n\nFlags:\n  -h, --help              help for kind\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n      --version           version for kind\n\nUse \"kind [command] --help\" for more information about a command.\n",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "notes": [],
+  "rootHelp": [
+    {
+      "args": [
+        "--help"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "kind creates and manages local Kubernetes clusters using Docker container 'nodes'\n\nUsage:\n  kind [command]\n\nAvailable Commands:\n  build       Build one of [node-image]\n  completion  Output shell completion code for the specified shell (bash, zsh or fish)\n  create      Creates one of [cluster]\n  delete      Deletes one of [cluster]\n  export      Exports one of [kubeconfig, logs]\n  get         Gets one of [clusters, nodes, kubeconfig]\n  help        Help about any command\n  load        Loads images into nodes\n  version     Prints the kind CLI version\n\nFlags:\n  -h, --help              help for kind\n  -q, --quiet             silence all stderr output\n  -v, --verbosity int32   info log verbosity, higher value produces more output\n      --version           version for kind\n\nUse \"kind [command] --help\" for more information about a command.\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ],
+  "rootHelpMs": 10,
+  "snapshotVersion": "1",
+  "truncated": false,
+  "unknownFlag": {
+    "args": [
+      "--mcpgrader-probe-unknown-flag"
+    ],
+    "durationMs": 10,
+    "exitCode": 1,
+    "stderr": "ERROR: unknown flag: --mcpgrader-probe-unknown-flag\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "version": [
+    {
+      "args": [
+        "--version"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "kind version 0.33.0\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ]
+}

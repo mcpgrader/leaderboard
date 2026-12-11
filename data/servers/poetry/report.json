@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "poetry"
+    ]
+  },
+  "cli": {
+    "name": "poetry",
+    "version": "Poetry (version 2.5.3)"
+  },
+  "grade": "A",
+  "score": 100,
+  "scoreExact": 100.0,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 329,
+      "cl100k_base": 326,
+      "claude_est": 359
+    },
+    "helpTreeTokens": {
+      "o200k_base": 330,
+      "cl100k_base": 327,
+      "claude_est": 360
+    },
+    "rootHelpMs": 846,
+    "commandsProbed": 1,
+    "commandsDiscovered": 0,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI009",
+      "severity": "info",
+      "category": "spec",
+      "tool": "poetry",
+      "message": "An unknown flag exits 1, not 2",
+      "fix": "Exit with 2 for a usage error such as an unknown flag.",
+      "specUrl": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "poetry",
+      "message": "Help tree: 330 tokens (o200k) across 1 commands probed. Most expensive: poetry (329)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI401",
+      "severity": "info",
+      "category": "quality",
+      "tool": "poetry",
+      "message": "No JSON output option found in the probed help (`--json`, `--format json`, `--output json`)",
+      "fix": "Offer `--json` (or `--format json`) so agents can read results without scraping text.",
+      "specUrl": "https://clig.dev/#output",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "poetry",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "Lists commands.",
+      "tokens": 329,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

@@ -1,0 +1,26 @@
+{
+ "detected_version": "1.8.2",
+ "failing_since": null,
+ "grade": "A",
+ "id": "jq",
+ "kind": "cli",
+ "last_changed": "2026-12-09",
+ "last_checked": "2026-12-11",
+ "last_success": "2026-12-11",
+ "mcpgrader": "0.4.8",
+ "pinned": {
+  "integrity": "sha256:b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f",
+  "kind": "release",
+  "package": null,
+  "version": "1.8.2"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.8 cli -- jq",
+ "rules": {
+  "rubric": "cli-v1"
+ },
+ "score": 100,
+ "server_version": "jq-1.8.2",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:4ea46b7be504f2cfccd89ffd7b8864b7af4cc31b0bc75fba8117b04c31d30cfb"
+}

@@ -1,0 +1,284 @@
+{
+  "command": [
+    "ruff"
+  ],
+  "commands": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Ruff: An extremely fast Python linter and code formatter.\n\nUsage: ruff [OPTIONS] <COMMAND>\n\nCommands:\n  check    Run Ruff on the given files or directories\n  rule     Explain a rule (or all rules)\n  config   List or describe the available configuration options\n  linter   List all supported upstream linters\n  clean    Clear any caches in the current directory and any subdirectories\n  format   Run the Ruff formatter on the given files or directories\n  server   Run the language server\n  analyze  Run analysis over Python source code\n  version  Display Ruff's version\n  help     Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help\n          Print help (see a summary with '-h')\n\n  -V, --version\n          Print version\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n\nFor help with a specific command, see: `ruff help <command>`.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": []
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "check"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Run Ruff on the given files or directories\n\nUsage: ruff check [OPTIONS] [FILES]...\n\nArguments:\n  [FILES]...\n          List of files or directories to check, or `-` to read from stdin [default: .]\n\nOptions:\n      --fix\n          Apply fixes to resolve lint violations. Use `--no-fix` to disable or `--unsafe-fixes` to\n          include unsafe fixes\n\n      --unsafe-fixes\n          Include fixes that may not retain the original intent of the code. Use `--no-unsafe-fixes`\n          to disable\n\n      --show-fixes\n          Show an enumeration of all fixed lint violations. Use `--no-show-fixes` to disable\n\n      --diff\n          Avoid writing any fixed files back; instead, output a diff for each changed file to\n          stdout, and exit 0 if there are no diffs. Implies `--fix-only`\n\n  -w, --watch\n          Run in watch mode by re-running whenever files change\n\n      --fix-only\n          Apply fixes to resolve lint violations, but don't report on, or exit non-zero for,\n          leftover violations. Implies `--fix`. Use `--no-fix-only` to disable or `--unsafe-fixes`\n          to include unsafe fixes\n\n      --ignore-noqa\n          Ignore any `# noqa` comments\n\n      --output-format <OUTPUT_FORMAT>\n          Output serialization format for violations. The default serialization format is \"full\"\n          \n          [env: RUFF_OUTPUT_FORMAT=]\n          [possible values: concise, full, json, json-lines, junit, grouped, github, gitlab, pylint,\n          rdjson, azure, sarif]\n\n  -o, --output-file <OUTPUT_FILE>\n          Specify file to write the linter output to (default: stdout)\n          \n          [env: RUFF_OUTPUT_FILE=]\n\n      --target-version <TARGET_VERSION>\n          The minimum Python version that should be supported\n          \n          [possible values: py37, py38, py39, py310, py311, py312, py313, py314, py315]\n\n      --preview\n          Enable preview mode; checks will include unstable rules and fixes. Use `--no-preview` to\n          disable\n\n      --extension <EXTENSION>\n          List of mappings from file extension to language (one of `python`, `ipynb`, `pyi`). For\n          example, to treat `.ipy` files as IPython notebooks, use `--extension ipy:ipynb`\n\n      --statistics\n          Show counts for every rule with at least one violation\n\n      --add-noqa[=<REASON>]\n          Enable automatic additions of `noqa` directives to failing lines. Optionally provide a\n          reason to append after the codes\n\n      --add-ignore[=<REASON>]\n          Enable automatic additions of `ruff: ignore` comments to failing lines. Optionally provide\n          a reason to append after the codes. In preview, add suppression comments with rule names\n          instead\n\n      --show-files\n          See the files Ruff will be run against with the current settings\n\n      --show-settings\n          See the settings Ruff will use to lint a given Python file\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nRule selection:\n      --select <RULE_CODE>\n          Comma-separated list of rule codes to enable (or ALL, to enable all rules)\n\n      --ignore <RULE_CODE>\n          Comma-separated list of rule codes to disable\n\n      --extend-select <RULE_CODE>\n          Like --select, but adds additional rule codes on top of those already specified\n\n      --per-file-ignores <PER_FILE_IGNORES>\n          List of mappings from file pattern to code to exclude\n\n      --extend-per-file-ignores <EXTEND_PER_FILE_IGNORES>\n          Like `--per-file-ignores`, but adds additional ignores on top of those already specified\n\n      --fixable <RULE_CODE>\n          List of rule codes to treat as eligible for fix. Only applicable when fix itself is\n          enabled (e.g., via `--fix`)\n\n      --unfixable <RULE_CODE>\n          List of rule codes to treat as ineligible for fix. Only applicable when fix itself is\n          enabled (e.g., via `--fix`)\n\n      --extend-fixable <RULE_CODE>\n          Like --fixable, but adds additional rule codes on top of those already specified\n\nFile selection:\n      --exclude <FILE_PATTERN>\n          List of paths, used to omit files and/or directories from analysis\n\n      --extend-exclude <FILE_PATTERN>\n          Like --exclude, but adds additional files and directories on top of those already excluded\n\n      --respect-gitignore\n          Respect file exclusions via `.gitignore` and other standard ignore files. Use\n          `--no-respect-gitignore` to disable\n\n      --force-exclude\n          Enforce exclusions, even for paths passed to Ruff directly on the command-line. Use\n          `--no-force-exclude` to disable\n\nMiscellaneous:\n  -n, --no-cache\n          Disable cache reads\n          \n          [env: RUFF_NO_CACHE=]\n\n      --cache-dir <CACHE_DIR>\n          Path to the cache directory\n          \n          [env: RUFF_CACHE_DIR=]\n\n      --stdin-filename <STDIN_FILENAME>\n          The name of the file when passing it through stdin\n\n  -e, --exit-zero\n          Exit with status code \"0\", even upon detecting lint violations\n\n      --exit-non-zero-on-fix\n          Exit with a non-zero status code if any files were modified via fix, even if no lint\n          violations remain\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "check"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "rule"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Explain a rule (or all rules)\n\nUsage: ruff rule [OPTIONS] <RULE|--all>\n\nArguments:\n  [RULE]\n          Rule to explain\n\nOptions:\n      --all\n          Explain all rules\n\n      --output-format <OUTPUT_FORMAT>\n          Output format\n          \n          [default: text]\n          [possible values: text, json]\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "rule"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "config"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "List or describe the available configuration options\n\nUsage: ruff config [OPTIONS] [OPTION]\n\nArguments:\n  [OPTION]\n          Config key to show\n\nOptions:\n      --output-format <OUTPUT_FORMAT>\n          Output format\n          \n          [default: text]\n          [possible values: text, json]\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "config"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "linter"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "List all supported upstream linters\n\nUsage: ruff linter [OPTIONS]\n\nOptions:\n      --output-format <OUTPUT_FORMAT>\n          Output format\n          \n          [default: text]\n          [possible values: text, json]\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "linter"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "clean"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Clear any caches in the current directory and any subdirectories\n\nUsage: ruff clean [OPTIONS]\n\nOptions:\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "clean"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "format"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Run the Ruff formatter on the given files or directories\n\nUsage: ruff format [OPTIONS] [FILES]...\n\nArguments:\n  [FILES]...\n          List of files or directories to format, or `-` to read from stdin [default: .]\n\nOptions:\n      --check\n          Avoid writing any formatted files back; instead, exit with a non-zero status code if any\n          files would have been modified, and zero otherwise\n\n      --diff\n          Avoid writing any formatted files back; instead, exit with a non-zero status code and the\n          difference between the current file and how the formatted file would look like\n\n      --extension <EXTENSION>\n          List of mappings from file extension to language (one of `python`, `ipynb`, `pyi`). For\n          example, to treat `.ipy` files as IPython notebooks, use `--extension ipy:ipynb`\n\n      --target-version <TARGET_VERSION>\n          The minimum Python version that should be supported\n          \n          [possible values: py37, py38, py39, py310, py311, py312, py313, py314, py315]\n\n      --preview\n          Enable preview mode; enables unstable formatting. Use `--no-preview` to disable\n\n      --output-format <OUTPUT_FORMAT>\n          Output serialization format for violations, when used with `--check`. The default\n          serialization format is \"full\"\n          \n          [env: RUFF_OUTPUT_FORMAT=]\n          [possible values: concise, full, json, json-lines, junit, grouped, github, gitlab, pylint,\n          rdjson, azure, sarif]\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nMiscellaneous:\n  -n, --no-cache\n          Disable cache reads\n          \n          [env: RUFF_NO_CACHE=]\n\n      --cache-dir <CACHE_DIR>\n          Path to the cache directory\n          \n          [env: RUFF_CACHE_DIR=]\n\n      --stdin-filename <STDIN_FILENAME>\n          The name of the file when passing it through stdin\n\n      --exit-non-zero-on-format\n          Exit with a non-zero status code if any files were modified via format, even if all files\n          were formatted successfully\n\nFile selection:\n      --respect-gitignore\n          Respect file exclusions via `.gitignore` and other standard ignore files. Use\n          `--no-respect-gitignore` to disable\n\n      --exclude <FILE_PATTERN>\n          List of paths, used to omit files and/or directories from analysis\n\n      --extend-exclude <FILE_PATTERN>\n          Like --exclude, but adds additional files and directories on top of those already excluded\n\n      --force-exclude\n          Enforce exclusions, even for paths passed to Ruff directly on the command-line. Use\n          `--no-force-exclude` to disable\n\nFormat configuration:\n      --line-length <LINE_LENGTH>\n          Set the line-length\n\nEditor options:\n      --range <RANGE>\n          When specified, Ruff will try to only format the code in the given range.\n          It might be necessary to extend the start backwards or the end forwards, to fully enclose\n          a logical line.\n          The `<RANGE>` uses the format `<start_line>:<start_column>-<end_line>:<end_column>`.\n          \n          - The line and column numbers are 1 based.\n          - The column specifies the nth-unicode codepoint on that line.\n          - The end offset is exclusive.\n          - The column numbers are optional. You can write `--range=1-2` instead of\n          `--range=1:1-2:1`.\n          - The end position is optional. You can write `--range=2` to format the entire document\n          starting from the second line.\n          - The start position is optional. You can write `--range=-3` to format the first three\n          lines of the document.\n          \n          The option can only be used when formatting a single file. Range formatting of notebooks\n          is unsupported.\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "format"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "server"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Run the language server\n\nUsage: ruff server [OPTIONS]\n\nOptions:\n      --untrusted-workspace\n          Treat all workspaces as untrusted, disabling the uv formatter backend\n\n      --preview\n          Enable preview mode. Use `--no-preview` to disable.\n          \n          This enables unstable server features and turns on the preview mode for the linter and the\n          formatter.\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "server"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "analyze"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Run analysis over Python source code\n\nUsage: ruff analyze [OPTIONS] <COMMAND>\n\nCommands:\n  graph  Generate a map of Python file dependencies or dependents\n  help   Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "analyze"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "version"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Display Ruff's version\n\nUsage: ruff version [OPTIONS]\n\nOptions:\n      --output-format <OUTPUT_FORMAT>\n          [default: text]\n          [possible values: text, json]\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "version"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "analyze",
+            "help",
+            "graph"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Generate a map of Python file dependencies or dependents\n\nUsage: ruff analyze graph [OPTIONS] [FILES]...\n\nArguments:\n  [FILES]...\n          List of files or directories to include [default: .]\n\nOptions:\n      --direction <DIRECTION>\n          The direction of the import map. By default, generates a dependency map, i.e., a map from\n          file to files that it depends on. Use `--direction dependents` to generate a map from file\n          to files that depend on it\n\n          Possible values:\n          - dependencies: Construct a map from module to its dependencies (i.e., the modules that it\n            imports)\n          - dependents:   Construct a map from module to its dependents (i.e., the modules that\n            import it)\n          \n          [default: dependencies]\n\n      --detect-string-imports\n          Attempt to detect imports from string literals\n\n      --min-dots <MIN_DOTS>\n          The minimum number of dots in a string import to consider it a valid import\n\n      --preview\n          Enable preview mode. Use `--no-preview` to disable\n\n      --target-version <TARGET_VERSION>\n          The minimum Python version that should be supported\n          \n          [possible values: py37, py38, py39, py310, py311, py312, py313, py314, py315]\n\n      --python <PYTHON>\n          Path to a virtual environment to use for resolving additional dependencies\n\n      --type-checking-imports\n          Include imports that are only used for type checking (i.e., imports within `if\n          TYPE_CHECKING:` blocks). Use `--no-type-checking-imports` to exclude imports that are only\n          used for type checking\n\n  -h, --help\n          Print help (see a summary with '-h')\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "analyze",
+        "graph"
+      ]
+    }
+  ],
+  "errors": [],
+  "kind": "cli",
+  "mcpgraderVersion": "0.4.8",
+  "name": "ruff",
+  "noArgs": {
+    "args": [],
+    "durationMs": 10,
+    "exitCode": 2,
+    "stderr": "Ruff: An extremely fast Python linter and code formatter.\n\nUsage: ruff [OPTIONS] <COMMAND>\n\nCommands:\n  check    Run Ruff on the given files or directories\n  rule     Explain a rule (or all rules)\n  config   List or describe the available configuration options\n  linter   List all supported upstream linters\n  clean    Clear any caches in the current directory and any subdirectories\n  format   Run the Ruff formatter on the given files or directories\n  server   Run the language server\n  analyze  Run analysis over Python source code\n  version  Display Ruff's version\n  help     Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help     Print help (see more with '--help')\n  -V, --version  Print version\n\nLog levels:\n  -v, --verbose  Enable verbose logging\n  -q, --quiet    Print diagnostics, but nothing else\n  -s, --silent   Disable all logging (but still exit with status code \"1\" upon detecting\n                 diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>  Either a path to a TOML configuration file (`pyproject.toml` or\n                                `ruff.toml`), or a TOML `<KEY> = <VALUE>` pair (such as you might\n                                find in a `ruff.toml` configuration file) overriding a specific\n                                configuration option (e.g., `--config \"line-length = 100\"` or\n                                `--config \"format.quote-style = 'single'\"`). Overrides of individual\n                                settings using this option always take precedence over all\n                                configuration files, including configuration files that were also\n                                specified using `--config`\n      --isolated                Ignore all configuration files\n      --color <WHEN>            Control when colored output is used [possible values: auto, always,\n                                never]\n\nFor help with a specific command, see: `ruff help <command>`.\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "notes": [],
+  "rootHelp": [
+    {
+      "args": [
+        "--help"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "Ruff: An extremely fast Python linter and code formatter.\n\nUsage: ruff [OPTIONS] <COMMAND>\n\nCommands:\n  check    Run Ruff on the given files or directories\n  rule     Explain a rule (or all rules)\n  config   List or describe the available configuration options\n  linter   List all supported upstream linters\n  clean    Clear any caches in the current directory and any subdirectories\n  format   Run the Ruff formatter on the given files or directories\n  server   Run the language server\n  analyze  Run analysis over Python source code\n  version  Display Ruff's version\n  help     Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help\n          Print help (see a summary with '-h')\n\n  -V, --version\n          Print version\n\nLog levels:\n  -v, --verbose\n          Enable verbose logging\n\n  -q, --quiet\n          Print diagnostics, but nothing else\n\n  -s, --silent\n          Disable all logging (but still exit with status code \"1\" upon detecting diagnostics)\n\nGlobal options:\n      --config <CONFIG_OPTION>\n          Either a path to a TOML configuration file (`pyproject.toml` or `ruff.toml`), or a TOML\n          `<KEY> = <VALUE>` pair (such as you might find in a `ruff.toml` configuration file)\n          overriding a specific configuration option (e.g., `--config \"line-length = 100\"` or\n          `--config \"format.quote-style = 'single'\"`). Overrides of individual settings using this\n          option always take precedence over all configuration files, including configuration files\n          that were also specified using `--config`\n\n      --isolated\n          Ignore all configuration files\n\n      --color <WHEN>\n          Control when colored output is used\n\n          Possible values:\n          - auto:   Use color when writing to a terminal, unless overridden by the environment\n          - always: Always display colors\n          - never:  Never display colors\n\nFor help with a specific command, see: `ruff help <command>`.\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ],
+  "rootHelpMs": 10,
+  "snapshotVersion": "1",
+  "truncated": false,
+  "unknownFlag": {
+    "args": [
+      "--mcpgrader-probe-unknown-flag"
+    ],
+    "durationMs": 10,
+    "exitCode": 2,
+    "stderr": "error: unexpected argument '--mcpgrader-probe-unknown-flag' found\n\nUsage: ruff [OPTIONS] <COMMAND>\n\nFor more information, try '--help'.\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "version": [
+    {
+      "args": [
+        "--version"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "ruff 0.17.7\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ]
+}

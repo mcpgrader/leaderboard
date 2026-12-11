@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "2",
+  "tool": "mcpgrader",
+  "version": "0.4.8",
+  "rubric": "v3",
+  "securityRules": "v6",
+  "migrationRules": "v4",
+  "performanceRules": "v5",
+  "target": {
+    "type": "stdio",
+    "command": [
+      "node",
+      "/pkg/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+      "/tmp/example/fs"
+    ]
+  },
+  "server": {
+    "name": "secure-filesystem-server",
+    "version": "2.4.3"
+  },
+  "era": "modern",
+  "protocolVersion": "2026-07-28",
+  "grade": "A",
+  "score": 95,
+  "scoreExact": 95.3,
+  "caps": [],
+  "scores": {
+    "spec": 100,
+    "quality": 96,
+    "security": 100,
+    "performance": 86
+  },
+  "migration": {
+    "target": "2026-07-28",
+    "passed": 8,
+    "total": 8,
+    "era": "modern"
+  },
+  "metrics": {
+    "startupMs": 160,
+    "toolsListTokens": {
+      "o200k_base": 4343,
+      "cl100k_base": 4229,
+      "claude_est": 4652
+    },
+    "toolsListBytes": 19651
+  },
+  "findings": [
+    {
+      "id": "QUAL009",
+      "severity": "info",
+      "category": "quality",
+      "tool": "list_allowed_directories",
+      "message": "Tool takes no params but its schema allows any",
+      "fix": "Use {\"type\": \"object\", \"additionalProperties\": false} as inputSchema",
+      "specUrl": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+      "jsonPointer": "/tools/15/inputSchema",
+      "deduction": 1
+    },
+    {
+      "id": "QUAL013",
+      "severity": "info",
+      "category": "quality",
+      "tool": null,
+      "message": "1 tools do not say what they return: read_file",
+      "fix": "Say what the tool returns, e.g. the fields or the shape of the result",
+      "specUrl": null,
+      "jsonPointer": "/tools",
+      "deduction": 3,
+      "affectedTools": [
+        "read_file"
+      ]
+    },
+    {
+      "id": "PERF004",
+      "severity": "info",
+      "category": "performance",
+      "tool": null,
+      "message": "tool list costs 4343 tokens (o200k_base); top: edit_file (477), directory_tree (393), search_files (380), read_media_file (334), read_text_file (318)",
+      "fix": "Shorten descriptions, drop unused parameters and trim schema boilerplate, or split rarely used tools into a separate server.",
+      "specUrl": null,
+      "jsonPointer": "/tools"
+    }
+  ],
+  "tools": [
+    {
+      "name": "read_file",
+      "quality": 92,
+      "tokens": 241,
+      "hash": "sha256:09f3408a2cbfeb475fea51f140266ba81fcb86b642d5157f4e5da27945d11833"
+    },
+    {
+      "name": "read_text_file",
+      "quality": 100,
+      "tokens": 318,
+      "hash": "sha256:8f62055a5c1c28c92a46fe2030d5637b668f8ca774f42374682c5a9bf0802107"
+    },
+    {
+      "name": "read_media_file",
+      "quality": 100,
+      "tokens": 334,
+      "hash": "sha256:06da1b120459f062cbcb06263cfe1048698329258e44ea044f817d3059751a0b"
+    },
+    {
+      "name": "read_multiple_files",
+      "quality": 100,
+      "tokens": 219,
+      "hash": "sha256:c7f1382cbb9e57879c9fd6334ca453f2d1df02099cc11b867cd138795bb6728a"
+    },
+    {
+      "name": "write_file",
+      "quality": 100,
+      "tokens": 223,
+      "hash": "sha256:46079661b4978b8c662f7634a264733fecd107e89ba4ed1cc3e0f68b404f24ad"
+    },
+    {
+      "name": "append_file",
+      "quality": 100,
+      "tokens": 264,
+      "hash": "sha256:6ae8b2cb5e217ce203652526af5d478e49756a19d6abe12af8b8c95429c887eb"
+    },
+    {
+      "name": "edit_file",
+      "quality": 100,
+      "tokens": 477,
+      "hash": "sha256:bd546fd069d228592a941860941eea396cc7d159e09ffacaae75566266af1641"
+    },
+    {
+      "name": "create_directory",
+      "quality": 100,
+      "tokens": 211,
+      "hash": "sha256:fd9b667e92be2a380f26c68889ea48b7d02c1222b70e79bd16e4bf5c5df7feb5"
+    },
+    {
+      "name": "list_directory",
+      "quality": 100,
+      "tokens": 218,
+      "hash": "sha256:9e3faf2d47e2cb1cc1b3a8c982fc415eb0c6e3afa2c4b7302d23ed0f6c7d041f"
+    },
+    {
+      "name": "list_directory_with_sizes",
+      "quality": 100,
+      "tokens": 258,
+      "hash": "sha256:1ffdcd6005b4a3a12585c319ae25b553f5bf12bccc610629acbf07b5fd5bbe69"
+    },
+    {
+      "name": "directory_tree",
+      "quality": 100,
+      "tokens": 393,
+      "hash": "sha256:16c06e9c19fb4837316479a2faab32df34785211ea5606737e0932cc65d383c4"
+    },
+    {
+      "name": "move_file",
+      "quality": 100,
+      "tokens": 250,
+      "hash": "sha256:15171f38a47aeee854deaa4388c295b100d931694d8ade83617a5d9ef689efcf"
+    },
+    {
+      "name": "copy_file",
+      "quality": 100,
+      "tokens": 211,
+      "hash": "sha256:9acfaef32ae28195964e857e0a27be0673b9575aa351e3c22160ad868a6e7aec"
+    },
+    {
+      "name": "search_files",
+      "quality": 100,
+      "tokens": 380,
+      "hash": "sha256:b5115581be4455f3e07fe532df03e3384cc757e6653eea63d43a47933002a902"
+    },
+    {
+      "name": "get_file_info",
+      "quality": 100,
+      "tokens": 201,
+      "hash": "sha256:0e61fbcad27f9b7ce81175f1694bd264685400ce773b6865a2efcade7779c906"
+    },
+    {
+      "name": "list_allowed_directories",
+      "quality": 97,
+      "tokens": 158,
+      "hash": "sha256:f3b56bff4ea4007dd42a3d5646683c00449a0250043a2ca618d963f4e4fe0a4a"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": []
+}

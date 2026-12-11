@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "kind"
+    ]
+  },
+  "cli": {
+    "name": "kind",
+    "version": "kind version 0.33.0"
+  },
+  "grade": "A",
+  "score": 98,
+  "scoreExact": 97.6,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 92,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 191,
+      "cl100k_base": 190,
+      "claude_est": 209
+    },
+    "helpTreeTokens": {
+      "o200k_base": 2489,
+      "cl100k_base": 2465,
+      "claude_est": 2712
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 19,
+    "commandsDiscovered": 18,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI009",
+      "severity": "info",
+      "category": "spec",
+      "tool": "kind",
+      "message": "An unknown flag exits 1, not 2",
+      "fix": "Exit with 2 for a usage error such as an unknown flag.",
+      "specUrl": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI101",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "load",
+      "message": "1 of 2 listed commands have no description: image-archive",
+      "fix": "Give every command a one-line description in the help list.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 8
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "kind",
+      "message": "Help tree: 2,489 tokens (o200k) across 19 commands probed. Most expensive: build node-image (331), create cluster (205), kind (191), delete cluster (174), delete clusters (171)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI401",
+      "severity": "info",
+      "category": "quality",
+      "tool": "kind",
+      "message": "No JSON output option found in the probed help (`--json`, `--format json`, `--output json`)",
+      "fix": "Offer `--json` (or `--format json`) so agents can read results without scraping text.",
+      "specUrl": "https://clig.dev/#output",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI402",
+      "severity": "info",
+      "category": "quality",
+      "tool": "delete",
+      "message": "Destructive-sounding command whose help shows no `--dry-run`, `--yes`, `--force` or `--confirm`",
+      "fix": "Offer `--dry-run` to preview and `--yes` or `--force` to skip prompts, so agents can use it safely.",
+      "specUrl": "https://clig.dev/#arguments-and-flags",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "kind",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "kind creates and manages local Kubernetes clusters using Docker container 'nodes'",
+      "tokens": 191,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "build"
+      ],
+      "description": "Build one of [node-image]",
+      "tokens": 97,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "create"
+      ],
+      "description": "Creates one of local Kubernetes cluster (cluster)",
+      "tokens": 99,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "delete"
+      ],
+      "description": "Deletes one of [cluster]",
+      "tokens": 103,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "export"
+      ],
+      "description": "Exports one of [kubeconfig, logs]",
+      "tokens": 119,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get"
+      ],
+      "description": "Gets one of [clusters, nodes, kubeconfig]",
+      "tokens": 123,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "load"
+      ],
+      "description": "Loads images into node from an archive or image on host",
+      "tokens": 117,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 75
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "description": "Prints the kind CLI version",
+      "tokens": 62,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "build",
+        "node-image"
+      ],
+      "description": "Build the node image which contains Kubernetes build artifacts and other kind requirements.",
+      "tokens": 331,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "create",
+        "cluster"
+      ],
+      "description": "Creates a local Kubernetes cluster using Docker container 'nodes'",
+      "tokens": 205,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "delete",
+        "cluster"
+      ],
+      "description": "Deletes a Kind cluster from the system.",
+      "tokens": 174,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "delete",
+        "clusters"
+      ],
+      "description": "Deletes one or more Kind clusters from the system.",
+      "tokens": 171,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "export",
+        "kubeconfig"
+      ],
+      "description": "Exports cluster kubeconfig",
+      "tokens": 118,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "export",
+        "logs"
+      ],
+      "description": "Exports logs to a tempdir or [output-dir] if specified",
+      "tokens": 91,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "clusters"
+      ],
+      "description": "Lists existing kind clusters by their name",
+      "tokens": 64,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "kubeconfig"
+      ],
+      "description": "Prints cluster kubeconfig",
+      "tokens": 92,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "nodes"
+      ],
+      "description": "Lists existing kind nodes by their name",
+      "tokens": 114,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "load",
+        "docker-image"
+      ],
+      "description": "Loads docker images from host into all or specified nodes by name",
+      "tokens": 109,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "load",
+        "image-archive"
+      ],
+      "description": "Loads docker image from archive into all or specified nodes by name",
+      "tokens": 109,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

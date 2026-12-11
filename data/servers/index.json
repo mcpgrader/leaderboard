@@ -1,0 +1,731 @@
+[
+  {
+    "category": "dev-tools",
+    "detectedVersion": "0.23.5",
+    "displayName": "eza",
+    "findingCounts": {
+      "error": 0,
+      "info": 3,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "eza",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- eza",
+    "score": 100,
+    "scoreExact": 100.0,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "eza"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 1259,
+      "claude_est": 1385,
+      "o200k_base": 1265
+    },
+    "toolsCount": 1,
+    "vendor": "eza-community"
+  },
+  {
+    "category": "dev-tools",
+    "detectedVersion": "1.8.2",
+    "displayName": "jq",
+    "findingCounts": {
+      "error": 0,
+      "info": 2,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "jq",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- jq",
+    "score": 100,
+    "scoreExact": 100.0,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "jq"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 652,
+      "claude_est": 717,
+      "o200k_base": 652
+    },
+    "toolsCount": 1,
+    "vendor": "jq"
+  },
+  {
+    "category": "dev-tools",
+    "detectedVersion": "2.5.3",
+    "displayName": "Poetry",
+    "findingCounts": {
+      "error": 0,
+      "info": 4,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "poetry",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- poetry",
+    "score": 100,
+    "scoreExact": 100.0,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "poetry"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 326,
+      "claude_est": 359,
+      "o200k_base": 329
+    },
+    "toolsCount": 1,
+    "vendor": "Poetry"
+  },
+  {
+    "category": "dev-tools",
+    "detectedVersion": "0.17.7",
+    "displayName": "Ruff",
+    "findingCounts": {
+      "error": 0,
+      "info": 2,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-10",
+    "lastChecked": "2026-12-11",
+    "name": "ruff",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- ruff",
+    "score": 100,
+    "scoreExact": 100.0,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "ruff"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 444,
+      "claude_est": 488,
+      "o200k_base": 437
+    },
+    "toolsCount": 11,
+    "vendor": "Astral"
+  },
+  {
+    "category": "dev-tools",
+    "detectedVersion": "4.54.3",
+    "displayName": "yq",
+    "findingCounts": {
+      "error": 0,
+      "info": 3,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "yq",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- yq",
+    "score": 100,
+    "scoreExact": 100.0,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "yq"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 1483,
+      "claude_est": 1631,
+      "o200k_base": 1494
+    },
+    "toolsCount": 3,
+    "vendor": "Mike Farah"
+  },
+  {
+    "category": "cloud-infra",
+    "detectedVersion": "4.3.3",
+    "displayName": "Helm",
+    "findingCounts": {
+      "error": 0,
+      "info": 3,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "helm",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- helm",
+    "score": 99,
+    "scoreExact": 98.8,
+    "scores": {
+      "conventions": 100,
+      "performance": 94,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "helm"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 1646,
+      "claude_est": 1811,
+      "o200k_base": 1668
+    },
+    "toolsCount": 46,
+    "vendor": "Helm"
+  },
+  {
+    "category": "browser-automation",
+    "detectedVersion": "2.5.0",
+    "displayName": "Browser MCP",
+    "era": "legacy",
+    "findingCounts": {
+      "error": 0,
+      "info": 2,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-08",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "legacy",
+      "passed": 2,
+      "target": "2026-07-28",
+      "total": 4
+    },
+    "name": "browsermcp",
+    "official": false,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y @browsermcp/mcp@2.5.0",
+    "score": 98,
+    "scoreExact": 98.0,
+    "scores": {
+      "performance": 92,
+      "quality": 100,
+      "security": 100,
+      "spec": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "npx",
+        "-y",
+        "@browsermcp/mcp@2.5.0"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 322,
+      "claude_est": 354,
+      "o200k_base": 333
+    },
+    "toolsCount": 1,
+    "vendor": "Browser MCP"
+  },
+  {
+    "category": "cloud-infra",
+    "detectedVersion": "0.60.0",
+    "displayName": "K9s",
+    "findingCounts": {
+      "error": 0,
+      "info": 4,
+      "warning": 1
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "k9s",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- k9s",
+    "score": 98,
+    "scoreExact": 97.9,
+    "scores": {
+      "conventions": 94,
+      "performance": 100,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "k9s"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 570,
+      "claude_est": 627,
+      "o200k_base": 576
+    },
+    "toolsCount": 3,
+    "vendor": "K9s"
+  },
+  {
+    "category": "cloud-infra",
+    "detectedVersion": "0.33.0",
+    "displayName": "kind",
+    "findingCounts": {
+      "error": 0,
+      "info": 5,
+      "warning": 1
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "kind",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- kind",
+    "score": 98,
+    "scoreExact": 97.6,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 92,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "kind"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 190,
+      "claude_est": 209,
+      "o200k_base": 191
+    },
+    "toolsCount": 19,
+    "vendor": "Kubernetes SIGs"
+  },
+  {
+    "category": "cloud-infra",
+    "detectedVersion": "29.10.1",
+    "displayName": "Docker CLI",
+    "findingCounts": {
+      "error": 0,
+      "info": 10,
+      "warning": 4
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "docker",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- docker",
+    "score": 97,
+    "scoreExact": 97.0,
+    "scores": {
+      "conventions": 100,
+      "performance": 100,
+      "quality": 90,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "docker"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 927,
+      "claude_est": 1020,
+      "o200k_base": 934
+    },
+    "toolsCount": 50,
+    "vendor": "Docker"
+  },
+  {
+    "category": "dev-tools",
+    "detectedVersion": "0.75.0",
+    "displayName": "fzf",
+    "findingCounts": {
+      "error": 0,
+      "info": 5,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "cli",
+    "lastChanged": "2026-12-09",
+    "lastChecked": "2026-12-11",
+    "name": "fzf",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 cli -- fzf",
+    "score": 97,
+    "scoreExact": 97.2,
+    "scores": {
+      "conventions": 100,
+      "performance": 86,
+      "quality": 100,
+      "security": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "fzf"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 2842,
+      "claude_est": 3126,
+      "o200k_base": 2850
+    },
+    "toolsCount": 1,
+    "vendor": "Junegunn Choi"
+  },
+  {
+    "category": "ai-ml",
+    "detectedVersion": "2.2.1",
+    "displayName": "Sequential Thinking (reference)",
+    "era": "modern",
+    "findingCounts": {
+      "error": 0,
+      "info": 0,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-08",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "modern",
+      "passed": 8,
+      "target": "2026-07-28",
+      "total": 8
+    },
+    "name": "ref-sequential-thinking",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y @modelcontextprotocol/server-sequential-thinking@2.2.1",
+    "score": 96,
+    "scoreExact": 96.0,
+    "scores": {
+      "performance": 84,
+      "quality": 100,
+      "security": 100,
+      "spec": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking@2.2.1"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 608,
+      "claude_est": 669,
+      "o200k_base": 626
+    },
+    "toolsCount": 1,
+    "vendor": "Model Context Protocol"
+  },
+  {
+    "category": "files-storage",
+    "detectedVersion": "2.4.3",
+    "displayName": "Filesystem (reference)",
+    "era": "modern",
+    "findingCounts": {
+      "error": 0,
+      "info": 3,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-11",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "modern",
+      "passed": 8,
+      "target": "2026-07-28",
+      "total": 8
+    },
+    "name": "ref-filesystem",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y @modelcontextprotocol/server-filesystem@2.4.3 /tmp/example/fs",
+    "score": 95,
+    "scoreExact": 95.3,
+    "scores": {
+      "performance": 86,
+      "quality": 96,
+      "security": 100,
+      "spec": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2.4.3",
+        "/tmp/example/fs"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 4229,
+      "claude_est": 4652,
+      "o200k_base": 4343
+    },
+    "toolsCount": 16,
+    "vendor": "Model Context Protocol"
+  },
+  {
+    "category": "ai-ml",
+    "detectedVersion": "2.2.3",
+    "displayName": "Memory (reference)",
+    "era": "modern",
+    "findingCounts": {
+      "error": 0,
+      "info": 1,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-08",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "modern",
+      "passed": 8,
+      "target": "2026-07-28",
+      "total": 8
+    },
+    "name": "ref-memory",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y @modelcontextprotocol/server-memory@2.2.3",
+    "score": 95,
+    "scoreExact": 94.5,
+    "scores": {
+      "performance": 78,
+      "quality": 100,
+      "security": 100,
+      "spec": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-memory@2.2.3"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 3278,
+      "claude_est": 3606,
+      "o200k_base": 3435
+    },
+    "toolsCount": 9,
+    "vendor": "Model Context Protocol"
+  },
+  {
+    "category": "database",
+    "detectedVersion": "1.1.1",
+    "displayName": "MotherDuck DuckDB",
+    "era": "modern",
+    "findingCounts": {
+      "error": 0,
+      "info": 2,
+      "warning": 1
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-08",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "modern",
+      "passed": 8,
+      "target": "2026-07-28",
+      "total": 9
+    },
+    "name": "motherduck",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- uvx --from mcp-server-motherduck==1.1.1 mcp-server-motherduck --db-path :memory: --read-write",
+    "score": 92,
+    "scoreExact": 92.35,
+    "scores": {
+      "performance": 100,
+      "quality": 90,
+      "security": 85,
+      "spec": 99
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "uvx",
+        "mcp-server-motherduck==1.1.1",
+        "--db-path",
+        ":memory:",
+        "--read-write"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 641,
+      "claude_est": 705,
+      "o200k_base": 655
+    },
+    "toolsCount": 4,
+    "vendor": "MotherDuck"
+  },
+  {
+    "category": "dev-tools",
+    "detectedVersion": "0.25.4",
+    "displayName": "Nx",
+    "era": "legacy",
+    "findingCounts": {
+      "error": 0,
+      "info": 4,
+      "warning": 0
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-08",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "legacy",
+      "passed": 2,
+      "target": "2026-07-28",
+      "total": 5
+    },
+    "name": "nx",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y nx-mcp@0.25.4",
+    "score": 92,
+    "scoreExact": 92.2,
+    "scores": {
+      "performance": 100,
+      "quality": 74,
+      "security": 100,
+      "spec": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "npx",
+        "-y",
+        "nx-mcp@0.25.4"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 147,
+      "claude_est": 162,
+      "o200k_base": 148
+    },
+    "toolsCount": 1,
+    "vendor": "Nx"
+  },
+  {
+    "category": "docs-knowledge",
+    "detectedVersion": "4.9.9",
+    "displayName": "Context7",
+    "era": "modern",
+    "findingCounts": {
+      "error": 0,
+      "info": 0,
+      "warning": 2
+    },
+    "grade": "A",
+    "kind": "mcp",
+    "lastChanged": "2026-12-10",
+    "lastChecked": "2026-12-11",
+    "migration": {
+      "era": "modern",
+      "passed": 8,
+      "target": "2026-07-28",
+      "total": 8
+    },
+    "name": "context7",
+    "official": true,
+    "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y @upstash/context7-mcp@4.9.9",
+    "score": 91,
+    "scoreExact": 90.9,
+    "scores": {
+      "performance": 84,
+      "quality": 83,
+      "security": 100,
+      "spec": 100
+    },
+    "source": "probe",
+    "target": {
+      "command": [
+        "npx",
+        "-y",
+        "@upstash/context7-mcp@4.9.9"
+      ],
+      "type": "stdio"
+    },
+    "tokens": {
+      "cl100k_base": 1317,
+      "claude_est": 1449,
+      "o200k_base": 1318
+    },
+    "toolsCount": 2,
+    "vendor": "Upstash"
+  }
+]

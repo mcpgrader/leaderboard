@@ -1,0 +1,134 @@
+{
+  "command": [
+    "k9s"
+  ],
+  "commands": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "--help"
+          ],
+          "durationMs": 50,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "K9s is a CLI to view and manage your Kubernetes clusters.\n\nUsage:\n  k9s [flags]\n  k9s [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  help        Help about any command\n  info        List K9s configurations info\n  version     Print version/build info\n\nFlags:\n  -A, --all-namespaces                 Launch K9s in all namespaces\n      --as string                      Username to impersonate for the operation\n      --as-group stringArray           Group to impersonate for the operation\n      --certificate-authority string   Path to a cert file for the certificate authority\n      --client-certificate string      Path to a client certificate file for TLS\n      --client-key string              Path to a client key file for TLS\n      --cluster string                 The name of the kubeconfig cluster to use\n  -c, --command string                 Overrides the default resource to load when the application launches\n      --context string                 The name of the kubeconfig context to use\n      --crumbsless                     Turn K9s crumbs off\n      --headless                       Turn K9s header off\n  -h, --help                           help for k9s\n      --insecure-skip-tls-verify       If true, the server's caCertFile will not be checked for validity\n      --invert                         Invert skin (dark to light, light to dark), preserving colors\n      --kubeconfig string              Path to the kubeconfig file to use for CLI requests\n      --logFile string                 Specify the log file (default \"/tmp/mcpgrader-cli-1-1796970699228496047-0/k9s/k9s.log\")\n  -l, --logLevel string                Specify a log level (error, warn, info, debug) (default \"info\")\n      --logoless                       Turn K9s logo off\n  -n, --namespace string               If present, the namespace scope for this CLI request\n      --readonly                       Sets readOnly mode by overriding readOnly configuration setting\n  -r, --refresh float32                Specify the default refresh rate as a float (sec) (default 2)\n      --request-timeout string         The length of time to wait before giving up on a single server request\n      --screen-dump-dir string         Sets a path to a dir for a screen dumps\n      --splashless                     Turn K9s splash screen off\n      --token string                   Bearer token for authentication to the API server\n      --user string                    The name of the kubeconfig user to use\n      --write                          Sets write mode by overriding the readOnly configuration setting\n\nUse \"k9s [command] --help\" for more information about a command.\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": []
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "info"
+          ],
+          "durationMs": 50,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "List K9s configurations info\n\nUsage:\n  k9s info [flags]\n\nFlags:\n  -h, --help   help for info\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "info"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "version"
+          ],
+          "durationMs": 50,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Print version/build information\n\nUsage:\n  k9s version [flags]\n\nFlags:\n  -h, --help    help for version\n  -s, --short   Prints K9s version info in short format\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "version"
+      ]
+    }
+  ],
+  "errors": [],
+  "kind": "cli",
+  "mcpgraderVersion": "0.4.8",
+  "name": "k9s",
+  "noArgs": {
+    "args": [],
+    "durationMs": 50,
+    "exitCode": 1,
+    "stderr": "Error: terminal not cursor addressable\nUsage:\n  k9s [flags]\n  k9s [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  help        Help about any command\n  info        List K9s configurations info\n  version     Print version/build info\n\nFlags:\n  -A, --all-namespaces                 Launch K9s in all namespaces\n      --as string                      Username to impersonate for the operation\n      --as-group stringArray           Group to impersonate for the operation\n      --certificate-authority string   Path to a cert file for the certificate authority\n      --client-certificate string      Path to a client certificate file for TLS\n      --client-key string              Path to a client key file for TLS\n      --cluster string                 The name of the kubeconfig cluster to use\n  -c, --command string                 Overrides the default resource to load when the application launches\n      --context string                 The name of the kubeconfig context to use\n      --crumbsless                     Turn K9s crumbs off\n      --headless                       Turn K9s header off\n  -h, --help                           help for k9s\n      --insecure-skip-tls-verify       If true, the server's caCertFile will not be checked for validity\n      --invert                         Invert skin (dark to light, light to dark), preserving colors\n      --kubeconfig string              Path to the kubeconfig file to use for CLI requests\n      --logFile string                 Specify the log file (default \"/tmp/mcpgrader-cli-1-1796970699228496047-0/k9s/k9s.log\")\n  -l, --logLevel string                Specify a log level (error, warn, info, debug) (default \"info\")\n      --logoless                       Turn K9s logo off\n  -n, --namespace string               If present, the namespace scope for this CLI request\n      --readonly                       Sets readOnly mode by overriding readOnly configuration setting\n  -r, --refresh float32                Specify the default refresh rate as a float (sec) (default 2)\n      --request-timeout string         The length of time to wait before giving up on a single server request\n      --screen-dump-dir string         Sets a path to a dir for a screen dumps\n      --splashless                     Turn K9s splash screen off\n      --token string                   Bearer token for authentication to the API server\n      --user string                    The name of the kubeconfig user to use\n      --write                          Sets write mode by overriding the readOnly configuration setting\n\nUse \"k9s [command] --help\" for more information about a command.\n\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "notes": [],
+  "rootHelp": [
+    {
+      "args": [
+        "--help"
+      ],
+      "durationMs": 50,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "K9s is a CLI to view and manage your Kubernetes clusters.\n\nUsage:\n  k9s [flags]\n  k9s [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  help        Help about any command\n  info        List K9s configurations info\n  version     Print version/build info\n\nFlags:\n  -A, --all-namespaces                 Launch K9s in all namespaces\n      --as string                      Username to impersonate for the operation\n      --as-group stringArray           Group to impersonate for the operation\n      --certificate-authority string   Path to a cert file for the certificate authority\n      --client-certificate string      Path to a client certificate file for TLS\n      --client-key string              Path to a client key file for TLS\n      --cluster string                 The name of the kubeconfig cluster to use\n  -c, --command string                 Overrides the default resource to load when the application launches\n      --context string                 The name of the kubeconfig context to use\n      --crumbsless                     Turn K9s crumbs off\n      --headless                       Turn K9s header off\n  -h, --help                           help for k9s\n      --insecure-skip-tls-verify       If true, the server's caCertFile will not be checked for validity\n      --invert                         Invert skin (dark to light, light to dark), preserving colors\n      --kubeconfig string              Path to the kubeconfig file to use for CLI requests\n      --logFile string                 Specify the log file (default \"/tmp/mcpgrader-cli-1-1796970699228496047-0/k9s/k9s.log\")\n  -l, --logLevel string                Specify a log level (error, warn, info, debug) (default \"info\")\n      --logoless                       Turn K9s logo off\n  -n, --namespace string               If present, the namespace scope for this CLI request\n      --readonly                       Sets readOnly mode by overriding readOnly configuration setting\n  -r, --refresh float32                Specify the default refresh rate as a float (sec) (default 2)\n      --request-timeout string         The length of time to wait before giving up on a single server request\n      --screen-dump-dir string         Sets a path to a dir for a screen dumps\n      --splashless                     Turn K9s splash screen off\n      --token string                   Bearer token for authentication to the API server\n      --user string                    The name of the kubeconfig user to use\n      --write                          Sets write mode by overriding the readOnly configuration setting\n\nUse \"k9s [command] --help\" for more information about a command.\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ],
+  "rootHelpMs": 50,
+  "snapshotVersion": "1",
+  "truncated": false,
+  "unknownFlag": {
+    "args": [
+      "--mcpgrader-probe-unknown-flag"
+    ],
+    "durationMs": 50,
+    "exitCode": 1,
+    "stderr": "Error: unknown flag: --mcpgrader-probe-unknown-flag\nUsage:\n  k9s [flags]\n  k9s [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  help        Help about any command\n  info        List K9s configurations info\n  version     Print version/build info\n\nFlags:\n  -A, --all-namespaces                 Launch K9s in all namespaces\n      --as string                      Username to impersonate for the operation\n      --as-group stringArray           Group to impersonate for the operation\n      --certificate-authority string   Path to a cert file for the certificate authority\n      --client-certificate string      Path to a client certificate file for TLS\n      --client-key string              Path to a client key file for TLS\n      --cluster string                 The name of the kubeconfig cluster to use\n  -c, --command string                 Overrides the default resource to load when the application launches\n      --context string                 The name of the kubeconfig context to use\n      --crumbsless                     Turn K9s crumbs off\n      --headless                       Turn K9s header off\n  -h, --help                           help for k9s\n      --insecure-skip-tls-verify       If true, the server's caCertFile will not be checked for validity\n      --invert                         Invert skin (dark to light, light to dark), preserving colors\n      --kubeconfig string              Path to the kubeconfig file to use for CLI requests\n      --logFile string                 Specify the log file (default \"/tmp/mcpgrader-cli-1-1796970699228496047-0/k9s/k9s.log\")\n  -l, --logLevel string                Specify a log level (error, warn, info, debug) (default \"info\")\n      --logoless                       Turn K9s logo off\n  -n, --namespace string               If present, the namespace scope for this CLI request\n      --readonly                       Sets readOnly mode by overriding readOnly configuration setting\n  -r, --refresh float32                Specify the default refresh rate as a float (sec) (default 2)\n      --request-timeout string         The length of time to wait before giving up on a single server request\n      --screen-dump-dir string         Sets a path to a dir for a screen dumps\n      --splashless                     Turn K9s splash screen off\n      --token string                   Bearer token for authentication to the API server\n      --user string                    The name of the kubeconfig user to use\n      --write                          Sets write mode by overriding the readOnly configuration setting\n\nUse \"k9s [command] --help\" for more information about a command.\n\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "version": [
+    {
+      "args": [
+        "--version"
+      ],
+      "durationMs": 50,
+      "exitCode": 1,
+      "stderr": "Error: unknown flag: --version\nUsage:\n  k9s [flags]\n  k9s [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  help        Help about any command\n  info        List K9s configurations info\n  version     Print version/build info\n\nFlags:\n  -A, --all-namespaces                 Launch K9s in all namespaces\n      --as string                      Username to impersonate for the operation\n      --as-group stringArray           Group to impersonate for the operation\n      --certificate-authority string   Path to a cert file for the certificate authority\n      --client-certificate string      Path to a client certificate file for TLS\n      --client-key string              Path to a client key file for TLS\n      --cluster string                 The name of the kubeconfig cluster to use\n  -c, --command string                 Overrides the default resource to load when the application launches\n      --context string                 The name of the kubeconfig context to use\n      --crumbsless                     Turn K9s crumbs off\n      --headless                       Turn K9s header off\n  -h, --help                           help for k9s\n      --insecure-skip-tls-verify       If true, the server's caCertFile will not be checked for validity\n      --invert                         Invert skin (dark to light, light to dark), preserving colors\n      --kubeconfig string              Path to the kubeconfig file to use for CLI requests\n      --logFile string                 Specify the log file (default \"/tmp/mcpgrader-cli-1-1796970699228496047-0/k9s/k9s.log\")\n  -l, --logLevel string                Specify a log level (error, warn, info, debug) (default \"info\")\n      --logoless                       Turn K9s logo off\n  -n, --namespace string               If present, the namespace scope for this CLI request\n      --readonly                       Sets readOnly mode by overriding readOnly configuration setting\n  -r, --refresh float32                Specify the default refresh rate as a float (sec) (default 2)\n      --request-timeout string         The length of time to wait before giving up on a single server request\n      --screen-dump-dir string         Sets a path to a dir for a screen dumps\n      --splashless                     Turn K9s splash screen off\n      --token string                   Bearer token for authentication to the API server\n      --user string                    The name of the kubeconfig user to use\n      --write                          Sets write mode by overriding the readOnly configuration setting\n\nUse \"k9s [command] --help\" for more information about a command.\n\n",
+      "stderrTruncated": false,
+      "stdout": "",
+      "stdoutTruncated": false,
+      "timedOut": false
+    },
+    {
+      "args": [
+        "version"
+      ],
+      "durationMs": 50,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "\u001b[36m ____  __ ________       \u001b[0m\n\u001b[36m|    |/  /   __   \\______\u001b[0m\n\u001b[36m|       /\\____    /  ___/\u001b[0m\n\u001b[36m|    \\   \\  /    /\\___  \\\u001b[0m\n\u001b[36m|____|\\__ \\/____//____  /\u001b[0m\n\u001b[36m         \\/           \\/ \u001b[0m\n\n\u001b[36mVersion:\u001b[0m    v0.60.0\n\u001b[36mCommit:\u001b[0m     04f008ac9822ce10cac1483a45e372ae75a6208d\n\u001b[36mDate:\u001b[0m       2026-12-06T17:14:25Z\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ]
+}

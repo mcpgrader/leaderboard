@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "2",
+  "tool": "mcpgrader",
+  "version": "0.4.8",
+  "rubric": "v3",
+  "securityRules": "v6",
+  "migrationRules": "v4",
+  "performanceRules": "v5",
+  "target": {
+    "type": "stdio",
+    "command": [
+      "node",
+      "/pkg/node_modules/@modelcontextprotocol/server-memory/dist/index.js"
+    ]
+  },
+  "server": {
+    "name": "memory-server",
+    "version": "2.2.3"
+  },
+  "era": "modern",
+  "protocolVersion": "2026-07-28",
+  "grade": "A",
+  "score": 95,
+  "scoreExact": 94.5,
+  "caps": [],
+  "scores": {
+    "spec": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 78
+  },
+  "migration": {
+    "target": "2026-07-28",
+    "passed": 8,
+    "total": 8,
+    "era": "modern"
+  },
+  "metrics": {
+    "startupMs": 140,
+    "toolsListTokens": {
+      "o200k_base": 3435,
+      "cl100k_base": 3278,
+      "claude_est": 3606
+    },
+    "toolsListBytes": 15474
+  },
+  "findings": [
+    {
+      "id": "PERF004",
+      "severity": "info",
+      "category": "performance",
+      "tool": null,
+      "message": "tool list costs 3435 tokens (o200k_base); top: search_nodes (579), open_nodes (519), read_graph (518), create_relations (437), create_entities (374)",
+      "fix": "Shorten descriptions, drop unused parameters and trim schema boilerplate, or split rarely used tools into a separate server.",
+      "specUrl": null,
+      "jsonPointer": "/tools"
+    }
+  ],
+  "tools": [
+    {
+      "name": "create_entities",
+      "quality": 100,
+      "tokens": 374,
+      "hash": "sha256:60bce5ffea182b5922b11dfb7c02c7853b39da36fe0502a5a88196a125dfd3af"
+    },
+    {
+      "name": "create_relations",
+      "quality": 100,
+      "tokens": 437,
+      "hash": "sha256:99dd1feb7fed98e1b2d100d9fa7be2dede47107e4e10c8440bc19e9cb33a30fa"
+    },
+    {
+      "name": "add_observations",
+      "quality": 100,
+      "tokens": 276,
+      "hash": "sha256:147c89e583f7bc7239bb73e3af55d6b5be65b43a747ed5007a09cb8cfc0ddb6e"
+    },
+    {
+      "name": "delete_entities",
+      "quality": 100,
+      "tokens": 217,
+      "hash": "sha256:e43bb6d53a0742f692fdf56cc9110b464fbbd135b0208ba2481c277d4d2e5f6b"
+    },
+    {
+      "name": "delete_observations",
+      "quality": 100,
+      "tokens": 228,
+      "hash": "sha256:e3a38069a90126484bd51a05c40a38befa0efd68cd9bdae91544ab064e2691d7"
+    },
+    {
+      "name": "delete_relations",
+      "quality": 100,
+      "tokens": 293,
+      "hash": "sha256:cb091cb036ae3c6e4fa2edfbbb5948274980764005fe9c2417609ccf90f0cda6"
+    },
+    {
+      "name": "read_graph",
+      "quality": 100,
+      "tokens": 518,
+      "hash": "sha256:442f341a763a9afda97afadc37be0b1e9226e26cdc1ddc06ed6acf83b5faae6f"
+    },
+    {
+      "name": "search_nodes",
+      "quality": 100,
+      "tokens": 579,
+      "hash": "sha256:edac315bc1ec7d7df2e327d6f5bcd62fa781d79c25597f8ff00b2cae911ff2cf"
+    },
+    {
+      "name": "open_nodes",
+      "quality": 100,
+      "tokens": 519,
+      "hash": "sha256:d7cb69f8122832b6ba2689448553f317897ea1e7156392c41d7ad67d84b88f3f"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": []
+}

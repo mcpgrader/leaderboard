@@ -1,0 +1,128 @@
+{
+  "capabilities": {
+    "logging": {},
+    "resources": {
+      "listChanged": true,
+      "subscribe": false
+    },
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "era": "legacy",
+  "errors": [],
+  "mcpgraderVersion": "0.4.8",
+  "prompts": [],
+  "protocolVersion": "2025-11-25",
+  "raw": {
+    "discover": {
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      }
+    },
+    "errorCodes": [
+      -32601,
+      -32602
+    ],
+    "resourceReadError": {
+      "code": -32602,
+      "data": {
+        "uri": "mcpgrader-nonexistent://probe"
+      },
+      "message": "Resource not found: mcpgrader-nonexistent://probe"
+    },
+    "toolsLists": [
+      {
+        "fields": {},
+        "names": [
+          "nx_docs"
+        ]
+      },
+      {
+        "fields": {},
+        "names": [
+          "nx_docs"
+        ]
+      },
+      {
+        "fields": {},
+        "names": [
+          "nx_docs"
+        ]
+      }
+    ]
+  },
+  "resourceTemplates": [],
+  "resources": [],
+  "server": {
+    "name": "Nx MCP",
+    "title": null,
+    "version": "0.0.1"
+  },
+  "stderrTail": "",
+  "target": {
+    "command": [
+      "node",
+      "/pkg/node_modules/nx-mcp/main.js"
+    ],
+    "type": "stdio"
+  },
+  "timings": {
+    "listMs": {
+      "resources/list": 0,
+      "resources/templates/list": 0,
+      "tools/list": 2
+    },
+    "listSamples": 1,
+    "startupMs": 202
+  },
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Returns a list of documentation sections that could be relevant to the user query. IMPORTANT: ALWAYS USE THIS IF YOU ARE ANSWERING QUESTIONS ABOUT NX. NEVER ASSUME KNOWLEDGE ABOUT NX BECAUSE IT WILL PROBABLY BE OUTDATED. Use it to learn about nx, its configuration and options instead of assuming knowledge about it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userQuery": {
+            "description": "The user query to get docs for. You can pass the original user query verbatim or summarize it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userQuery"
+        ],
+        "type": "object"
+      },
+      "name": "nx_docs"
+    }
+  ],
+  "toolsSecondList": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Returns a list of documentation sections that could be relevant to the user query. IMPORTANT: ALWAYS USE THIS IF YOU ARE ANSWERING QUESTIONS ABOUT NX. NEVER ASSUME KNOWLEDGE ABOUT NX BECAUSE IT WILL PROBABLY BE OUTDATED. Use it to learn about nx, its configuration and options instead of assuming knowledge about it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userQuery": {
+            "description": "The user query to get docs for. You can pass the original user query verbatim or summarize it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userQuery"
+        ],
+        "type": "object"
+      },
+      "name": "nx_docs"
+    }
+  ]
+}

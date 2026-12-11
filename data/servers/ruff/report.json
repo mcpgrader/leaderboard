@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "ruff"
+    ]
+  },
+  "cli": {
+    "name": "ruff",
+    "version": "ruff 0.17.7"
+  },
+  "grade": "A",
+  "score": 100,
+  "scoreExact": 100.0,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 437,
+      "cl100k_base": 444,
+      "claude_est": 488
+    },
+    "helpTreeTokens": {
+      "o200k_base": 5821,
+      "cl100k_base": 5853,
+      "claude_est": 6438
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 11,
+    "commandsDiscovered": 10,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "ruff",
+      "message": "Help tree: 5,821 tokens (o200k) across 11 commands probed. Most expensive: check (1,435), format (1,086), analyze graph (625), ruff (437), server (345)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "ruff",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "Ruff: An extremely fast Python linter and code formatter.",
+      "tokens": 437,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "check"
+      ],
+      "description": "Run Ruff on the given files or directories",
+      "tokens": 1435,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "rule"
+      ],
+      "description": "Explain a rule (or all rules)",
+      "tokens": 339,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "config"
+      ],
+      "description": "List or describe the available configuration options",
+      "tokens": 328,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "linter"
+      ],
+      "description": "List all supported upstream linters",
+      "tokens": 313,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "clean"
+      ],
+      "description": "Clear any caches in the current directory and any subdirectories",
+      "tokens": 289,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "format"
+      ],
+      "description": "Run the Ruff formatter on the given files or directories",
+      "tokens": 1086,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "server"
+      ],
+      "description": "Run the language server",
+      "tokens": 345,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "analyze"
+      ],
+      "description": "Run analysis over Python source code",
+      "tokens": 319,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "description": "Display Ruff's version",
+      "tokens": 305,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "analyze",
+        "graph"
+      ],
+      "description": "Generate a map of Python file dependencies or dependents",
+      "tokens": 625,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

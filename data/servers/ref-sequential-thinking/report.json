@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "2",
+  "tool": "mcpgrader",
+  "version": "0.4.8",
+  "rubric": "v3",
+  "securityRules": "v6",
+  "migrationRules": "v4",
+  "performanceRules": "v5",
+  "target": {
+    "type": "stdio",
+    "command": [
+      "node",
+      "/pkg/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
+    ]
+  },
+  "server": {
+    "name": "sequential-thinking-server",
+    "version": "2.2.1"
+  },
+  "era": "modern",
+  "protocolVersion": "2026-07-28",
+  "grade": "A",
+  "score": 96,
+  "scoreExact": 96.0,
+  "caps": [],
+  "scores": {
+    "spec": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 84
+  },
+  "migration": {
+    "target": "2026-07-28",
+    "passed": 8,
+    "total": 8,
+    "era": "modern"
+  },
+  "metrics": {
+    "startupMs": 157,
+    "toolsListTokens": {
+      "o200k_base": 626,
+      "cl100k_base": 608,
+      "claude_est": 669
+    },
+    "toolsListBytes": 2801
+  },
+  "findings": [],
+  "tools": [
+    {
+      "name": "sequentialthinking",
+      "quality": 100,
+      "tokens": 624,
+      "hash": "sha256:4549e4c8be39329a11a085afb266b991de3ace745fcf9dd4d2597e1832d929ce"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": []
+}

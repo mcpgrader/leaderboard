@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "2",
+  "tool": "mcpgrader",
+  "version": "0.4.8",
+  "rubric": "v3",
+  "securityRules": "v6",
+  "migrationRules": "v4",
+  "performanceRules": "v5",
+  "target": {
+    "type": "stdio",
+    "command": [
+      "node",
+      "/pkg/node_modules/@upstash/context7-mcp/dist/index.js"
+    ]
+  },
+  "server": {
+    "name": "Context7",
+    "version": "4.9.9"
+  },
+  "era": "modern",
+  "protocolVersion": "2026-07-28",
+  "grade": "A",
+  "score": 91,
+  "scoreExact": 90.9,
+  "caps": [],
+  "scores": {
+    "spec": 100,
+    "quality": 83,
+    "security": 100,
+    "performance": 84
+  },
+  "migration": {
+    "target": "2026-07-28",
+    "passed": 8,
+    "total": 8,
+    "era": "modern"
+  },
+  "metrics": {
+    "startupMs": 382,
+    "toolsListTokens": {
+      "o200k_base": 1318,
+      "cl100k_base": 1317,
+      "claude_est": 1449
+    },
+    "toolsListBytes": 5955
+  },
+  "findings": [
+    {
+      "id": "QUAL004",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "resolve-library-id",
+      "message": "Description is 1864 characters long",
+      "fix": "Shorten the description to the essentials. Long descriptions cost tokens on every request",
+      "specUrl": null,
+      "jsonPointer": "/tools/0/description",
+      "deduction": 17
+    },
+    {
+      "id": "QUAL004",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "query-docs",
+      "message": "Description is 1055 characters long",
+      "fix": "Shorten the description to the essentials. Long descriptions cost tokens on every request",
+      "specUrl": null,
+      "jsonPointer": "/tools/1/description",
+      "deduction": 0
+    }
+  ],
+  "tools": [
+    {
+      "name": "resolve-library-id",
+      "quality": 88,
+      "tokens": 638,
+      "hash": "sha256:e87c71989f05ee99ea17dd30afe10f7ee6e44c3a496f9ef20bbb352a4dbce40c"
+    },
+    {
+      "name": "query-docs",
+      "quality": 88,
+      "tokens": 679,
+      "hash": "sha256:f2f267d721ac413fc4d1e5b580add47c0262048e16a14ccc19668419065d559b"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": []
+}

@@ -1,0 +1,1036 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "docker"
+    ]
+  },
+  "cli": {
+    "name": "docker",
+    "version": "Docker version 29.10.1, build c48360f"
+  },
+  "grade": "A",
+  "score": 97,
+  "scoreExact": 97.0,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 90,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 934,
+      "cl100k_base": 927,
+      "claude_est": 1020
+    },
+    "helpTreeTokens": {
+      "o200k_base": 8533,
+      "cl100k_base": 8465,
+      "claude_est": 9312
+    },
+    "rootHelpMs": 20,
+    "commandsProbed": 50,
+    "commandsDiscovered": 178,
+    "commandsSkipped": 49,
+    "truncated": true
+  },
+  "findings": [
+    {
+      "id": "CLI009",
+      "severity": "info",
+      "category": "spec",
+      "tool": "docker",
+      "message": "An unknown flag exits 125, not 2",
+      "fix": "Exit with 2 for a usage error such as an unknown flag.",
+      "specUrl": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI101",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "manifest",
+      "message": "1 of 6 listed commands have no description: docker",
+      "fix": "Give every command a one-line description in the help list.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 5
+    },
+    {
+      "id": "CLI102",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "docker",
+      "message": "1 of 56 listed commands have a one-word or very short description: images",
+      "fix": "Describe what each command does in a short sentence.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 5
+    },
+    {
+      "id": "CLI102",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "image",
+      "message": "1 of 12 listed commands have a one-word or very short description: ls",
+      "fix": "Describe what each command does in a short sentence.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 0
+    },
+    {
+      "id": "CLI102",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "stack",
+      "message": "1 of 6 listed commands have a one-word or very short description: ls",
+      "fix": "Describe what each command does in a short sentence.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 0
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "diff",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "pause",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "port",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "rename",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "tag",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "top",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "unpause",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI105",
+      "severity": "info",
+      "category": "quality",
+      "tool": "wait",
+      "message": "The help layout was not recognised with confidence, so description checks were softened to info",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "docker",
+      "message": "Help tree: 8,533 tokens (o200k) across 50 commands probed. Most expensive: create (1,845), docker (934), builder build (526), build (525), container (318)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "",
+      "tokens": 934,
+      "framework": null,
+      "confidence": "high",
+      "quality": 85
+    },
+    {
+      "path": [
+        "ps"
+      ],
+      "description": "",
+      "tokens": 241,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "build"
+      ],
+      "description": "",
+      "tokens": 525,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "pull"
+      ],
+      "description": "",
+      "tokens": 77,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "images"
+      ],
+      "description": "",
+      "tokens": 218,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "search"
+      ],
+      "description": "",
+      "tokens": 67,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "description": "",
+      "tokens": 83,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "info"
+      ],
+      "description": "",
+      "tokens": 92,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "builder"
+      ],
+      "description": "",
+      "tokens": 45,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "checkpoint"
+      ],
+      "description": "",
+      "tokens": 54,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "container"
+      ],
+      "description": "",
+      "tokens": 318,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "context"
+      ],
+      "description": "",
+      "tokens": 120,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "image"
+      ],
+      "description": "",
+      "tokens": 167,
+      "framework": null,
+      "confidence": "high",
+      "quality": 85
+    },
+    {
+      "path": [
+        "manifest"
+      ],
+      "description": "",
+      "tokens": 226,
+      "framework": null,
+      "confidence": "high",
+      "quality": 75
+    },
+    {
+      "path": [
+        "network"
+      ],
+      "description": "",
+      "tokens": 89,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "plugin"
+      ],
+      "description": "",
+      "tokens": 127,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "system"
+      ],
+      "description": "",
+      "tokens": 61,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "volume"
+      ],
+      "description": "",
+      "tokens": 80,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "config"
+      ],
+      "description": "",
+      "tokens": 69,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "node"
+      ],
+      "description": "",
+      "tokens": 116,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "secret"
+      ],
+      "description": "",
+      "tokens": 71,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "service"
+      ],
+      "description": "",
+      "tokens": 117,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "stack"
+      ],
+      "description": "",
+      "tokens": 93,
+      "framework": null,
+      "confidence": "high",
+      "quality": 85
+    },
+    {
+      "path": [
+        "swarm"
+      ],
+      "description": "",
+      "tokens": 95,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "attach"
+      ],
+      "description": "",
+      "tokens": 88,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "commit"
+      ],
+      "description": "",
+      "tokens": 108,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "cp"
+      ],
+      "description": "",
+      "tokens": 161,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "create"
+      ],
+      "description": "",
+      "tokens": 1845,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "diff"
+      ],
+      "description": "",
+      "tokens": 30,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "events"
+      ],
+      "description": "",
+      "tokens": 130,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "export"
+      ],
+      "description": "",
+      "tokens": 51,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "history"
+      ],
+      "description": "",
+      "tokens": 208,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "import"
+      ],
+      "description": "",
+      "tokens": 90,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "inspect"
+      ],
+      "description": "",
+      "tokens": 123,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "load"
+      ],
+      "description": "",
+      "tokens": 113,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "logs"
+      ],
+      "description": "",
+      "tokens": 179,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "pause"
+      ],
+      "description": "",
+      "tokens": 30,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "port"
+      ],
+      "description": "",
+      "tokens": 34,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "rename"
+      ],
+      "description": "",
+      "tokens": 24,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "rmi"
+      ],
+      "description": "",
+      "tokens": 98,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "save"
+      ],
+      "description": "",
+      "tokens": 110,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "stats"
+      ],
+      "description": "",
+      "tokens": 179,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "tag"
+      ],
+      "description": "",
+      "tokens": 36,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "top"
+      ],
+      "description": "",
+      "tokens": 29,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "unpause"
+      ],
+      "description": "",
+      "tokens": 34,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "wait"
+      ],
+      "description": "",
+      "tokens": 35,
+      "framework": null,
+      "confidence": "low",
+      "quality": 100
+    },
+    {
+      "path": [
+        "builder",
+        "build"
+      ],
+      "description": "",
+      "tokens": 526,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "checkpoint",
+        "create"
+      ],
+      "description": "",
+      "tokens": 49,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "checkpoint",
+        "ls"
+      ],
+      "description": "",
+      "tokens": 44,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "container",
+        "attach"
+      ],
+      "description": "",
+      "tokens": 89,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [
+    {
+      "path": [
+        "run"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "exec"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "push"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "login"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "logout"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "kill"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "restart"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "start"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "stop"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "builder",
+        "prune"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "checkpoint",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "exec"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "kill"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "prune"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "restart"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "run"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "start"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "stop"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "container",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "context",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "context",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "image",
+        "prune"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "image",
+        "push"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "image",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "manifest",
+        "push"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "manifest",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "network",
+        "prune"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "network",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "install"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "push"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "upgrade"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "system",
+        "prune"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "volume",
+        "prune"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "volume",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "volume",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "config",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "node",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "node",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "secret",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "service",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "service",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "stack",
+        "deploy"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "stack",
+        "rm"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "swarm",
+        "init"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "swarm",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": [
+    "stopped at 50 commands: more were listed",
+    "Skipped 49 listed commands (run, exec, push, login, logout, +44 more): risky name and no `help` command to read them through"
+  ],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

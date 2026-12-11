@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "2",
+  "tool": "mcpgrader",
+  "version": "0.4.8",
+  "rubric": "v3",
+  "securityRules": "v6",
+  "migrationRules": "v4",
+  "performanceRules": "v5",
+  "target": {
+    "type": "stdio",
+    "command": [
+      "python",
+      "-c",
+      "import sys, importlib\nobj = importlib.import_module('mcp_server_motherduck')\nfor part in 'main'.split('.'):\n    obj = getattr(obj, part)\nsys.argv[0] = 'mcp-server-motherduck'\nsys.exit(obj())\n",
+      "--db-path",
+      ":memory:",
+      "--read-write"
+    ]
+  },
+  "server": {
+    "name": "mcp-server-motherduck",
+    "version": "1.1.1"
+  },
+  "era": "modern",
+  "protocolVersion": "2026-07-28",
+  "grade": "A",
+  "score": 92,
+  "scoreExact": 92.35,
+  "caps": [],
+  "scores": {
+    "spec": 99,
+    "quality": 90,
+    "security": 85,
+    "performance": 100
+  },
+  "migration": {
+    "target": "2026-07-28",
+    "passed": 8,
+    "total": 9,
+    "era": "modern"
+  },
+  "metrics": {
+    "startupMs": 1229,
+    "toolsListTokens": {
+      "o200k_base": 655,
+      "cl100k_base": 641,
+      "claude_est": 705
+    },
+    "toolsListBytes": 2914
+  },
+  "findings": [
+    {
+      "id": "QUAL013",
+      "severity": "info",
+      "category": "quality",
+      "tool": null,
+      "message": "3 tools do not say what they return: list_databases, list_tables, list_columns",
+      "fix": "Say what the tool returns, e.g. the fields or the shape of the result",
+      "specUrl": null,
+      "jsonPointer": "/tools",
+      "deduction": 10,
+      "affectedTools": [
+        "list_databases",
+        "list_tables",
+        "list_columns"
+      ]
+    },
+    {
+      "id": "SEC006",
+      "severity": "warn",
+      "category": "security",
+      "tool": "execute_query",
+      "message": "Unconstrained SQL parameter `sql` accepts any string",
+      "fix": "Add an `enum` or `pattern` to the parameter, or accept structured arguments instead of free text.",
+      "specUrl": null,
+      "jsonPointer": "/tools/0/inputSchema/properties/sql"
+    },
+    {
+      "id": "MIG009",
+      "severity": "info",
+      "category": "migration",
+      "tool": null,
+      "message": "Server advertises `logging`, which is deprecated in 2026-07-28 but not removed",
+      "fix": "Plan to move off protocol logging eventually; write logs to stderr or your own telemetry",
+      "specUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic",
+      "jsonPointer": null
+    }
+  ],
+  "tools": [
+    {
+      "name": "execute_query",
+      "quality": 100,
+      "tokens": 167,
+      "hash": "sha256:1fb5f5e1db2efb57a081e71feae854b2174891486bbfdd1862ec2ed80ad0a9a0"
+    },
+    {
+      "name": "list_databases",
+      "quality": 92,
+      "tokens": 116,
+      "hash": "sha256:fab09c3653ed11359b78317f5b3b034b643ba2dbe6c44d6e922bd89abad3a4b7"
+    },
+    {
+      "name": "list_tables",
+      "quality": 92,
+      "tokens": 176,
+      "hash": "sha256:f3cf8dd264122f673bc3d5c819cb5174eb8b582ef810fca3bf06cf5e46f480b3"
+    },
+    {
+      "name": "list_columns",
+      "quality": 92,
+      "tokens": 197,
+      "hash": "sha256:e0a7d8327850992903974d69c45422c8787eed1f0350626689076ce16533579c"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": []
+}

@@ -1,0 +1,18 @@
+{
+ "counts": {
+  "failed": 0,
+  "graded": 17,
+  "kept": 0,
+  "paused": 0,
+  "requires-login": 0
+ },
+ "date": "2026-12-11",
+ "mcpgrader": "0.4.8",
+ "rules": {
+  "migration": "v4",
+  "performance": "v5",
+  "rubric": "v3",
+  "security": "v6"
+ },
+ "run": "48895814750"
+}
