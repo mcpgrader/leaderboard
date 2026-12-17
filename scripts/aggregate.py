@@ -39,8 +39,9 @@ a private finding's message is in --data or --site. A server that has more of th
 (none, for a server that was not published) is embargoed for EMBARGO_DAYS days from the day it was first seen, or
 until a check no longer finds more: it keeps its last published state, or is not published at all when it has none.
 With --private-history the findings are recorded in full in `DIR/embargo/<id>.json` for the private notice to the
-maintainers, and the record holds the start of the window. Without it the window cannot start, so the embargo lasts
-until a check clears it.
+maintainers, and the record holds the start of the window. When the window ends the record keeps the counts that were
+released, so the same findings are never held again. Without it the window cannot start, so the embargo lasts until a
+check clears it.
 
 An id outside the published set is never printed. After the site is built a guard checks --data and
 --site against an allowlist of published ids and fails the run if anything else is there.
@@ -558,18 +559,31 @@ class Run:
         return self.private_dir / "embargo" / f"{ident}.json"
 
     def under_embargo(self, ident: str, report: dict, plan_entry: dict | None = None) -> bool:
-        """True when `report` has more findings of a private rule than the last published report of the server (none
-        when it was not published) and the embargo window, which starts the first day this is seen, is not over.
+        """True when `report` has more findings of a private rule than were published for the server, and the embargo
+        window, which starts the first day this is seen, is not over.
+
+        What was published is the larger of the last published report (none when it was not published) and the counts
+        whose window already ended (`released_counts` in the record), so findings that waited their 90 days are never
+        held again, even when the server was outside the published set the day the window ended.
 
         While it is true the private record `embargo/<id>.json` holds the full private findings, for the notice to
-        the maintainers. A report that no longer has more clears the record; so does the end of the window, and the
-        finding is then published, redacted like any other."""
+        the maintainers. When a check no longer finds more, the open window is closed. At the end of the window the
+        findings are published, redacted like any other, and the record keeps only their counts as `released_counts`.
+        A check that finds fewer lowers those counts, so a finding that comes back later is new again."""
         counts = private_counts(report)
-        if not has_more(counts, self.baseline.get(ident, {})):
-            self.clear_embargo(ident)
-            return False
         record = read_json(self.embargo_file(ident), {}) if self.private_dir else {}
-        since = record.get("since") if isinstance(record, dict) else None
+        record = record if isinstance(record, dict) else {}
+        released = {
+            rule: n for rule, n in (record.get("released_counts") or {}).items()
+            if isinstance(n, int) and not isinstance(n, bool) and n > 0
+        } if isinstance(record.get("released_counts"), dict) else {}
+        published = dict(self.baseline.get(ident, {}))
+        for rule, n in released.items():
+            published[rule] = max(published.get(rule, 0), n)
+        if not has_more(counts, published):
+            self.settle_embargo(ident, record, {rule: min(n, counts.get(rule, 0)) for rule, n in released.items()})
+            return False
+        since = record.get("since") if record.get("state", "embargo") == "embargo" else None
         try:
             elapsed = days_between(since, self.today)
         except (TypeError, ValueError):
@@ -577,25 +591,37 @@ class Run:
         if elapsed < 0:
             since, elapsed = self.today, 0
         if elapsed >= EMBARGO_DAYS:
-            self.clear_embargo(ident)
+            for rule, n in counts.items():
+                released[rule] = max(released.get(rule, 0), n)
+            self.settle_embargo(ident, dict(record, released=self.today), released)
             self.released.add(ident)
             return False
         self.embargoed.add(ident)
         if self.private_dir is not None:
             until = datetime.date.fromisoformat(since) + datetime.timedelta(days=EMBARGO_DAYS)
             write_json(self.embargo_file(ident), {
-                "id": ident, "since": since, "until": until.isoformat(), "last_seen": self.today,
+                "id": ident, "state": "embargo", "since": since, "until": until.isoformat(), "last_seen": self.today,
                 "version": self.detected_version(plan_entry, report)[0] if plan_entry
                 else self.state(ident).get("detected_version"),
                 "mcpgrader": str(report.get("version")), "grade": report.get("grade"), "score": report.get("score"),
-                "published_counts": self.baseline.get(ident, {}), "counts": counts,
+                "published_counts": published, "counts": counts,
+                "released": record.get("released"), "released_counts": released,
                 "findings": private_findings(report),
             })
         return True
 
-    def clear_embargo(self, ident: str) -> None:
-        if self.private_dir is not None:
+    def settle_embargo(self, ident: str, record: dict, released: dict[str, int]) -> None:
+        """No open window: keep only the counts that already waited their window (`state: released`, no findings),
+        or no record at all when there are none."""
+        if self.private_dir is None:
+            return
+        released = {rule: n for rule, n in released.items() if n > 0}
+        if not released:
             self.embargo_file(ident).unlink(missing_ok=True)
+            return
+        settled = {"id": ident, "state": "released", "released": record.get("released"), "released_counts": released}
+        if record != settled:
+            write_json(self.embargo_file(ident), settled)
 
     def keep_published(self, ident: str) -> bool:
         """Leave a server under embargo exactly as it was last published: same snapshot, report, state and history.

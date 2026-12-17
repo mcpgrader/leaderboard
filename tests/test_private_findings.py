@@ -18,13 +18,13 @@ from private_findings import (
     secrets_of,
 )
 
-SQL = {
-    "id": "SEC006", "severity": "warn", "category": "security", "tool": "execute_query",
-    "message": "Unconstrained SQL parameter `sql` accepts any string",
-    "fix": "Add an `enum` or `pattern` to the parameter, or accept structured arguments instead of free text.",
-    "specUrl": None, "jsonPointer": "/tools/0/inputSchema/properties/sql", "affectedToolNames": ["execute_query"],
+EXPR = {
+    "id": "SEC006", "severity": "warn", "category": "security", "tool": "run_report",
+    "message": "Free-text expression parameter `expr` is passed on unchecked",
+    "fix": "Limit `expr` to a fixed set of report names.",
+    "specUrl": None, "jsonPointer": "/tools/0/inputSchema/properties/expr", "affectedToolNames": ["run_report"],
 }
-SHELL = dict(SQL, tool="run_shell", message="Unconstrained shell parameter `cmd` accepts any string",
+SHELL = dict(EXPR, tool="run_shell", message="Unconstrained shell parameter `cmd` accepts any string",
              jsonPointer="/tools/1/inputSchema/properties/cmd", affectedToolNames=["run_shell"])
 HEADER = {
     "id": "SEC011", "severity": "info", "category": "security", "tool": "call_api",
@@ -43,22 +43,22 @@ QUALITY = {
     "jsonPointer": "/tools", "deduction": 10, "affectedTools": ["a", "b", "c"],
 }
 
-MOTHERDUCK_MD = """## mcpgrader: grade A (92/100)
+EXAMPLE_REPORT_MD = """## mcpgrader: grade A (94/100)
 
 | Category | Score | Findings |
 |---|---|---|
-| Security | 85 | 1 finding: 1 warn |
+| Security | 88 | 1 finding: 1 warn |
 
 ### Top findings
 
 | Severity | Id | Tool | Message | Fix |
 |---|---|---|---|---|
-| warn | SEC006 | execute\\_query | Unconstrained SQL parameter `sql` accepts any string | Add an `enum` or `pattern` to the parameter, or accept structured arguments instead of free text. |
+| warn | SEC006 | run\\_report | Free-text expression parameter `expr` is passed on unchecked | Limit `expr` to a fixed set of report names. |
 | info | QUAL013 | × 3 tools | 3 tools do not say what they return | Say what it returns |
 
 **Affected tools**
 
-- SEC006 (1 tool): execute\\_query
+- SEC006 (1 tool): run\\_report
 - QUAL013 (3 tools): a, b, c
 """
 
@@ -72,7 +72,7 @@ class RedactionTest(unittest.TestCase):
         return {"grade": "A", "score": 92, "scoreExact": 91.6, "findings": list(findings), **extra}
 
     def test_private_findings_keep_only_rule_severity_and_count(self):
-        report = self.report(SQL, SHELL, HEADER, PUBLIC, QUALITY)
+        report = self.report(EXPR, SHELL, HEADER, PUBLIC, QUALITY)
         redacted = redact_report(report)
         self.assertEqual(private_counts(redacted), {"SEC006": 2, "SEC011": 1})
         self.assertEqual([f["id"] for f in redacted["findings"]], ["SEC006", "SEC006", "SEC011", "SEC007", "QUAL013"])
@@ -86,41 +86,41 @@ class RedactionTest(unittest.TestCase):
         self.assertEqual(redacted["findings"][3:], [PUBLIC, QUALITY], "other findings keep their detail")
         self.assertEqual((redacted["grade"], redacted["score"], redacted["scoreExact"]), ("A", 92, 91.6))
         text = json.dumps(redacted)
-        for secret in ("execute_query", "run_shell", "api_token", "properties/sql", "structured arguments"):
+        for secret in ("run_report", "run_shell", "api_token", "properties/expr", "fixed set of report"):
             self.assertNotIn(secret, text)
-        self.assertEqual(report["findings"][0], SQL, "the input is not changed")
+        self.assertEqual(report["findings"][0], EXPR, "the input is not changed")
 
     def test_redacting_twice_changes_nothing_and_a_clean_report_is_untouched(self):
-        once = redact_report(self.report(SQL, QUALITY))
+        once = redact_report(self.report(EXPR, QUALITY))
         self.assertEqual(redact_report(once), once)
         clean = self.report(PUBLIC, QUALITY)
         self.assertIs(redact_report(clean), clean)
 
     def test_quoting_lists_drop_items_that_mention_a_private_finding(self):
-        report = self.report(SQL, QUALITY, whyNotA=["Security: SEC006 on execute_query", "Quality: 3 tools lack returns"],
-                             caps=[{"rule": "SEC006", "reason": "sql"}], whyNotAParts=[[{"text": "execute_query"}]])
+        report = self.report(EXPR, QUALITY, whyNotA=["Security: SEC006 on run_report", "Quality: 3 tools lack returns"],
+                             caps=[{"rule": "SEC006", "reason": "expr"}], whyNotAParts=[[{"text": "run_report"}]])
         redacted = redact_report(report)
         self.assertEqual(redacted["whyNotA"], ["Quality: 3 tools lack returns"])
         self.assertEqual(redacted["caps"], [])
         self.assertEqual(redacted["whyNotAParts"], [])
 
     def test_markdown_rows_are_reduced_and_other_mentions_dropped(self):
-        text = redact_markdown(MOTHERDUCK_MD, self.report(SQL, QUALITY))
+        text = redact_markdown(EXAMPLE_REPORT_MD, self.report(EXPR, QUALITY))
         self.assertIn(f"| warn | SEC006 |  | {PRIVATE_MESSAGE} |  |", text)
         self.assertIn("| info | QUAL013 | × 3 tools |", text)
         self.assertIn("- QUAL013 (3 tools): a, b, c", text)
-        self.assertNotIn("execute", text)
-        self.assertNotIn("structured arguments", text)
-        self.assertFalse(leaks(text, secrets_of(self.report(SQL))))
-        self.assertEqual(redact_markdown(MOTHERDUCK_MD, self.report(QUALITY)), MOTHERDUCK_MD)
+        self.assertNotIn("run\\_report", text)
+        self.assertNotIn("fixed set of report", text)
+        self.assertFalse(leaks(text, secrets_of(self.report(EXPR))))
+        self.assertEqual(redact_markdown(EXAMPLE_REPORT_MD, self.report(QUALITY)), EXAMPLE_REPORT_MD)
 
     def test_leaks_finds_a_message_in_markdown_or_html(self):
-        secrets = secrets_of(self.report(SQL, PUBLIC))
-        self.assertEqual(secrets, [SQL["message"]], "only private messages are searched for")
-        self.assertTrue(leaks(MOTHERDUCK_MD, secrets))
-        self.assertTrue(leaks("<li>Unconstrained SQL parameter <code>sql</code> accepts any&#32;string</li>", secrets))
-        self.assertFalse(leaks("<li>execute_query</li><li>sql</li>", secrets), "a tool or parameter name alone is public")
-        self.assertEqual(secrets_of(redact_report(self.report(SQL))), [])
+        secrets = secrets_of(self.report(EXPR, PUBLIC))
+        self.assertEqual(secrets, [EXPR["message"]], "only private messages are searched for")
+        self.assertTrue(leaks(EXAMPLE_REPORT_MD, secrets))
+        self.assertTrue(leaks("<li>Free-text expression parameter <code>expr</code> is passed on&#32;unchecked</li>", secrets))
+        self.assertFalse(leaks("<li>run_report</li><li>expr</li>", secrets), "a tool or parameter name alone is public")
+        self.assertEqual(secrets_of(redact_report(self.report(EXPR))), [])
 
     def test_counts_compare_per_rule(self):
         self.assertTrue(has_more({"SEC006": 1}, {}))
@@ -180,8 +180,8 @@ class EmbargoCase(AggregateCase):
         return "\n".join(texts)
 
     def seed_published_finding(self, *findings):
-        """The stored state of a server that was published with these findings before this change (the motherduck
-        case): a clean first run, then its stored snapshot and report are given the findings, unredacted."""
+        """The stored state of a server that was published with these findings before this change
+        (an existing published finding): a clean first run, then its stored snapshot and report are given the findings, unredacted."""
         self.grade("srv-a", "A", 90)
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
@@ -193,8 +193,8 @@ class EmbargoCase(AggregateCase):
 
 class RedactedPublishingTest(EmbargoCase):
     def test_an_already_published_finding_stays_published_with_its_detail_redacted(self):
-        self.seed_published_finding(SQL, QUALITY)
-        self.grade("srv-a", "A", 90, findings=[SQL, QUALITY])
+        self.seed_published_finding(EXPR, QUALITY)
+        self.grade("srv-a", "A", 90, findings=[EXPR, QUALITY])
         self.run_day(day(1))
         self.assertIn("srv-a", self.site_names())
         report = self.report()
@@ -205,8 +205,8 @@ class RedactedPublishingTest(EmbargoCase):
         self.assertEqual(self.state("srv-a")["last_checked"], day(1))
         self.assertIn(f"SEC006  {PRIVATE_MESSAGE}", self.page())
         published = self.published_text()
-        self.assertNotIn(SQL["message"], published)
-        self.assertNotIn("execute_query", published)
+        self.assertNotIn(EXPR["message"], published)
+        self.assertNotIn("run_report", published)
         self.assertIsNone(self.record(), "nothing new, so no embargo")
         self.assertTrue(self.private_lines()[day(1)]["pub"])
 
@@ -219,10 +219,10 @@ class RedactedPublishingTest(EmbargoCase):
         self.assertFalse((self.private / "embargo").exists())
 
     def test_the_guard_fails_when_a_private_message_reaches_the_site(self):
-        self.seed_published_finding(SQL)
-        self.grade("srv-a", "A", 90, findings=[SQL])
+        self.seed_published_finding(EXPR)
+        self.grade("srv-a", "A", 90, findings=[EXPR])
         done = self.run_aggregate(day(1), extra=("--private-history", str(self.private)),
-                                  env={"STUB_SITE_LEAK": "<p>Unconstrained SQL parameter <code>sql</code> accepts any string</p>"})
+                                  env={"STUB_SITE_LEAK": "<p>Free-text expression parameter <code>expr</code> is passed on unchecked</p>"})
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("detail of a private security finding", done.all_output)
         self.assertNotIn("srv-a", done.all_output)
@@ -230,7 +230,7 @@ class RedactedPublishingTest(EmbargoCase):
 
 class EmbargoTest(EmbargoCase):
     def test_a_new_server_with_a_private_finding_is_not_published_and_is_recorded(self):
-        self.grade("srv-a", "A", 95, findings=[SQL, HEADER])
+        self.grade("srv-a", "A", 95, findings=[EXPR, HEADER])
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
         self.assertEqual(self.site_names(), ["srv-b"])
@@ -239,16 +239,16 @@ class EmbargoTest(EmbargoCase):
         self.assertEqual((record["since"], record["until"], record["last_seen"]), (day(0), day(90), day(0)))
         self.assertEqual(record["counts"], {"SEC006": 1, "SEC011": 1})
         self.assertEqual(record["published_counts"], {})
-        self.assertEqual(record["findings"], [SQL, HEADER], "the private record has the full detail")
+        self.assertEqual(record["findings"], [EXPR, HEADER], "the private record has the full detail")
         self.assertFalse(self.private_lines()[day(0)]["pub"])
-        self.assertNotIn("execute_query", self.published_text())
+        self.assertNotIn("run_report", self.published_text())
 
     def test_a_published_server_that_gains_one_keeps_its_last_published_state(self):
         self.grade("srv-a", "A", 90)
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
         before = {n: (self.server_dir("srv-a") / n).read_bytes() for n in ("snapshot.json", "report.json", "state.json", "history.jsonl")}
-        self.grade("srv-a", "A", 93, findings=[SQL], tools=[{"hash": "new"}])
+        self.grade("srv-a", "A", 93, findings=[EXPR], tools=[{"hash": "new"}])
         self.run_day(day(1))
         self.assertEqual(self.site_names(), ["srv-a", "srv-b"])
         for name, data in before.items():
@@ -256,7 +256,7 @@ class EmbargoTest(EmbargoCase):
         self.assertEqual(self.record()["since"], day(1))
         self.assertEqual(self.record()["published_counts"], {})
         self.assertFalse(self.private_lines()[day(1)]["pub"], "the embargoed day is not a published day")
-        self.assertNotIn(SQL["message"], self.published_text())
+        self.assertNotIn(EXPR["message"], self.published_text())
         # Still there the next day, with the same window.
         self.run_day(day(2))
         self.assertEqual(self.site_names(), ["srv-a", "srv-b"])
@@ -264,8 +264,8 @@ class EmbargoTest(EmbargoCase):
         self.assertEqual((self.record()["since"], self.record()["last_seen"]), (day(1), day(2)))
 
     def test_more_findings_of_a_published_rule_is_new(self):
-        self.seed_published_finding(SQL)
-        self.grade("srv-a", "A", 90, findings=[SQL, SHELL])
+        self.seed_published_finding(EXPR)
+        self.grade("srv-a", "A", 90, findings=[EXPR, SHELL])
         self.run_day(day(1))
         self.assertIn("srv-a", self.site_names())
         self.assertEqual(private_counts(self.report()), {"SEC006": 1}, "the last published state is kept")
@@ -277,7 +277,7 @@ class EmbargoTest(EmbargoCase):
         self.grade("srv-a", "A", 90)
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
-        self.grade("srv-a", "A", 93, findings=[SQL])
+        self.grade("srv-a", "A", 93, findings=[EXPR])
         self.run_day(day(1))
         self.assertIsNotNone(self.record())
         self.grade("srv-a", "A", 94)
@@ -287,7 +287,7 @@ class EmbargoTest(EmbargoCase):
         self.assertTrue(self.private_lines()[day(2)]["pub"])
 
     def test_after_90_days_the_finding_is_published_redacted(self):
-        self.grade("srv-a", "A", 95, findings=[SQL])
+        self.grade("srv-a", "A", 95, findings=[EXPR])
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
         self.run_day(day(EMBARGO_DAYS - 1))
@@ -295,18 +295,64 @@ class EmbargoTest(EmbargoCase):
         self.assertEqual(self.record()["since"], day(0))
         self.run_day(day(EMBARGO_DAYS))
         self.assertEqual(self.site_names(), ["srv-a", "srv-b"])
-        self.assertIsNone(self.record())
+        released = {"id": "srv-a", "state": "released", "released": day(EMBARGO_DAYS), "released_counts": {"SEC006": 1}}
+        self.assertEqual(self.record(), released, "only the released counts are kept, not the findings")
         report = self.report()
         self.assertEqual((report["grade"], report["score"]), ("A", 95))
         self.assertEqual(report["findings"][0]["message"], PRIVATE_MESSAGE)
-        self.assertNotIn(SQL["message"], self.published_text())
+        self.assertNotIn(EXPR["message"], self.published_text())
         # From now on it is the published state: the next day is not new.
         self.run_day(day(EMBARGO_DAYS + 1))
         self.assertIn("srv-a", self.site_names())
+        self.assertEqual(self.record(), released)
+
+    def test_a_window_that_ends_outside_the_published_set_is_not_started_again(self):
+        # demo_max 1: srv-b ranks first, so srv-a is outside the set on the day its window ends.
+        self.configure([server_row("srv-a"), server_row("srv-b")], public_set="demo", demo_max=1, grace_days=1)
+        self.grade("srv-a", "A", 95, findings=[EXPR])
+        self.grade("srv-b", "A", 99)
+        self.run_day(day(0))
+        self.run_day(day(EMBARGO_DAYS))
+        self.assertEqual(self.site_names(), ["srv-b"])
+        self.assertFalse(self.server_dir("srv-a").exists(), "outside the set, so nothing is stored for it")
+        self.assertEqual(self.record()["state"], "released")
+        # The next day srv-b drops below A, so srv-a is in the set: it is published at once, not held again.
+        self.grade("srv-b", "B", 80)
+        self.run_day(day(EMBARGO_DAYS + 1))
+        self.assertEqual(self.site_names(), ["srv-a"])
+        self.assertEqual(self.state("srv-a")["last_checked"], day(EMBARGO_DAYS + 1))
+        self.assertEqual(private_counts(self.report()), {"SEC006": 1})
+        self.assertEqual(self.record()["released_counts"], {"SEC006": 1})
+        self.assertTrue(self.private_lines()[day(EMBARGO_DAYS + 1)]["pub"])
+        self.assertNotIn(EXPR["message"], self.published_text())
+
+    def test_after_the_window_a_new_finding_or_one_that_comes_back_is_held_again(self):
+        self.grade("srv-a", "A", 95, findings=[EXPR])
+        self.grade("srv-b", "A", 80)
+        self.run_day(day(0))
+        self.run_day(day(EMBARGO_DAYS))
+        self.assertIn("srv-a", self.site_names())
+        # One more of the same rule: a new window, which remembers what was released. (The stub keeps a stored
+        # snapshot unless the tools hash changes, so each change of findings comes with new tools, as it would.)
+        self.grade("srv-a", "A", 95, findings=[EXPR, SHELL], tools=[{"hash": "two"}])
+        self.run_day(day(EMBARGO_DAYS + 1))
+        record = self.record()
+        self.assertEqual((record["state"], record["since"]), ("embargo", day(EMBARGO_DAYS + 1)))
+        self.assertEqual((record["released_counts"], record["counts"]), ({"SEC006": 1}, {"SEC006": 2}))
+        self.assertEqual(private_counts(self.report()), {"SEC006": 1}, "the last published state is kept")
+        # Fixed: the window closes and, with nothing left, so does the record.
+        self.grade("srv-a", "A", 96, tools=[{"hash": "fixed"}])
+        self.run_day(day(EMBARGO_DAYS + 2))
         self.assertIsNone(self.record())
+        self.assertEqual(private_counts(self.report()), {})
+        # The finding comes back: it was fixed and is new again.
+        self.grade("srv-a", "A", 95, findings=[EXPR], tools=[{"hash": "back"}])
+        self.run_day(day(EMBARGO_DAYS + 3))
+        self.assertEqual(self.record()["since"], day(EMBARGO_DAYS + 3))
+        self.assertEqual(self.state("srv-a")["last_checked"], day(EMBARGO_DAYS + 2))
 
     def test_without_the_private_store_the_embargo_does_not_lift(self):
-        self.grade("srv-a", "A", 95, findings=[SQL])
+        self.grade("srv-a", "A", 95, findings=[EXPR])
         self.grade("srv-b", "A", 80)
         self.run_day(day(0), private=False)
         self.run_day(day(EMBARGO_DAYS + 30), private=False)
@@ -319,25 +365,25 @@ class EmbargoTest(EmbargoCase):
         # Today's probe of srv-a fails (grace), and the regrade of its stored snapshot now finds SEC006.
         self.remove_artifact("srv-a")
         path = self.server_dir("srv-a") / "snapshot.json"
-        path.write_text(json.dumps(dict(json.loads(path.read_text(encoding="utf-8")), findings=[SQL])), encoding="utf-8")
+        path.write_text(json.dumps(dict(json.loads(path.read_text(encoding="utf-8")), findings=[EXPR])), encoding="utf-8")
         self.run_day(day(1))
         self.assertEqual(self.site_names(), ["srv-b"])
         self.assertFalse(self.server_dir("srv-a").exists())
         self.assertEqual(self.record()["since"], day(1))
-        self.assertNotIn(SQL["message"], self.published_text())
+        self.assertNotIn(EXPR["message"], self.published_text())
 
     def test_a_failed_probe_keeps_the_embargo_record(self):
         self.grade("srv-a", "A", 90)
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
-        self.grade("srv-a", "A", 93, findings=[SQL])
+        self.grade("srv-a", "A", 93, findings=[EXPR])
         self.run_day(day(1))
         self.remove_artifact("srv-a")
         self.run_day(day(1))
         self.assertEqual(self.record()["since"], day(1))
 
     def test_an_opted_out_server_loses_its_record(self):
-        self.grade("srv-a", "A", 95, findings=[SQL])
+        self.grade("srv-a", "A", 95, findings=[EXPR])
         self.grade("srv-b", "A", 80)
         self.run_day(day(0))
         self.assertIsNotNone(self.record())

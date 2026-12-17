@@ -467,9 +467,11 @@ Some findings say where a listed server could be attacked. The tool list they co
 
 - A server that was published keeps its last published state exactly: snapshot, report, `state.json` (so the last checked date stays), history and rank. Nothing is added to its public history. A server that was not published is not published.
 - Today's private history line has `pub: false`.
-- With the private store, `embargo/<id>.json` holds `since` (the first day it was seen), `until` (`since` plus 90 days), `last_seen`, the version, grade and score, the counts published and found, and the full private findings. This is the queue for the private notice: a maintainer of the leaderboard reads it and contacts the server's maintainers through their security or contact channel (see `docs/site/notice-process.md`).
+- With the private store, `embargo/<id>.json` holds `state: embargo`, `since` (the first day it was seen), `until` (`since` plus 90 days), `last_seen`, the version, grade and score, the counts published and found, and the full private findings. This is the queue for the private notice: a maintainer of the leaderboard reads it and contacts the server's maintainers through their security or contact channel (see `docs/site/notice-process.md`).
 
-It ends when a check no longer finds more (the record is deleted and the server is published as usual), or on the 90th day after `since`, when the server is published with its current grade and the findings redacted, and the record is deleted. A failed probe changes nothing.
+It ends when a check no longer finds more (the server is published as usual), or on the 90th day after `since`, when the server is published with its current grade and the findings redacted. A failed probe changes nothing.
+
+An ended window is remembered. On the 90th day the record becomes `{"state": "released", "released": <date>, "released_counts": {...}}`, with the counts and no findings. The baseline is then the larger of the stored report and `released_counts`, rule by rule, so the same findings are never held again, even when the server was outside the published set on the day its window ended and has no stored report. More findings than that open a new window, whose record carries the released counts. A check that finds fewer lowers them, so a finding that was fixed and comes back is new again; at zero the record is deleted. Without the record (no private store) nothing is remembered, as below.
 
 When a rule change, or the regrade of a server kept in grace or under embargo, finds more private findings in a stored snapshot, there is no earlier state to keep (the regrade is of that state), so the server is not published and is recorded as under embargo.
 
@@ -478,7 +480,7 @@ Why this mechanism: the `data` branch is public and is replaced by one orphan co
 Limits, accepted:
 
 - Without the private store (`LEADERBOARD_HISTORY_TOKEN` not set) the window cannot start, so an embargo lasts until a check clears it, and nothing is recorded. The run already warns that the private history was skipped.
-- The baseline is the stored report, so a server that leaves the published set and comes back with a private finding it had before is treated as new and waits 90 days.
+- Apart from released counts, the baseline is the stored report, so a server that leaves the published set and comes back with a private finding that was published before (not one that waited its window) is treated as new and waits 90 days.
 - A server under embargo shows an older "last checked" date, which can look stale.
 - There is no automatic alert: the maintainer checks `embargo/` in the private repository (`ls embargo/` in the checkout under "Inspect" above).
 
