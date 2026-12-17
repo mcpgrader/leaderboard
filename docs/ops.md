@@ -75,12 +75,14 @@ An orphan branch, so its history never mixes with code:
 data/meta.json                       last run: date, run id, mcpgrader version, rule versions
 data/servers/index.json              batch index (input to `mcpgrader site`)
 data/servers/<id>/snapshot.json      latest snapshot, stderr_tail blanked
-data/servers/<id>/report.json        report from the pinned mcpgrader
-data/servers/<id>/report.md
+data/servers/<id>/report.json        report from the pinned mcpgrader, private findings redacted
+data/servers/<id>/report.md          the same, redacted
 data/servers/<id>/error.txt          only while the last probe failed
 data/servers/<id>/state.json         see below
 data/servers/<id>/history.jsonl      one line per run
 ```
+
+Findings of the rules in `PRIVATE_RULES` keep only their rule id, severity and count in `report.json` and `report.md` (see [Private security findings](#private-security-findings)).
 
 `data/servers` is a valid batch directory, so `mcpgrader batch --regrade data/servers` and `mcpgrader site data/servers` work on it directly.
 
@@ -374,10 +376,11 @@ PRs against `servers.yaml` run `validate` (schema plus cross-field rules) and `d
 - A removal request from a maintainer is honoured, and the server is hidden within 24 hours (see [Hide a server now](#hide-a-server-now)) and stays hidden while it is reviewed; we reply within 3 business days. The entry stays as `enabled: false, opted_out: true` so it is not added again; its data and pages are removed from the next build, and history is deleted on request.
 - Servers are probed at most once a day, with an identifying User-Agent on HTTP, and tools are never called.
 - Security findings are described as "suspicious", never "malicious".
+- Findings of the rules in `PRIVATE_RULES` are published with their rule id, severity and count only, and a new one is held back for up to 90 days (see [Private security findings](#private-security-findings)).
 
 ### Before the first public run
 
-Each maintainer gets a preview before anything is published (phase 3): an issue in the server's repository with the grade, the report summary and the reproduce command, and 14 days to respond. If the report has a security error, contact goes through the vendor's private security channel first, never a public issue. Progress is tracked in one checklist issue in this repository.
+Each maintainer gets a preview before anything is published (phase 3): an issue in the server's repository with the grade, the report summary and the reproduce command, and 14 days to respond. If the report has a security error, or a finding of a rule in `PRIVATE_RULES`, contact goes through the vendor's private security channel first, never a public issue (see [Private security findings](#private-security-findings)). Progress is tracked in one checklist issue in this repository.
 
 ## Runbooks
 
@@ -449,7 +452,40 @@ The public `history.jsonl` of a server is deleted when it leaves the published s
 - **Never public:** the directory is not an artifact and is never printed. `aggregate.py --private-history DIR` refuses a `DIR` inside or around `--data` or `--site`. The guard fails the run if a public `history.jsonl` has a `pub` key. In demo mode, every public line must also be an object with exactly the public keys (`d`, `v`, `g`, `s`, `t`, `m`, `src`, `st`), `st: ok` and a grade at or above `demo_min_grade`, with or without the private store; with it, the line must also match a private line with `pub: true`, `st: ok` and the same `d`, `g` and `s`.
 - **Re-entry:** when a server is published and its public `history.jsonl` is missing (it dropped out and came back), `aggregate.py` rebuilds that file from the private one, keeping only the lines with `pub: true` and `st: ok`, in the public format without `pub`. So the public page shows only the days it was listed, and none of the days it was out. The first run with no private file for a server imports its existing public `history.jsonl`; a day is marked `pub: true` only if it qualifies (demo mode: ok and at or above `demo_min_grade`), otherwise `pub: false`. A non-qualifying line left in a public file still stops the run at the guard.
 - **Removal:** a server removed from `servers.yaml`, or opted out, has its private file deleted by the next run.
+- **Embargo records:** the same checkout holds `embargo/<id>.json` for a server whose private security findings are under embargo (see [Private security findings](#private-security-findings)). `push_private_history.sh` commits `embargo/` with `history/`.
 - **Inspect:** `git clone -b leaderboard-history git@github.com:mcpgrader/mcpgrader-dev.git /tmp/lb-history`, then for example `jq -c 'select(.pub|not)' history/<id>.jsonl` for the days a server was not shown. Do not copy it into the repository, an issue or an artifact.
+
+### Private security findings
+
+Some findings say where a listed server could be attacked. The tool list they come from is public and anyone can grade it again, so the aim is not secrecy: it is that the leaderboard does not publish a ranked list of servers with that detail. `PRIVATE_RULES` in `scripts/private_findings.py` is the one list of these rules: today SEC006 (an unconstrained shell, code or SQL-like string parameter, named with its tool and parameter), SEC010 (plain HTTP to a remote host) and SEC011 (a secret-looking parameter mirrored into an HTTP header). SEC001 to SEC005, SEC009 and CLI201 to CLI203 (tool poisoning, hidden instructions, Unicode tricks) protect the people who use a server, and SEC007 is hygiene, so they stay public. A rule is added to the list by a reviewed pull request that also names it in `POLICY.md`, `docs/site/methodology.md` and `docs/site/notice-process.md` (`tests/test_private_findings.py` checks this).
+
+**Redaction.** After the stored snapshots are regraded, `aggregate.py` rewrites each `report.json` so that a private finding keeps only `id`, `severity` and `category` (and `deduction`, a number, when it has one); `tool`, `fix`, `specUrl` and `jsonPointer` are null, every other field is dropped, and `message` is "Security finding shared privately with the maintainers". Items of `caps`, `whyNotA` and `whyNotAParts` that name a private rule, quote a private finding or name its tool as a whole word are dropped. In `report.md` the table rows of these findings keep only the severity, the rule id and that message, and other lines that name them are dropped; if a message would still be there, the file is deleted. This happens before `mcpgrader site` runs, which reads only `report.json`, so the server pages and the social cards (counts only) never see the detail. The grade, the score and the rank are computed before redaction and are not changed: the count by severity, which ranks ties, is kept. `snapshot.json` stays as it is: it is the server's own public tool list.
+
+**Guard.** After the site is built, the run fails, with a message that names no id, if a stored `report.json` holds a private finding that is not redacted, or if the message of one is in any file of `data/` other than `snapshot.json`, or in any site file other than images and fonts. Messages are compared after HTML tags, entities and Markdown escapes are removed.
+
+**Embargo.** A server is under embargo when today's grade has more findings of some private rule than the last published report of it (read from the `data` checkout before anything changes, so none for a server that was not published). While under embargo:
+
+- A server that was published keeps its last published state exactly: snapshot, report, `state.json` (so the last checked date stays), history and rank. Nothing is added to its public history. A server that was not published is not published.
+- Today's private history line has `pub: false`.
+- With the private store, `embargo/<id>.json` holds `state: embargo`, `since` (the first day it was seen), `until` (`since` plus 90 days), `last_seen`, the version, grade and score, the counts published and found, and the full private findings. This is the queue for the private notice: a maintainer of the leaderboard reads it and contacts the server's maintainers through their security or contact channel (see `docs/site/notice-process.md`).
+
+It ends when a check no longer finds more (the server is published as usual), or on the 90th day after `since`, when the server is published with its current grade and the findings redacted. A failed probe changes nothing.
+
+What is already public is remembered. The record keeps `released_counts`, the counts per private rule that have been public: those of every report a deployed run publishes (`--deploying`), and those whose window ended. A record with no open window is `{"state": "released", "released": <date or null>, "released_counts": {...}}`, with no findings. The baseline is the larger of the stored report and `released_counts`, rule by rule, so findings that were public are never held again: not when the server drops out of the published set (rank churn in demo mode deletes its directory) and comes back, and not when it was outside the set on the day its window ended. More findings than that open a new window, whose record carries `released_counts`. A check that finds fewer lowers them, so a finding that was fixed and comes back is new again; at zero the record is deleted. A run that is not published remembers nothing. Without the private store nothing is remembered, as below.
+
+The window starts the first day a check finds the gain, whether or not the server is in the published set that day. A server outside the top N with a private finding is held all the same, so its window may be over by the time it first ranks, and it is then published at once.
+
+When a rule change, or the regrade of a server kept in grace or under embargo, finds more private findings in a stored snapshot (including the state kept today for a server that went under embargo on today's probe), there is no earlier state to keep (the regrade is of that state), so the server is not published and is recorded as under embargo.
+
+Why this mechanism: the `data` branch is public and is replaced by one orphan commit on every push, so it cannot hold an embargo, and any field in `state.json` would itself say that a server has one. The last published report is already there and its redacted findings still carry rule ids, so it is the baseline at no cost. Only the start of the window must be private, and the private history repository is already the private store with a token and a push step. Keeping the previous files is the same as the grace period, so no new public state is needed. Rejected: a separate embargo branch or repository (another token and push), and comparing tool or parameter names (they would have to be stored, and the counts are all the public can see anyway).
+
+Limits, accepted:
+
+- Without the private store (`LEADERBOARD_HISTORY_TOKEN` not set) the window cannot start, so an embargo lasts until a check clears it, and nothing is recorded. The run already warns that the private history was skipped.
+- Without the private store, the baseline is only the stored report, so a server that leaves the published set and comes back with a private finding that was published before is treated as new.
+- A failed push of the private history (the step is `continue-on-error`) loses that day's record changes, so a window that starts that day starts again on the next run that can push.
+- A server under embargo shows an older "last checked" date, which can look stale.
+- There is no automatic alert: the maintainer checks `embargo/` in the private repository (`ls embargo/` in the checkout under "Inspect" above).
 
 ### Add a server
 

@@ -7,13 +7,15 @@ The leaderboard stores public data about public servers. No personal data is col
 | Item | What it holds |
 |---|---|
 | Snapshots | The server's public tool metadata: name, version, tools and their schemas |
-| Reports | The grade, score, findings and the reproduce command |
+| Reports | The grade, score, findings and the reproduce command. For SEC006, SEC010 and SEC011 findings only the rule id, severity and count (see [Notice process](notice-process.html)) |
 | History | One line per day for each published server: date, version, grade, score. Only the days the server was listed are public. The public file is deleted when the server leaves the published set |
 | State | The last check, the detected version and the pinned package |
 
 ## Private history
 
 The full grade history of every graded server is kept privately, for continuity: a server that leaves the list and comes back keeps its record. It is not published. Publicly, only the days a server was listed are shown. The private history is kept while the server is listed in `servers.yaml`. It is deleted when the server is removed from the list or opts out.
+
+The full detail of a security finding held back for up to 90 days (see [Notice process](notice-process.html)) is kept in the same private place, for the notice to the maintainers. When the hold ends the detail is removed. Only the number of findings per rule that have been public is kept, so the same findings are not held back again. That number is deleted when the findings are fixed, and when the server is removed from the list or opts out.
 
 ## Where and for how long
 

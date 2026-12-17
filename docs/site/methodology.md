@@ -16,6 +16,7 @@ The leaderboard is a demo. It shows only servers that grade A on the latest dail
 - Servers that need a login are not shown. Paused servers and servers whose probe failed that day are not shown either.
 - A server that drops below A drops out of the list on the next run.
 - A server whose check does not complete keeps its last grade, marked with the date of its last check, until that check is more than 3 days old.
+- A server whose check finds a new SEC006, SEC010 or SEC011 finding keeps its last published result for up to 90 days (see [Security findings shared privately](#security-findings-shared-privately)).
 - The top 10 are picked in rank order (below). Servers tied with the 10th on every signal share its rank, so the list can then be longer than 10.
 
 ## Rank order
@@ -98,6 +99,12 @@ A cap can lower a grade. It never raises one.
 | An SEC001 error | F |
 | `tools/list` over 20,000 tokens | C |
 | `tools/list` failed | F |
+
+## Security findings shared privately
+
+Three rules point at a place where a listed server could be attacked: SEC006 (an unconstrained shell, code or SQL-like parameter), SEC010 (plain HTTP to a remote host) and SEC011 (a secret-looking parameter copied into an HTTP header). Their findings count toward the grade and the score like any other. On the site, the social cards and the `data` branch, each one shows only its rule id and severity, as "Security finding shared privately with the maintainers". The tool, the parameter and the fix go to the maintainers privately.
+
+When a check finds one of them that a server did not have when it was last published, the server keeps its last published result, or is not shown if it was not published, for 90 days or until a later check no longer finds it. See [Notice process](notice-process.html). Running mcpgrader yourself, as below, shows the full findings.
 
 ## Measured and heuristic rules
 
