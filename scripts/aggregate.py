@@ -33,6 +33,15 @@ that day (only with --deploying, so a run that is not published records nothing 
 below the minimum, failed and grace days. Lines it cannot read are kept as they are. A server that enters the published set with
 no public history.jsonl has it rebuilt from the days it was published and ok. DIR must not be inside --data or --site.
 
+Findings of the rules in PRIVATE_RULES (scripts/private_findings.py) are published with their rule id, severity and
+count only: report.json and report.md in --data are redacted before the site is built, and the guard fails the run if
+a private finding's message is in --data or --site. A server that has more of them than its last published report
+(none, for a server that was not published) is embargoed for EMBARGO_DAYS days from the day it was first seen, or
+until a check no longer finds more: it keeps its last published state, or is not published at all when it has none.
+With --private-history the findings are recorded in full in `DIR/embargo/<id>.json` for the private notice to the
+maintainers, and the record holds the start of the window. Without it the window cannot start, so the embargo lasts
+until a check clears it.
+
 An id outside the published set is never printed. After the site is built a guard checks --data and
 --site against an allowlist of published ids and fails the run if anything else is there.
 """
@@ -53,6 +62,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+from private_findings import (
+    EMBARGO_DAYS, has_more, leaks, private_counts, private_findings, redact_markdown, redact_report, secrets_of,
+)
 from common import (
     ID_RE, REPO_URL, cli_command, cli_public, is_enabled, is_public_grade, launch_kind, load_servers, min_public_grade,
     public_set_config, row_kind,
@@ -306,6 +318,12 @@ class Run:
         self.deploying = bool(getattr(args, "deploying", False))
         self.pending: dict[str, dict] = {}
         self.fresh_history: set[str] = set()
+        # Private findings: per server, the counts of the last published report (read before anything changes), the
+        # servers under embargo this run, those whose embargo window ended today, and the messages kept back.
+        self.baseline: dict[str, dict[str, int]] = {}
+        self.embargoed: set[str] = set()
+        self.released: set[str] = set()
+        self.secrets: dict[str, list[str]] = {}
 
     def dir(self, ident: str) -> Path:
         return self.servers / ident
@@ -385,7 +403,7 @@ class Run:
         """After the published set is known: store today's lines, and rebuild the public history of a server that re-entered it."""
         for ident, line in sorted(self.pending.items()):
             lines = self.read_private(ident)
-            lines[line["d"]] = dict(line, pub=self.deploying and self.is_published(ident))
+            lines[line["d"]] = dict(line, pub=self.deploying and self.is_published(ident) and ident not in self.embargoed)
             self.store_private(ident, lines)
         for ident in sorted(self.fresh_history):
             if not self.is_published(ident):
@@ -423,7 +441,7 @@ class Run:
             state = self.state(child.name)
             if child.name in self.demo_exclude or self.withheld(child.name) or state.get("status") != "graded":
                 continue
-            if state.get("last_checked") != self.today and child.name not in self.grace:
+            if state.get("last_checked") != self.today and child.name not in self.grace | self.embargoed:
                 continue
             report = read_json(child / "report.json")
             if not isinstance(report, dict) or not is_public_grade(report.get("grade"), self.minimum):
@@ -477,6 +495,11 @@ class Run:
             row = self.rows.get(path.stem)
             if ID_RE.match(path.stem) and (row is None or row.get("opted_out") is True):
                 path.unlink()
+        embargo = self.private_dir / "embargo" if self.private_dir else None
+        for path in sorted(embargo.glob("*.json")) if embargo and embargo.is_dir() else []:
+            row = self.rows.get(path.stem)
+            if ID_RE.match(path.stem) and (row is None or row.get("opted_out") is True):
+                path.unlink()
 
     def gradable(self, ident) -> bool:
         """Only ids that servers.yaml lists as enabled and graded are taken from the plan. A CLI withheld by
@@ -524,7 +547,95 @@ class Run:
             self.note(ident, self.ok_line(plan_entry, report, "probe"))
             self.hide(ident)
             return
+        if self.under_embargo(ident, report, plan_entry):
+            self.note(ident, self.ok_line(plan_entry, report, "probe"))
+            if not self.keep_published(ident):
+                self.hide(ident)
+            return
         self.succeed(plan_entry, report, staged / ident / "snapshot.json")
+
+    def embargo_file(self, ident: str) -> Path:
+        return self.private_dir / "embargo" / f"{ident}.json"
+
+    def under_embargo(self, ident: str, report: dict, plan_entry: dict | None = None) -> bool:
+        """True when `report` has more findings of a private rule than the last published report of the server (none
+        when it was not published) and the embargo window, which starts the first day this is seen, is not over.
+
+        While it is true the private record `embargo/<id>.json` holds the full private findings, for the notice to
+        the maintainers. A report that no longer has more clears the record; so does the end of the window, and the
+        finding is then published, redacted like any other."""
+        counts = private_counts(report)
+        if not has_more(counts, self.baseline.get(ident, {})):
+            self.clear_embargo(ident)
+            return False
+        record = read_json(self.embargo_file(ident), {}) if self.private_dir else {}
+        since = record.get("since") if isinstance(record, dict) else None
+        try:
+            elapsed = days_between(since, self.today)
+        except (TypeError, ValueError):
+            since, elapsed = self.today, 0
+        if elapsed < 0:
+            since, elapsed = self.today, 0
+        if elapsed >= EMBARGO_DAYS:
+            self.clear_embargo(ident)
+            self.released.add(ident)
+            return False
+        self.embargoed.add(ident)
+        if self.private_dir is not None:
+            until = datetime.date.fromisoformat(since) + datetime.timedelta(days=EMBARGO_DAYS)
+            write_json(self.embargo_file(ident), {
+                "id": ident, "since": since, "until": until.isoformat(), "last_seen": self.today,
+                "version": self.detected_version(plan_entry, report)[0] if plan_entry
+                else self.state(ident).get("detected_version"),
+                "mcpgrader": str(report.get("version")), "grade": report.get("grade"), "score": report.get("score"),
+                "published_counts": self.baseline.get(ident, {}), "counts": counts,
+                "findings": private_findings(report),
+            })
+        return True
+
+    def clear_embargo(self, ident: str) -> None:
+        if self.private_dir is not None:
+            self.embargo_file(ident).unlink(missing_ok=True)
+
+    def keep_published(self, ident: str) -> bool:
+        """Leave a server under embargo exactly as it was last published: same snapshot, report, state and history.
+        False when there is no such state to keep (it was not published)."""
+        directory = self.dir(ident)
+        return (
+            ident not in self.demo_exclude and self.public_state(ident) and self.state(ident).get("status") == "graded"
+            and (directory / "snapshot.json").is_file() and (directory / "report.json").is_file()
+        )
+
+    def embargo_regraded(self) -> None:
+        """After the stored snapshots are regraded: a server that was not checked today (grace, embargo) or a rule
+        change can show more private findings than were published. Its last published state cannot be kept (the
+        regrade is of that state), so it is not published. A server whose window ended today is left alone."""
+        for child in sorted(self.servers.iterdir()):
+            ident = child.name
+            if not child.is_dir() or ident in self.embargoed or ident in self.released:
+                continue
+            report = read_json(child / "report.json")
+            # Only a gain is acted on here: a server kept in grace must not clear the record of an embargo.
+            if isinstance(report, dict) and has_more(private_counts(report), self.baseline.get(ident, {})) \
+                    and self.under_embargo(ident, report):
+                self.hide(ident)
+
+    def redact(self) -> None:
+        """Reduce every private finding in the stored reports to its rule id, severity and count. The messages are
+        kept in memory for the guard."""
+        for child in sorted(self.servers.iterdir()):
+            report = read_json(child / "report.json") if child.is_dir() else None
+            if not isinstance(report, dict) or not private_findings(report):
+                continue
+            self.secrets[child.name] = secrets_of(report)
+            write_json(child / "report.json", redact_report(report))
+            markdown = child / "report.md"
+            if markdown.is_file():
+                text = redact_markdown(markdown.read_text(encoding="utf-8", errors="replace"), report)
+                if leaks(text, self.secrets[child.name]):
+                    markdown.unlink()
+                else:
+                    markdown.write_text(text, encoding="utf-8")
 
     def detected_version(self, plan_entry: dict, report: dict) -> tuple[str, str]:
         """(detected version, the version the tool reports). An MCP server: the pinned version, else `serverInfo.version`.
@@ -710,6 +821,7 @@ class Run:
         if any((d / "snapshot.json").is_file() for d in self.servers.iterdir() if d.is_dir()):
             if not regrade(self.args.mcpgrader, self.servers):
                 raise SystemExit("error: regrading the stored snapshots failed")
+        self.embargo_regraded()
         self.hide_unpublished()
         old = read_json(self.servers / "index.json", [])
         graded = [
@@ -848,6 +960,26 @@ class Run:
                 problems = True
         if problems:
             raise SystemExit("error: the data or the site holds output for a server that is not published")
+        self.private_guard(site)
+
+    def private_guard(self, site: Path) -> None:
+        """Fail unless every private finding that is stored or published is redacted, and no published file holds the
+        message of one. Prints no id."""
+        problems = False
+        for child in self.servers.iterdir() if self.servers.is_dir() else []:
+            report = read_json(child / "report.json") if child.is_dir() else None
+            if isinstance(report, dict) and report != redact_report(report):
+                problems = True
+        secrets = [text for texts in self.secrets.values() for text in texts]
+        if secrets:
+            # snapshot.json is the server's own public tool list, not grader output, so it is not searched.
+            files = [p for p in self.root.rglob("*") if p.is_file() and p.name != "snapshot.json"]
+            files += [p for p in site.rglob("*") if p.is_file() and p.suffix in {".html", ".json", ".md", ".txt", ".xml", ".js"}]
+            for path in files:
+                if leaks(path.read_text(encoding="utf-8", errors="replace"), secrets):
+                    problems = True
+        if problems:
+            raise SystemExit("error: the data or the site holds the detail of a private security finding")
 
     def history_problem(self, ident: str) -> bool:
         """True when a public history line is not a published, ok day. No `pub` key may be public.
@@ -881,7 +1013,7 @@ class Run:
     def stored_state_is_current_or_in_grace(self, ident: str) -> bool:
         """A published server was checked today, or its stored state shows a public grade within the grace window."""
         state = self.state(ident)
-        if state.get("last_checked") == self.today:
+        if state.get("last_checked") == self.today or ident in self.embargoed:
             return True
         return (
             state.get("status") == "graded" and self.public_state(ident)
@@ -927,6 +1059,9 @@ class Run:
         if self.private_dir is not None:
             self.check_private_path()
         self.prune()
+        for child in sorted(self.servers.iterdir()):
+            if child.is_dir() and not child.is_symlink():
+                self.baseline[child.name] = private_counts(read_json(child / "report.json", {}))
         if self.private_dir is not None:
             self.seed_private_history()
         probed = self.plan["entries"]
@@ -937,6 +1072,7 @@ class Run:
             if self.gradable(item["id"]):
                 self.fail(item["id"], str(item["reason"]), None)
         index = self.build_index()
+        self.redact()
         if self.private_dir is not None:
             self.write_private_history()
         write_json(self.servers / "index.json", index, indent=2)

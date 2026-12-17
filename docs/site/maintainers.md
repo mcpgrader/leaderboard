@@ -35,7 +35,7 @@ Open a pull request that edits `servers.yaml`. The fields are in [docs/schema.md
 
 ## Security findings
 
-If a finding looks security-relevant, we contact the maintainers privately first. No exploit detail is ever published.
+If a finding looks security-relevant, we contact the maintainers privately first. No exploit detail is ever published. For SEC006, SEC010 and SEC011 the site shows only the rule id, the severity and the count, and a new one is held back for up to 90 days: see [Notice process](notice-process.html).
 
 - To report a vulnerability in a server, use that server's own security channel.
 - To report a vulnerability in the leaderboard itself, use [private vulnerability reporting](https://github.com/mcpgrader/leaderboard/security/advisories/new). See [SECURITY.md](https://github.com/mcpgrader/leaderboard/blob/main/SECURITY.md).

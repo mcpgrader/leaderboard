@@ -6,7 +6,9 @@ and repeatable `--page <slug>=<file>`, written to <out>/stub-args.json). The gra
 field of its snapshot.json and its score the `score` field (default 50). The snapshot's optional `tools`
 (a list of {"hash": ...}) and `server_version` (default 1.0.0) are copied into report.json. The full command
 line of `site` is also recorded as `argv` in <out>/stub-args.json. The env var `STUB_REGRADE` ("id=B,id2=C") overrides the grade `batch --regrade` returns for those ids. A snapshot with `stub_exit` makes
-`batch --regrade` exit with that code, as the real binary does for a snapshot it cannot read.
+`batch --regrade` exit with that code, as the real binary does for a snapshot it cannot read. A snapshot's optional
+`findings` are copied into report.json, and a server page of `site` shows the id, tool and message of each finding of
+report.json, as the real site does. `STUB_SITE_LEAK` is written to <out>/leak.html, to test the guard.
 
 A snapshot with `"kind": "cli"` is graded as a CLI (0.4.1 contract): report.json gets `kind: cli`, rubric `cli-v0`,
 `cli.name`, `cli.version` (the snapshot's `cli_version`, default null), `commands` (the snapshot's), and `metrics.rootHelpTokens`
@@ -77,9 +79,15 @@ elif args[:1] == ["site"]:
     rows = json.loads((source / "index.json").read_text(encoding="utf-8"))
     write(out / "index.html", "<html>" + "".join(f"<tr>{r['name']}</tr>" for r in rows) + "</html>")
     for row in rows:
-        write(out / "servers" / f"{row['name']}.html", f"<html>{row['name']}</html>")
+        # Like the real site, a server page shows the message and tool of each finding of its report.json.
+        report = source / row["name"] / "report.json"
+        findings = json.loads(report.read_text(encoding="utf-8")).get("findings") or [] if report.is_file() else []
+        shown = "".join(f"<li>{f.get('id')} {f.get('tool') or ''} {f.get('message') or ''}</li>" for f in findings)
+        write(out / "servers" / f"{row['name']}.html", f"<html>{row['name']}{shown}</html>")
         (out / "og").mkdir(parents=True, exist_ok=True)
         (out / "og" / f"{row['name']}.png").write_bytes(b"\x89PNG")
+    if os.environ.get("STUB_SITE_LEAK"):
+        write(out / "leak.html", os.environ["STUB_SITE_LEAK"])
     if os.environ.get("STUB_EXTRA_PAGE"):
         write(out / "servers" / f"{os.environ['STUB_EXTRA_PAGE']}.html", "<html></html>")
     write(out / "data" / "index.json", json.dumps(rows))
