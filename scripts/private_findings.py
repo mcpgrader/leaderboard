@@ -10,8 +10,9 @@ findings").
 
 The grade and score are not changed: they are computed from the full findings before anything is redacted.
 
-This list is the one place to change. A rule is added by a reviewed pull request that also updates POLICY.md and
-docs/site/methodology.md, which name every rule in it (tests/test_private_findings.py checks that).
+This list is the one place to change. A rule is added by a reviewed pull request that also updates POLICY.md,
+docs/site/methodology.md and docs/site/notice-process.md, which name every rule in it (tests/test_private_findings.py
+checks that).
 """
 
 from __future__ import annotations
@@ -85,9 +86,11 @@ def secrets_of(report) -> list[str]:
 
 
 def mentions(item, finding_ids: set[str], texts: list[str], tools: set[str]) -> bool:
+    """True when `item` names a private rule, quotes a private finding, or names its tool as a whole word (so a short
+    tool name such as `get` does not drop every item that contains those letters)."""
     text = json.dumps(item, ensure_ascii=False) if not isinstance(item, str) else item
     return (any(rule in text for rule in finding_ids) or any(t in text for t in texts)
-            or any(tool and tool in text for tool in tools))
+            or any(tool and re.search(rf"(?<![A-Za-z0-9_-]){re.escape(tool)}(?![A-Za-z0-9_-])", text) for tool in tools))
 
 
 def redact_report(report: dict) -> dict:

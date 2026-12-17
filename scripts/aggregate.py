@@ -84,6 +84,8 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 REQUIRES_LOGIN_NOTE = "Requires login: submit a snapshot"
 STATE_FILES = {"snapshot.json", "report.json", "report.md", "state.json", "history.jsonl", "error.txt"}
 DATA_ROOT_FILES = {"meta.json"}
+# Site files the private-finding guard does not read as text.
+BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".pdf"}
 HISTORY_KEYS = ("d", "v", "g", "s", "t", "m", "src", "st")
 # A CLI day also has `k: "cli"`. MCP lines have no `k`.
 CLI_HISTORY_KEYS = HISTORY_KEYS + ("k",)
@@ -571,15 +573,9 @@ class Run:
         findings are published, redacted like any other, and the record keeps only their counts as `released_counts`.
         A check that finds fewer lowers those counts, so a finding that comes back later is new again."""
         counts = private_counts(report)
-        record = read_json(self.embargo_file(ident), {}) if self.private_dir else {}
-        record = record if isinstance(record, dict) else {}
-        released = {
-            rule: n for rule, n in (record.get("released_counts") or {}).items()
-            if isinstance(n, int) and not isinstance(n, bool) and n > 0
-        } if isinstance(record.get("released_counts"), dict) else {}
-        published = dict(self.baseline.get(ident, {}))
-        for rule, n in released.items():
-            published[rule] = max(published.get(rule, 0), n)
+        record = self.embargo_record(ident)
+        released = self.released_counts(record)
+        published = self.published_counts(ident)
         if not has_more(counts, published):
             self.settle_embargo(ident, record, {rule: min(n, counts.get(rule, 0)) for rule, n in released.items()})
             return False
@@ -610,6 +606,47 @@ class Run:
             })
         return True
 
+    def embargo_record(self, ident: str) -> dict:
+        record = read_json(self.embargo_file(ident), {}) if self.private_dir else {}
+        return record if isinstance(record, dict) else {}
+
+    @staticmethod
+    def released_counts(record: dict) -> dict[str, int]:
+        counts = record.get("released_counts")
+        return {
+            rule: n for rule, n in counts.items() if isinstance(n, int) and not isinstance(n, bool) and n > 0
+        } if isinstance(counts, dict) else {}
+
+    def published_counts(self, ident: str) -> dict[str, int]:
+        """What is already public for a server, per private rule: the larger of its last published report and the
+        record's `released_counts` (counts that were published before, or waited out their window)."""
+        published = dict(self.baseline.get(ident, {}))
+        for rule, n in self.released_counts(self.embargo_record(ident)).items():
+            published[rule] = max(published.get(rule, 0), n)
+        return published
+
+    def remember_published(self) -> None:
+        """A deployed run: add the private counts of every published report to its record's `released_counts`, so a
+        server that leaves the published set (rank churn) and comes back is not held again for findings that were
+        already public. Only with the private store, and only for a run whose output is published."""
+        if self.private_dir is None or not self.deploying:
+            return
+        for child in sorted(self.servers.iterdir()):
+            counts = private_counts(read_json(child / "report.json", {})) if child.is_dir() else {}
+            if not counts:
+                continue
+            record = self.embargo_record(child.name)
+            released = self.released_counts(record)
+            merged = dict(released)
+            for rule, n in counts.items():
+                merged[rule] = max(merged.get(rule, 0), n)
+            if merged == released:
+                continue
+            if record.get("state", "embargo") == "embargo" and record.get("since"):
+                write_json(self.embargo_file(child.name), dict(record, released_counts=merged))
+            else:
+                self.settle_embargo(child.name, record, merged)
+
     def settle_embargo(self, ident: str, record: dict, released: dict[str, int]) -> None:
         """No open window: keep only the counts that already waited their window (`state: released`, no findings),
         or no record at all when there are none."""
@@ -634,16 +671,19 @@ class Run:
 
     def embargo_regraded(self) -> None:
         """After the stored snapshots are regraded: a server that was not checked today (grace, embargo) or a rule
-        change can show more private findings than were published. Its last published state cannot be kept (the
-        regrade is of that state), so it is not published. A server whose window ended today is left alone."""
+        change can show more private findings than were published, also in the state kept for a server that went
+        under embargo today. That state cannot be kept (the regrade is of it), so the server is not published. A
+        server whose window ended today is left alone."""
         for child in sorted(self.servers.iterdir()):
             ident = child.name
-            if not child.is_dir() or ident in self.embargoed or ident in self.released:
+            if not child.is_dir() or ident in self.released:
                 continue
             report = read_json(child / "report.json")
             # Only a gain is acted on here: a server kept in grace must not clear the record of an embargo.
-            if isinstance(report, dict) and has_more(private_counts(report), self.baseline.get(ident, {})) \
-                    and self.under_embargo(ident, report):
+            if not isinstance(report, dict) or not has_more(private_counts(report), self.published_counts(ident)):
+                continue
+            # A server already under embargo today has its record, written from today's probe.
+            if ident in self.embargoed or self.under_embargo(ident, report):
                 self.hide(ident)
 
     def redact(self) -> None:
@@ -1000,7 +1040,7 @@ class Run:
         if secrets:
             # snapshot.json is the server's own public tool list, not grader output, so it is not searched.
             files = [p for p in self.root.rglob("*") if p.is_file() and p.name != "snapshot.json"]
-            files += [p for p in site.rglob("*") if p.is_file() and p.suffix in {".html", ".json", ".md", ".txt", ".xml", ".js"}]
+            files += [p for p in site.rglob("*") if p.is_file() and p.suffix.lower() not in BINARY_SUFFIXES]
             for path in files:
                 if leaks(path.read_text(encoding="utf-8", errors="replace"), secrets):
                     problems = True
@@ -1099,6 +1139,7 @@ class Run:
                 self.fail(item["id"], str(item["reason"]), None)
         index = self.build_index()
         self.redact()
+        self.remember_published()
         if self.private_dir is not None:
             self.write_private_history()
         write_json(self.servers / "index.json", index, indent=2)

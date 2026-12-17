@@ -207,7 +207,10 @@ class RedactedPublishingTest(EmbargoCase):
         published = self.published_text()
         self.assertNotIn(EXPR["message"], published)
         self.assertNotIn("run_report", published)
-        self.assertIsNone(self.record(), "nothing new, so no embargo")
+        record = self.record()
+        self.assertEqual((record["state"], record["released_counts"]), ("released", {"SEC006": 1}),
+                         "nothing new, so no embargo; the published count is remembered")
+        self.assertNotIn("findings", record)
         self.assertTrue(self.private_lines()[day(1)]["pub"])
 
     def test_public_security_findings_keep_their_detail(self):
@@ -371,6 +374,44 @@ class EmbargoTest(EmbargoCase):
         self.assertFalse(self.server_dir("srv-a").exists())
         self.assertEqual(self.record()["since"], day(1))
         self.assertNotIn(EXPR["message"], self.published_text())
+
+    def test_a_rule_change_that_finds_one_in_a_probed_server_hides_it(self):
+        # A new mcpgrader finds SEC006 both in today's probe and in the stored (published) snapshot.
+        self.grade("srv-a", "A", 90)
+        self.grade("srv-b", "A", 80)
+        self.run_day(day(0))
+        self.grade("srv-a", "A", 90, findings=[EXPR])
+        path = self.server_dir("srv-a") / "snapshot.json"
+        path.write_text(json.dumps(dict(json.loads(path.read_text(encoding="utf-8")), findings=[EXPR])), encoding="utf-8")
+        self.run_day(day(1))
+        self.assertEqual(self.site_names(), ["srv-b"])
+        self.assertFalse(self.server_dir("srv-a").exists())
+        self.assertEqual((self.record()["state"], self.record()["since"]), ("embargo", day(1)))
+        self.assertNotIn("SEC006", json.dumps(self.site_rows()))
+
+    def test_a_published_finding_is_not_held_after_the_server_drops_out_and_returns(self):
+        self.seed_published_finding(EXPR)
+        self.grade("srv-a", "A", 90, findings=[EXPR])
+        self.run_day(day(1))                                  # published, redacted, count remembered
+        # demo_max 1 and a better srv-b: srv-a leaves the published set and its directory is removed.
+        self.configure([server_row("srv-a"), server_row("srv-b")], public_set="demo", demo_max=1, grace_days=1)
+        self.grade("srv-b", "A", 99, tools=[{"hash": "better"}])
+        self.run_day(day(2))
+        self.assertEqual(self.site_names(), ["srv-b"])
+        self.assertFalse(self.server_dir("srv-a").exists())
+        # srv-b drops below A: srv-a is back at once, not held for 90 days.
+        self.grade("srv-b", "B", 80)
+        self.run_day(day(3))
+        self.assertEqual(self.site_names(), ["srv-a"])
+        self.assertEqual(self.state("srv-a")["last_checked"], day(3))
+        self.assertEqual(self.record()["state"], "released")
+
+    def test_a_run_that_is_not_published_remembers_nothing(self):
+        self.seed_published_finding(EXPR)
+        self.grade("srv-a", "A", 90, findings=[EXPR])
+        done = self.run_aggregate(day(1), extra=("--private-history", str(self.private)))
+        self.assertEqual(done.returncode, 0, done.all_output)
+        self.assertIsNone(self.record())
 
     def test_a_failed_probe_keeps_the_embargo_record(self):
         self.grade("srv-a", "A", 90)
