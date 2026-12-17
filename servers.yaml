@@ -2128,6 +2128,24 @@ servers:
     github_stars: null
     score: 36.6
     evidence: "GitHub code search for the endpoint host/URL: 716 matching files; vendor-hosted remote; unauthenticated probe HTTP 401 with OAuth challenge/metadata; listed in official MCP Registry as io.github.PagerDuty/pagerduty-mcp"
+- id: dnsisbeautiful
+  name: "DNS is Beautiful"
+  maintainer: "DNS is Beautiful"
+  official: true
+  category: dev-tools
+  homepage: https://dnsisbeautiful.com/mcp
+  repo: null
+  transport: remote
+  launch:
+    url: https://dnsisbeautiful.com/api/mcp
+  args: []
+  auth: none
+  mode: graded
+  enabled: true
+  popularity:
+    registry: false
+    score: 14.0
+    evidence: "Submitted by the maintainer. GitHub code search for dnsisbeautiful.com on 2026-12-17: 3 matching files in public repositories outside the maintainer's own, none for the endpoint URL; vendor-hosted remote; unauthenticated tools/list HTTP 200"
 - id: gh
   kind: cli
   name: "GitHub CLI"
