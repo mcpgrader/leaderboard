@@ -1,0 +1,117 @@
+{
+ "caps": [],
+ "era": "modern",
+ "findings": [
+  {
+   "affectedTools": [
+    "list_databases",
+    "list_tables",
+    "list_columns"
+   ],
+   "category": "quality",
+   "deduction": 10,
+   "fix": "Say what the tool returns, e.g. the fields or the shape of the result",
+   "id": "QUAL013",
+   "jsonPointer": "/tools",
+   "message": "3 tools do not say what they return: list_databases, list_tables, list_columns",
+   "severity": "info",
+   "specUrl": null,
+   "tool": null
+  },
+  {
+   "category": "security",
+   "fix": null,
+   "id": "SEC006",
+   "jsonPointer": null,
+   "message": "Security finding shared privately with the maintainers",
+   "severity": "warn",
+   "specUrl": null,
+   "tool": null
+  },
+  {
+   "category": "migration",
+   "fix": "Plan to move off protocol logging eventually; write logs to stderr or your own telemetry",
+   "id": "MIG009",
+   "jsonPointer": null,
+   "message": "Server advertises `logging`, which is deprecated in 2026-07-28 but not removed",
+   "severity": "info",
+   "specUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic",
+   "tool": null
+  }
+ ],
+ "grade": "A",
+ "metrics": {
+  "startupMs": 1229,
+  "toolsListBytes": 2914,
+  "toolsListTokens": {
+   "cl100k_base": 641,
+   "claude_est": 705,
+   "o200k_base": 655
+  }
+ },
+ "migration": {
+  "era": "modern",
+  "passed": 8,
+  "target": "2026-07-28",
+  "total": 9
+ },
+ "migrationRules": "v4",
+ "performanceRules": "v5",
+ "probeErrors": [],
+ "probeNotes": [],
+ "protocolVersion": "2026-07-28",
+ "rubric": "v3",
+ "schemaVersion": "2",
+ "score": 92,
+ "scoreExact": 92.35,
+ "scores": {
+  "performance": 100,
+  "quality": 90,
+  "security": 85,
+  "spec": 99
+ },
+ "securityRules": "v6",
+ "server": {
+  "name": "mcp-server-motherduck",
+  "version": "1.1.1"
+ },
+ "target": {
+  "command": [
+   "python",
+   "-c",
+   "import sys, importlib\nobj = importlib.import_module('mcp_server_motherduck')\nfor part in 'main'.split('.'):\n    obj = getattr(obj, part)\nsys.argv[0] = 'mcp-server-motherduck'\nsys.exit(obj())\n",
+   "--db-path",
+   ":memory:",
+   "--read-write"
+  ],
+  "type": "stdio"
+ },
+ "tool": "mcpgrader",
+ "tools": [
+  {
+   "hash": "sha256:1fb5f5e1db2efb57a081e71feae854b2174891486bbfdd1862ec2ed80ad0a9a0",
+   "name": "execute_query",
+   "quality": 100,
+   "tokens": 167
+  },
+  {
+   "hash": "sha256:fab09c3653ed11359b78317f5b3b034b643ba2dbe6c44d6e922bd89abad3a4b7",
+   "name": "list_databases",
+   "quality": 92,
+   "tokens": 116
+  },
+  {
+   "hash": "sha256:f3cf8dd264122f673bc3d5c819cb5174eb8b582ef810fca3bf06cf5e46f480b3",
+   "name": "list_tables",
+   "quality": 92,
+   "tokens": 176
+  },
+  {
+   "hash": "sha256:e0a7d8327850992903974d69c45422c8787eed1f0350626689076ce16533579c",
+   "name": "list_columns",
+   "quality": 92,
+   "tokens": 197
+  }
+ ],
+ "version": "0.4.8"
+}

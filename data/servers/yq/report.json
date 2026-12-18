@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "yq"
+    ]
+  },
+  "cli": {
+    "name": "yq",
+    "version": "yq (https://github.com/mikefarah/yq/) version v4.54.3"
+  },
+  "grade": "A",
+  "score": 100,
+  "scoreExact": 100.0,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 1494,
+      "cl100k_base": 1483,
+      "claude_est": 1631
+    },
+    "helpTreeTokens": {
+      "o200k_base": 4432,
+      "cl100k_base": 4408,
+      "claude_est": 4849
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 3,
+    "commandsDiscovered": 2,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI009",
+      "severity": "info",
+      "category": "spec",
+      "tool": "yq",
+      "message": "An unknown flag exits 1, not 2",
+      "fix": "Exit with 2 for a usage error such as an unknown flag.",
+      "specUrl": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "yq",
+      "message": "Help tree: 4,432 tokens (o200k) across 3 commands probed. Most expensive: yq (1,494), eval-all (1,491), eval (1,447)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "yq",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "yq is a portable command-line data file processor (https://github.com/mikefarah/yq/)",
+      "tokens": 1494,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "eval"
+      ],
+      "description": "yq is a portable command-line data file processor (https://github.com/mikefarah/yq/)",
+      "tokens": 1447,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "eval-all"
+      ],
+      "description": "yq is a portable command-line data file processor (https://github.com/mikefarah/yq/)",
+      "tokens": 1491,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

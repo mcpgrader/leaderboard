@@ -1,0 +1,28 @@
+{
+ "detected_version": "0.25.5",
+ "failing_since": null,
+ "grade": "A",
+ "id": "nx",
+ "last_changed": "2026-12-18",
+ "last_checked": "2026-12-18",
+ "last_success": "2026-12-18",
+ "mcpgrader": "0.4.8",
+ "pinned": {
+  "integrity": "sha512-NvJ3Sr0dMsRHJR1B1wDgPPRY0YQTM6GGxexr9+Vfl/WP7hFXPH1xtA0t8urvuTdeYi/BYBD26aj7toAbtDaf3g==",
+  "kind": "npm",
+  "package": "nx-mcp",
+  "version": "0.25.5"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.8 -- npx -y nx-mcp@0.25.5",
+ "rules": {
+  "migration": "v4",
+  "performance": "v5",
+  "rubric": "v3",
+  "security": "v6"
+ },
+ "score": 92,
+ "server_version": "0.0.1",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:0fe0e02faf2a26d7cced0aa245e716eecabeeaa29194f63232ddec352dcb6bfa"
+}

@@ -1,0 +1,73 @@
+{
+  "command": [
+    "eza"
+  ],
+  "commands": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "A modern replacement for ls\n\nUsage: eza [OPTIONS] [FILE]...\n\nMETA OPTIONS:\n      --stdin    read file names from stdin\n  -?, --help     Print help\n  -v, --version  Print help\n\nLAYOUT OPTIONS:\n  -1, --oneline          display one entry per line\n  -l, --long             display extended file metadata as a table\n  -G, --grid             display entries as a grid (default)\n  -x, --across           sort the grid across, rather than downwards\n  -R, --recurse          recurse into directories\n  -T, --tree             recurse into directories as a tree\n  -L, --level <DEPTH>    limit the depth of recursion\n      --code[=<MODE>]    summarise lines of code by language, recursing the tree or git repo\n      --follow-symlinks  drill down into symbolic links that point to directories\n  -w, --width <COLS>     set screen width in columns\n\nDISPLAY OPTIONS:\n  -F, --classify [<WHEN>]          display type indicator by file names [possible values: always, auto, never]\n  -X, --dereference                dereference symbolic links when displaying information\n      --absolute [<absolute>]      display entries with their absolute path [possible values: on, off, follow]\n      --color [<WHEN>]             When to use colours. [default: auto] [possible values: always, auto, never]\n      --color-scale [<FIELDS>...]  highlight value of FIELDS distinctly [possible values: all, age, size]\n      --color-scale-mode <MODE>    mode for --color-scale [default: gradient] [possible values: fixed, gradient]\n      --icons [<WHEN>]             when to display icons [possible values: always, auto, never]\n      --hyperlink [<WHEN>]         when to display entries as hyperlinks [possible values: always, auto, never]\n      --no-quotes                  don't quote file names with spaces\n      --short-nix                  abbreviate Nix store hashes in file names and paths\n\nFILTERING OPTIONS:\n  -a, --all...               show hidden files. Use this twice to also show the '.' and '..' directories\n  -A, --almost-all           equivalent to --all; included for compatibility with `ls -A`\n  -d, --treat-dirs-as-files  treat directories as files; don't list their contents\n  -D, --only-dirs            list only directories\n  -f, --only-files           list only files\n      --show-symlinks        explicitly show symbolic links (with --only-dirs and --only-files)\n      --no-symlinks          do not show symbolic links\n  -I, --ignore-glob <GLOBS>  glob patterns (pipe-separated) of files to ignore\n      --git-ignore           ignore files mentioned in '.gitignore'\n\nSORTING OPTIONS:\n      --group-directories-first  list directories before other files\n      --group-directories-last   list directories after other files\n  -s, --sort <FIELD>             which field to sort by [default: name] [possible values:\n                                   name, Name, .name, .Name, ext, ext, created,\n                                   date, age, accessed, changed,\n                                   size, inode, type, none]\n  -r, --reverse                  reverse the sort order\n\nLONG VIEW OPTIONS:\n  -h, --header               add a header row to each column\n  -i, --inode                list each file's inode number\n      --loc[=<MODE>]         add lines-of-code and language columns [modes: lines, percent, both]\n  -o, --octal-permissions    list each file's permission in octal format\n  -H, --links                list each file's number of hard links\n  -b, --binary               show file sizes with binary prefixes\n  -B, --bytes                show file sizes in bytes, without any prefixes\n      --total-size           show the size of a directory as the one of its content (unix only)\n  -S, --blocksize            list size of allocated file system blocks\n  -g, --group                list each file's group\n      --smart-group          only show group if it has a different name from owner\n  -n, --numeric              show user and group as their numeric IDs\n  -t, --time <FIELD>         which timestamp field to show [possible values:\n                               mod|modified, acc|accessed, ch|changed, cr|created]\n  -m, --modified             show the modified timestamp field (replace default field, combinable)\n  -u, --accessed             show the accessed timestamp field (replace default field, combinable)\n      --changed              show the changed timestamp field (replace default field, combinable)\n  -U, --created              show the created timestamp field (replace default field, combinable)\n      --time-style <STYLE>   how to format timestamps [possible values:\n                               default, iso, long-iso, full-iso, relative, \"+<CUSTOM_FORMAT>\"]\n  -O, --flags                list file flags (Mac, BSD, and Windows only)\n  -Z, --context              list each file's security context\n      --git                  list each file's Git status, if tracked or ignored\n      --git-repos            list root of git-tree status\n      --git-repos-no-status  list each git-repos branch name (much faster)\n  -M, --mounts               show mount details (Linux and macOS only)\n  -@, --extended             list each file's extended attributes and sizes\n      --no-permissions       suppress the permissions field\n      --no-filesize          suppress the filesize field\n      --no-user              suppress the user field\n      --no-time              suppress the time field\n      --no-git               suppress Git fields (overrides --git, --git-repos, --git-repos-no-status)\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": []
+    }
+  ],
+  "errors": [],
+  "kind": "cli",
+  "mcpgraderVersion": "0.4.8",
+  "name": "eza",
+  "noArgs": null,
+  "notes": [],
+  "rootHelp": [
+    {
+      "args": [
+        "--help"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "A modern replacement for ls\n\nUsage: eza [OPTIONS] [FILE]...\n\nMETA OPTIONS:\n      --stdin    read file names from stdin\n  -?, --help     Print help\n  -v, --version  Print help\n\nLAYOUT OPTIONS:\n  -1, --oneline          display one entry per line\n  -l, --long             display extended file metadata as a table\n  -G, --grid             display entries as a grid (default)\n  -x, --across           sort the grid across, rather than downwards\n  -R, --recurse          recurse into directories\n  -T, --tree             recurse into directories as a tree\n  -L, --level <DEPTH>    limit the depth of recursion\n      --code[=<MODE>]    summarise lines of code by language, recursing the tree or git repo\n      --follow-symlinks  drill down into symbolic links that point to directories\n  -w, --width <COLS>     set screen width in columns\n\nDISPLAY OPTIONS:\n  -F, --classify [<WHEN>]          display type indicator by file names [possible values: always, auto, never]\n  -X, --dereference                dereference symbolic links when displaying information\n      --absolute [<absolute>]      display entries with their absolute path [possible values: on, off, follow]\n      --color [<WHEN>]             When to use colours. [default: auto] [possible values: always, auto, never]\n      --color-scale [<FIELDS>...]  highlight value of FIELDS distinctly [possible values: all, age, size]\n      --color-scale-mode <MODE>    mode for --color-scale [default: gradient] [possible values: fixed, gradient]\n      --icons [<WHEN>]             when to display icons [possible values: always, auto, never]\n      --hyperlink [<WHEN>]         when to display entries as hyperlinks [possible values: always, auto, never]\n      --no-quotes                  don't quote file names with spaces\n      --short-nix                  abbreviate Nix store hashes in file names and paths\n\nFILTERING OPTIONS:\n  -a, --all...               show hidden files. Use this twice to also show the '.' and '..' directories\n  -A, --almost-all           equivalent to --all; included for compatibility with `ls -A`\n  -d, --treat-dirs-as-files  treat directories as files; don't list their contents\n  -D, --only-dirs            list only directories\n  -f, --only-files           list only files\n      --show-symlinks        explicitly show symbolic links (with --only-dirs and --only-files)\n      --no-symlinks          do not show symbolic links\n  -I, --ignore-glob <GLOBS>  glob patterns (pipe-separated) of files to ignore\n      --git-ignore           ignore files mentioned in '.gitignore'\n\nSORTING OPTIONS:\n      --group-directories-first  list directories before other files\n      --group-directories-last   list directories after other files\n  -s, --sort <FIELD>             which field to sort by [default: name] [possible values:\n                                   name, Name, .name, .Name, ext, ext, created,\n                                   date, age, accessed, changed,\n                                   size, inode, type, none]\n  -r, --reverse                  reverse the sort order\n\nLONG VIEW OPTIONS:\n  -h, --header               add a header row to each column\n  -i, --inode                list each file's inode number\n      --loc[=<MODE>]         add lines-of-code and language columns [modes: lines, percent, both]\n  -o, --octal-permissions    list each file's permission in octal format\n  -H, --links                list each file's number of hard links\n  -b, --binary               show file sizes with binary prefixes\n  -B, --bytes                show file sizes in bytes, without any prefixes\n      --total-size           show the size of a directory as the one of its content (unix only)\n  -S, --blocksize            list size of allocated file system blocks\n  -g, --group                list each file's group\n      --smart-group          only show group if it has a different name from owner\n  -n, --numeric              show user and group as their numeric IDs\n  -t, --time <FIELD>         which timestamp field to show [possible values:\n                               mod|modified, acc|accessed, ch|changed, cr|created]\n  -m, --modified             show the modified timestamp field (replace default field, combinable)\n  -u, --accessed             show the accessed timestamp field (replace default field, combinable)\n      --changed              show the changed timestamp field (replace default field, combinable)\n  -U, --created              show the created timestamp field (replace default field, combinable)\n      --time-style <STYLE>   how to format timestamps [possible values:\n                               default, iso, long-iso, full-iso, relative, \"+<CUSTOM_FORMAT>\"]\n  -O, --flags                list file flags (Mac, BSD, and Windows only)\n  -Z, --context              list each file's security context\n      --git                  list each file's Git status, if tracked or ignored\n      --git-repos            list root of git-tree status\n      --git-repos-no-status  list each git-repos branch name (much faster)\n  -M, --mounts               show mount details (Linux and macOS only)\n  -@, --extended             list each file's extended attributes and sizes\n      --no-permissions       suppress the permissions field\n      --no-filesize          suppress the filesize field\n      --no-user              suppress the user field\n      --no-time              suppress the time field\n      --no-git               suppress Git fields (overrides --git, --git-repos, --git-repos-no-status)\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ],
+  "rootHelpMs": 10,
+  "snapshotVersion": "1",
+  "truncated": false,
+  "unknownFlag": {
+    "args": [
+      "--mcpgrader-probe-unknown-flag"
+    ],
+    "durationMs": 10,
+    "exitCode": 2,
+    "stderr": "error: unexpected argument '--mcpgrader-probe-unknown-flag' found\n\n  tip: to pass '--mcpgrader-probe-unknown-flag' as a value, use '-- --mcpgrader-probe-unknown-flag'\n\nUsage: eza [OPTIONS] [FILE]...\n\nFor more information, try '--help'.\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "version": [
+    {
+      "args": [
+        "--version"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "eza eza - A modern, maintained replacement for ls\nv0.23.5 [+git]\nhttps://github.com/eza-community/eza\n\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ]
+}

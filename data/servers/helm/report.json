@@ -1,0 +1,622 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "helm"
+    ]
+  },
+  "cli": {
+    "name": "helm",
+    "version": "version.BuildInfo{Version:\"v4.3.3\", GitCommit:\"cd79a8946f4c14b5c153fe988f14d0b2fe32f11c\", GitTreeSt…"
+  },
+  "grade": "A",
+  "score": 99,
+  "scoreExact": 98.8,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 94
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 1668,
+      "cl100k_base": 1646,
+      "claude_est": 1811
+    },
+    "helpTreeTokens": {
+      "o200k_base": 38155,
+      "cl100k_base": 37802,
+      "claude_est": 41582
+    },
+    "rootHelpMs": 30,
+    "commandsProbed": 46,
+    "commandsDiscovered": 53,
+    "commandsSkipped": 8,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI009",
+      "severity": "info",
+      "category": "spec",
+      "tool": "helm",
+      "message": "An unknown flag exits 1, not 2",
+      "fix": "Exit with 2 for a usage error such as an unknown flag.",
+      "specUrl": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI301",
+      "severity": "info",
+      "category": "performance",
+      "tool": "helm",
+      "message": "Root help is 1,668 tokens (o200k), which an agent pays every time it reads it",
+      "fix": "Keep root help short: list commands with one-line descriptions and move detail into per-command help.",
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "helm",
+      "message": "Help tree: 38,155 tokens (o200k) across 46 commands probed. Most expensive: install (2,716), upgrade (2,403), template (1,891), helm (1,668), list (1,130)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "The Kubernetes package manager",
+      "tokens": 1668,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "create"
+      ],
+      "description": "This command creates a chart directory along with the common files and",
+      "tokens": 694,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "dependency"
+      ],
+      "description": "Manage the dependencies of a chart.",
+      "tokens": 922,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "env"
+      ],
+      "description": "Env prints out all the environment information in use by Helm.",
+      "tokens": 499,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get"
+      ],
+      "description": "This command consists of multiple subcommands which can be used to",
+      "tokens": 639,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "history"
+      ],
+      "description": "History prints historical revisions for a given release.",
+      "tokens": 997,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "install"
+      ],
+      "description": "This command installs a chart archive.",
+      "tokens": 2716,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "lint"
+      ],
+      "description": "This command takes a path to a chart and runs a series of tests to verify that",
+      "tokens": 818,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "list"
+      ],
+      "description": "This command lists all of the releases for a specified namespace (uses current namespace context if namespace not specified).",
+      "tokens": 1130,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "package"
+      ],
+      "description": "This command packages a chart into a versioned chart archive file. If a path",
+      "tokens": 951,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "plugin"
+      ],
+      "description": "Manage client-side Helm plugins.",
+      "tokens": 579,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "pull"
+      ],
+      "description": "Retrieve a package from a package repository, and download it locally.",
+      "tokens": 1019,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "push"
+      ],
+      "description": "Upload a chart to a registry.",
+      "tokens": 626,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "registry"
+      ],
+      "description": "This command consists of multiple subcommands to interact with registries.",
+      "tokens": 536,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "repo"
+      ],
+      "description": "This command consists of multiple subcommands to interact with chart repositories.",
+      "tokens": 588,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "rollback"
+      ],
+      "description": "This command rolls back a release to a previous revision.",
+      "tokens": 942,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "search"
+      ],
+      "description": "Search provides the ability to search for Helm charts in the various places",
+      "tokens": 573,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "show"
+      ],
+      "description": "This command consists of multiple subcommands to display information about a chart",
+      "tokens": 577,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "description": "This command shows the status of a named release.",
+      "tokens": 650,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "template"
+      ],
+      "description": "Render chart templates locally and display the output.",
+      "tokens": 1891,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "test"
+      ],
+      "description": "The test command runs the tests for a release.",
+      "tokens": 623,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "uninstall"
+      ],
+      "description": "This command takes a release name and uninstalls the release.",
+      "tokens": 810,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "upgrade"
+      ],
+      "description": "This command upgrades a release to a new version of a chart.",
+      "tokens": 2403,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "verify"
+      ],
+      "description": "Verify that the given chart has a valid provenance file.",
+      "tokens": 610,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "description": "Show the version for Helm.",
+      "tokens": 759,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "dependency",
+        "build"
+      ],
+      "description": "Build out the charts/ directory from the Chart.lock file.",
+      "tokens": 754,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "dependency",
+        "list"
+      ],
+      "description": "List all of the dependencies declared in a chart.",
+      "tokens": 559,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "all"
+      ],
+      "description": "This command prints a human readable collection of information about the",
+      "tokens": 549,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "hooks"
+      ],
+      "description": "This command downloads hooks for a given release.",
+      "tokens": 528,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "manifest"
+      ],
+      "description": "This command fetches the generated manifest for a given release.",
+      "tokens": 557,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "metadata"
+      ],
+      "description": "This command fetches metadata for a given release",
+      "tokens": 536,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "notes"
+      ],
+      "description": "This command shows notes provided by the chart of a named release.",
+      "tokens": 515,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "get",
+        "values"
+      ],
+      "description": "This command downloads a values file for a given release.",
+      "tokens": 555,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "plugin",
+        "list"
+      ],
+      "description": "list installed Helm plugins",
+      "tokens": 507,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "plugin",
+        "package"
+      ],
+      "description": "This command packages a Helm plugin directory into a tarball.",
+      "tokens": 671,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "plugin",
+        "verify"
+      ],
+      "description": "This command verifies that a Helm plugin has a valid provenance file,",
+      "tokens": 638,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "repo",
+        "add"
+      ],
+      "description": "add a chart repository",
+      "tokens": 682,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "repo",
+        "index"
+      ],
+      "description": "Read the current directory, generate an index file based on the charts found",
+      "tokens": 638,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "repo",
+        "list"
+      ],
+      "description": "list chart repositories",
+      "tokens": 538,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "search",
+        "hub"
+      ],
+      "description": "Search for Helm charts in the Artifact Hub or your own hub instance.",
+      "tokens": 818,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "search",
+        "repo"
+      ],
+      "description": "Search reads through all of the repositories configured on the system, and",
+      "tokens": 831,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "show",
+        "all"
+      ],
+      "description": "This command inspects a chart (directory, file, or URL) and displays all its content",
+      "tokens": 817,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "show",
+        "chart"
+      ],
+      "description": "This command inspects a chart (directory, file, or URL) and displays the contents",
+      "tokens": 814,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "show",
+        "crds"
+      ],
+      "description": "This command inspects a chart (directory, file, or URL) and displays the contents",
+      "tokens": 817,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "show",
+        "readme"
+      ],
+      "description": "This command inspects a chart (directory, file, or URL) and displays the contents",
+      "tokens": 815,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "show",
+        "values"
+      ],
+      "description": "This command inspects a chart (directory, file, or URL) and displays the contents",
+      "tokens": 830,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [
+    {
+      "path": [
+        "dependency",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "install"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "uninstall"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "plugin",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "registry",
+        "login"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "registry",
+        "logout"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "repo",
+        "remove"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    },
+    {
+      "path": [
+        "repo",
+        "update"
+      ],
+      "reason": "risky name, and the parent lists no `help` command, so it is only read through `help <name>`"
+    }
+  ],
+  "probeErrors": [],
+  "probeNotes": [
+    "Skipped 8 listed commands (dependency update, plugin install, plugin uninstall, plugin update, registry login, +3 more): risky name and no `help` command to read them through"
+  ],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

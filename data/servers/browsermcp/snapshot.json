@@ -1,0 +1,111 @@
+{
+  "capabilities": {
+    "tools": {}
+  },
+  "era": "legacy",
+  "errors": [],
+  "mcpgraderVersion": "0.4.8",
+  "prompts": [],
+  "protocolVersion": "2025-11-25",
+  "raw": {
+    "discover": {
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      }
+    },
+    "errorCodes": [
+      -32601
+    ],
+    "toolsLists": [
+      {
+        "fields": {},
+        "names": [
+          "browser"
+        ]
+      },
+      {
+        "fields": {},
+        "names": [
+          "browser"
+        ]
+      },
+      {
+        "fields": {},
+        "names": [
+          "browser"
+        ]
+      }
+    ]
+  },
+  "resourceTemplates": [],
+  "resources": [],
+  "server": {
+    "name": "Browser MCP",
+    "title": null,
+    "version": "2.5.0"
+  },
+  "stderrTail": "",
+  "target": {
+    "command": [
+      "node",
+      "/pkg/node_modules/@browsermcp/mcp/dist/index.js"
+    ],
+    "type": "stdio"
+  },
+  "timings": {
+    "listMs": {
+      "tools/list": 337
+    },
+    "listSamples": 1,
+    "startupMs": 120
+  },
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Browser"
+      },
+      "description": "Controls the user's Chrome. Runs one command per line, stopping at the first error. Actions print one ✓ line, reads print their output. Do many steps per call.\ngoto <url> | back | forward | reload\nclick <target>\nfill <target> \"<text>\" [--submit]\ntype \"<text>\"\npress <key>\nselect <target> \"<value>\"\ncheck <target> | uncheck <target>\nwait <ms> | wait --text \"<text>\" | wait <target>\ntab list | tab new [<url>] | tab select <id> | tab close\nsnapshot [<target>] [-i] [--depth N]\nfind \"<text>\"\nget text|value|count|url|title [<target>]\nscreenshot [<target>]\neval \"<js function>\"   # runs in the page\nMore (help <command>): scroll, hover, drag, upload, download, pdf, dialog, console, requests, request\nTargets: e12 (a snapshot ref), getByRole('button', { name: 'Go' }), getByLabel/getByText/getByPlaceholder('…'), or CSS.\nQuote text with spaces: \"like this\".",
+      "inputSchema": {
+        "properties": {
+          "commands": {
+            "description": "Command lines, one per line",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commands"
+        ],
+        "type": "object"
+      },
+      "name": "browser"
+    }
+  ],
+  "toolsSecondList": [
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Browser"
+      },
+      "description": "Controls the user's Chrome. Runs one command per line, stopping at the first error. Actions print one ✓ line, reads print their output. Do many steps per call.\ngoto <url> | back | forward | reload\nclick <target>\nfill <target> \"<text>\" [--submit]\ntype \"<text>\"\npress <key>\nselect <target> \"<value>\"\ncheck <target> | uncheck <target>\nwait <ms> | wait --text \"<text>\" | wait <target>\ntab list | tab new [<url>] | tab select <id> | tab close\nsnapshot [<target>] [-i] [--depth N]\nfind \"<text>\"\nget text|value|count|url|title [<target>]\nscreenshot [<target>]\neval \"<js function>\"   # runs in the page\nMore (help <command>): scroll, hover, drag, upload, download, pdf, dialog, console, requests, request\nTargets: e12 (a snapshot ref), getByRole('button', { name: 'Go' }), getByLabel/getByText/getByPlaceholder('…'), or CSS.\nQuote text with spaces: \"like this\".",
+      "inputSchema": {
+        "properties": {
+          "commands": {
+            "description": "Command lines, one per line",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commands"
+        ],
+        "type": "object"
+      },
+      "name": "browser"
+    }
+  ]
+}

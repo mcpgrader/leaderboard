@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "jq"
+    ]
+  },
+  "cli": {
+    "name": "jq",
+    "version": "jq-1.8.2"
+  },
+  "grade": "A",
+  "score": 100,
+  "scoreExact": 100.0,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 652,
+      "cl100k_base": 652,
+      "claude_est": 717
+    },
+    "helpTreeTokens": {
+      "o200k_base": 652,
+      "cl100k_base": 652,
+      "claude_est": 717
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 1,
+    "commandsDiscovered": 0,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "jq",
+      "message": "Help tree: 652 tokens (o200k) across 1 commands probed. Most expensive: jq (652)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "jq",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "jq - commandline JSON processor [version 1.8.2]",
+      "tokens": 652,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

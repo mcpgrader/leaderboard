@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "k9s"
+    ]
+  },
+  "cli": {
+    "name": "k9s",
+    "version": "\\x1b[36m ____ __ ________ \\x1b[0m"
+  },
+  "grade": "A",
+  "score": 98,
+  "scoreExact": 97.9,
+  "caps": [],
+  "scores": {
+    "conventions": 94,
+    "quality": 100,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 576,
+      "cl100k_base": 570,
+      "claude_est": 627
+    },
+    "helpTreeTokens": {
+      "o200k_base": 651,
+      "cl100k_base": 645,
+      "claude_est": 710
+    },
+    "rootHelpMs": 50,
+    "commandsProbed": 3,
+    "commandsDiscovered": 2,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI006",
+      "severity": "warn",
+      "category": "spec",
+      "tool": "k9s",
+      "message": "ANSI escape sequences in the output of k9s although NO_COLOR=1 and there is no terminal",
+      "fix": "Colour only when stdout is a terminal, and never when NO_COLOR is set.",
+      "specUrl": "https://no-color.org/",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI009",
+      "severity": "info",
+      "category": "spec",
+      "tool": "k9s",
+      "message": "An unknown flag exits 1, not 2",
+      "fix": "Exit with 2 for a usage error such as an unknown flag.",
+      "specUrl": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "k9s",
+      "message": "Help tree: 651 tokens (o200k) across 3 commands probed. Most expensive: k9s (576), version (45), info (30)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI401",
+      "severity": "info",
+      "category": "quality",
+      "tool": "k9s",
+      "message": "No JSON output option found in the probed help (`--json`, `--format json`, `--output json`)",
+      "fix": "Offer `--json` (or `--format json`) so agents can read results without scraping text.",
+      "specUrl": "https://clig.dev/#output",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "k9s",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "K9s is a CLI to view and manage your Kubernetes clusters.",
+      "tokens": 576,
+      "framework": "cobra",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "info"
+      ],
+      "description": "List K9s configurations info",
+      "tokens": 30,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "description": "Print version/build information",
+      "tokens": 45,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}

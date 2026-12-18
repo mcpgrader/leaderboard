@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.8",
+  "rubric": "cli-v1",
+  "target": {
+    "command": [
+      "eza"
+    ]
+  },
+  "cli": {
+    "name": "eza",
+    "version": "eza eza - A modern, maintained replacement for ls"
+  },
+  "grade": "A",
+  "score": 100,
+  "scoreExact": 100.0,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 100,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 1265,
+      "cl100k_base": 1259,
+      "claude_est": 1385
+    },
+    "helpTreeTokens": {
+      "o200k_base": 1265,
+      "cl100k_base": 1259,
+      "claude_est": 1385
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 1,
+    "commandsDiscovered": 0,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "eza",
+      "message": "Help tree: 1,265 tokens (o200k) across 1 commands probed. Most expensive: eza (1,265)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI401",
+      "severity": "info",
+      "category": "quality",
+      "tool": "eza",
+      "message": "No JSON output option found in the probed help (`--json`, `--format json`, `--output json`)",
+      "fix": "Offer `--json` (or `--format json`) so agents can read results without scraping text.",
+      "specUrl": "https://clig.dev/#output",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "eza",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "A modern replacement for ls",
+      "tokens": 1265,
+      "framework": null,
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.8"
+}
