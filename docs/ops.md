@@ -119,9 +119,9 @@ Built in the aggregate job into `site/` and uploaded as the Pages artifact. It i
 
 ## Installing mcpgrader
 
-`mcpgrader.version` pins a tag and the sha256 of `mcpgrader-x86_64-unknown-linux-gnu.tar.gz`. Each job downloads `install.sh` from that tag (not from `main`), runs `install.sh --version <tag> --dir "$RUNNER_TEMP/bin"`, then checks the binary's archive against the pinned sha256. `install.sh` already checks the release's own `.sha256`; the pinned hash also protects against a replaced release asset. The GitHub Action is not used: it grades one server and posts PR comments, and has no `batch` mode.
+`mcpgrader.version` pins a tag and the sha256 of the `mcpgrader` binary extracted from `mcpgrader-x86_64-unknown-linux-gnu.tar.gz`. Each job downloads `install.sh` from that tag (not from `main`), runs `install.sh --version <tag> --dir "$RUNNER_TEMP/bin"`, then on linux x86_64 checks the installed binary against the pinned sha256. `install.sh` already checks the release's own `.sha256`; the pinned hash also protects against a replaced release asset. The GitHub Action is not used: it grades one server and posts PR comments, and has no `batch` mode.
 
-Bumping the pin is a PR. Its CI runs `batch --regrade` over a copy of the stored snapshots and puts a grade diff in the job summary, so rule changes are reviewed before they reach the site.
+Bumping the pin is a PR, and nothing opens it automatically: a new mcpgrader release reaches this site only once it is merged (steps in [CONTRIBUTING.md](../CONTRIBUTING.md#bump-the-mcpgrader-pin)). Its CI runs `batch --regrade` over a copy of the stored snapshots and puts a grade diff in the job summary, so rule changes are reviewed before they reach the site.
 
 ## Daily workflow
 
