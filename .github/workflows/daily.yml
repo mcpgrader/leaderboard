@@ -224,7 +224,7 @@ jobs:
           HISTORY_TOKEN: ${{ secrets.LEADERBOARD_HISTORY_TOKEN }}
         run: sh scripts/push_private_history.sh private-history
       # No `site` artifact: to inspect a real run, build it locally (docs/ops.md, "Inspecting a run").
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: (github.event_name == 'schedule' || (inputs.publish == true && inputs.ids == '')) && vars.PUBLISH_ENABLED == 'true'
         with:
           path: site
