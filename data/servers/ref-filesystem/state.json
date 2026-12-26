@@ -1,0 +1,28 @@
+{
+ "detected_version": "2.6.0",
+ "failing_since": null,
+ "grade": "A",
+ "id": "ref-filesystem",
+ "last_changed": "2026-12-26",
+ "last_checked": "2026-12-26",
+ "last_success": "2026-12-26",
+ "mcpgrader": "0.4.14",
+ "pinned": {
+  "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+  "kind": "npm",
+  "package": "@modelcontextprotocol/server-filesystem",
+  "version": "2.6.0"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.14 -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 /tmp/example/fs",
+ "rules": {
+  "migration": "v4",
+  "performance": "v5",
+  "rubric": "v3",
+  "security": "v6"
+ },
+ "score": 92,
+ "server_version": "2.6.0",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:524272f18b47e44023df8f19bb6314109b98462a64163c40f4c11fab9f5eedb9"
+}

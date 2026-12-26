@@ -1,0 +1,26 @@
+{
+ "detected_version": "1.28.0",
+ "failing_since": null,
+ "grade": "A",
+ "id": "starship",
+ "kind": "cli",
+ "last_changed": "2026-12-19",
+ "last_checked": "2026-12-26",
+ "last_success": "2026-12-26",
+ "mcpgrader": "0.4.14",
+ "pinned": {
+  "integrity": "sha256:fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04",
+  "kind": "release",
+  "package": null,
+  "version": "1.28.0"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.14 cli -- starship",
+ "rules": {
+  "rubric": "cli-v2"
+ },
+ "score": 97,
+ "server_version": "starship 1.28.0",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:cee9e46b36f966c493dd7f40358f9b109c03f00906e0f429485cc5b1a0476ffb"
+}

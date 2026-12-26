@@ -1,0 +1,322 @@
+{
+  "command": [
+    "starship"
+  ],
+  "commands": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "--help"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "The cross-shell prompt for astronauts. ☄🌌️\n\nUsage: starship <COMMAND>\n\nCommands:\n  bug-report    Create a pre-populated GitHub issue with information about your configuration\n  completions   Generate starship shell completions for your shell to stdout\n  config        Edit the starship configuration\n  explain       Explains the currently showing modules\n  init          Prints the shell function used to execute starship\n  module        Prints a specific prompt module\n  preset        Prints a preset config\n  print-config  Prints the computed starship configuration\n  prompt        Prints the full starship prompt\n  session       Generate random session key\n  statusline    Prints the statusline with a specific profile\n  timings       Prints timings of all active modules\n  toggle        Toggle a given starship module\n  help          Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help     Print help\n  -V, --version  Print version\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": []
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "bug-report"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Create a pre-populated GitHub issue with information about your configuration\n\nUsage: starship bug-report\n\nOptions:\n  -h, --help  Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "bug-report"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "config"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Edit the starship configuration\n\nUsage: starship config [NAME] [VALUE]\n\nArguments:\n  [NAME]   Configuration key to edit\n  [VALUE]  Value to place into that key\n\nOptions:\n  -h, --help  Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "config"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "explain"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Explains the currently showing modules\n\nUsage: starship explain [OPTIONS]\n\nOptions:\n  -s, --status <STATUS_CODE>\n          The status code of the previously run command as an unsigned or signed 32bit integer\n      --pipestatus <PIPESTATUS>\n          Bash, Fish and Zsh support returning codes for each process in a pipeline\n  -w, --terminal-width <TERMINAL_WIDTH>\n          The width of the current interactive terminal [default: 80]\n  -p, --path <PATH>\n          The path that the prompt should render for\n  -P, --logical-path <LOGICAL_PATH>\n          The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument\n  -d, --cmd-duration <CMD_DURATION>\n          The execution duration of the last command, in milliseconds\n  -k, --keymap <KEYMAP>\n          The keymap of fish/zsh/cmd [default: viins]\n  -j, --jobs <JOBS>\n          The number of currently running jobs [default: 0]\n      --shlvl <SHLVL>\n          The current value of SHLVL, for shells that mis-handle it in $()\n  -h, --help\n          Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "explain"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "init"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints the shell function used to execute starship\n\nUsage: starship init [OPTIONS] <SHELL>\n\nArguments:\n  <SHELL>  \n\nOptions:\n      --print-full-init  \n  -h, --help             Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "init"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "module"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints a specific prompt module\n\nUsage: starship module [OPTIONS] [NAME]\n\nArguments:\n  [NAME]  The name of the module to be printed\n\nOptions:\n  -l, --list\n          List out all supported modules\n  -s, --status <STATUS_CODE>\n          The status code of the previously run command as an unsigned or signed 32bit integer\n      --pipestatus <PIPESTATUS>\n          Bash, Fish and Zsh support returning codes for each process in a pipeline\n  -w, --terminal-width <TERMINAL_WIDTH>\n          The width of the current interactive terminal [default: 80]\n  -p, --path <PATH>\n          The path that the prompt should render for\n  -P, --logical-path <LOGICAL_PATH>\n          The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument\n  -d, --cmd-duration <CMD_DURATION>\n          The execution duration of the last command, in milliseconds\n  -k, --keymap <KEYMAP>\n          The keymap of fish/zsh/cmd [default: viins]\n  -j, --jobs <JOBS>\n          The number of currently running jobs [default: 0]\n      --shlvl <SHLVL>\n          The current value of SHLVL, for shells that mis-handle it in $()\n  -h, --help\n          Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "module"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "preset"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints a preset config\n\nUsage: starship preset [OPTIONS] [NAME]\n\nArguments:\n  [NAME]  The name of preset to be printed [possible values: bracketed-segments, catppuccin-powerline, gruvbox-rainbow, jetpack, nerd-font-symbols, no-empty-icons, no-nerd-font, no-runtime-versions, pastel-powerline, plain-text-symbols, pure-preset, tokyo-night]\n\nOptions:\n  -o, --output <OUTPUT>  Output the preset to a file instead of stdout\n  -f, --force            Forcibly overwrite the output file if it already exists\n  -l, --list             List out all preset names\n  -h, --help             Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "preset"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "print-config"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints the computed starship configuration\n\nUsage: starship print-config [OPTIONS] [NAME]...\n\nArguments:\n  [NAME]...  Configuration keys to print\n\nOptions:\n  -d, --default  Print the default instead of the computed config\n  -h, --help     Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "print-config"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "prompt"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints the full starship prompt\n\nUsage: starship prompt [OPTIONS]\n\nOptions:\n      --right\n          Print the right prompt (instead of the standard left prompt)\n      --profile <PROFILE>\n          Print the prompt with the specified profile name (instead of the standard left prompt)\n      --continuation\n          Print the continuation prompt (instead of the standard left prompt)\n  -s, --status <STATUS_CODE>\n          The status code of the previously run command as an unsigned or signed 32bit integer\n      --pipestatus <PIPESTATUS>\n          Bash, Fish and Zsh support returning codes for each process in a pipeline\n  -w, --terminal-width <TERMINAL_WIDTH>\n          The width of the current interactive terminal [default: 80]\n  -p, --path <PATH>\n          The path that the prompt should render for\n  -P, --logical-path <LOGICAL_PATH>\n          The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument\n  -d, --cmd-duration <CMD_DURATION>\n          The execution duration of the last command, in milliseconds\n  -k, --keymap <KEYMAP>\n          The keymap of fish/zsh/cmd [default: viins]\n  -j, --jobs <JOBS>\n          The number of currently running jobs [default: 0]\n      --shlvl <SHLVL>\n          The current value of SHLVL, for shells that mis-handle it in $()\n  -h, --help\n          Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "prompt"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "session"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Generate random session key\n\nUsage: starship session\n\nOptions:\n  -h, --help  Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "session"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "statusline"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints the statusline with a specific profile\n\nUsage: starship statusline [OPTIONS] <PROVIDER>\n\nArguments:\n  <PROVIDER>  The statusline provider to use [possible values: claude-code]\n\nOptions:\n      --profile <PROFILE>\n          \n  -s, --status <STATUS_CODE>\n          The status code of the previously run command as an unsigned or signed 32bit integer\n      --pipestatus <PIPESTATUS>\n          Bash, Fish and Zsh support returning codes for each process in a pipeline\n  -w, --terminal-width <TERMINAL_WIDTH>\n          The width of the current interactive terminal [default: 80]\n  -p, --path <PATH>\n          The path that the prompt should render for\n  -P, --logical-path <LOGICAL_PATH>\n          The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument\n  -d, --cmd-duration <CMD_DURATION>\n          The execution duration of the last command, in milliseconds\n  -k, --keymap <KEYMAP>\n          The keymap of fish/zsh/cmd [default: viins]\n  -j, --jobs <JOBS>\n          The number of currently running jobs [default: 0]\n      --shlvl <SHLVL>\n          The current value of SHLVL, for shells that mis-handle it in $()\n  -h, --help\n          Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "statusline"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "timings"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Prints timings of all active modules\n\nUsage: starship timings [OPTIONS]\n\nOptions:\n  -s, --status <STATUS_CODE>\n          The status code of the previously run command as an unsigned or signed 32bit integer\n      --pipestatus <PIPESTATUS>\n          Bash, Fish and Zsh support returning codes for each process in a pipeline\n  -w, --terminal-width <TERMINAL_WIDTH>\n          The width of the current interactive terminal [default: 80]\n  -p, --path <PATH>\n          The path that the prompt should render for\n  -P, --logical-path <LOGICAL_PATH>\n          The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument\n  -d, --cmd-duration <CMD_DURATION>\n          The execution duration of the last command, in milliseconds\n  -k, --keymap <KEYMAP>\n          The keymap of fish/zsh/cmd [default: viins]\n  -j, --jobs <JOBS>\n          The number of currently running jobs [default: 0]\n      --shlvl <SHLVL>\n          The current value of SHLVL, for shells that mis-handle it in $()\n  -h, --help\n          Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "timings"
+      ]
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "help",
+            "toggle"
+          ],
+          "durationMs": 10,
+          "exitCode": 0,
+          "stderr": "",
+          "stderrTruncated": false,
+          "stdout": "Toggle a given starship module\n\nUsage: starship toggle <NAME> [VALUE]\n\nArguments:\n  <NAME>   The name of the module to be toggled\n  [VALUE]  The key of the config to be toggled [default: disabled]\n\nOptions:\n  -h, --help  Print help\n",
+          "stdoutTruncated": false,
+          "timedOut": false
+        }
+      ],
+      "path": [
+        "toggle"
+      ]
+    }
+  ],
+  "errors": [],
+  "kind": "cli",
+  "mcpgraderVersion": "0.4.14",
+  "name": "starship",
+  "noArgs": {
+    "args": [],
+    "durationMs": 10,
+    "exitCode": 2,
+    "stderr": "The cross-shell prompt for astronauts. ☄🌌️\n\nUsage: starship <COMMAND>\n\nCommands:\n  bug-report    Create a pre-populated GitHub issue with information about your configuration\n  completions   Generate starship shell completions for your shell to stdout\n  config        Edit the starship configuration\n  explain       Explains the currently showing modules\n  init          Prints the shell function used to execute starship\n  module        Prints a specific prompt module\n  preset        Prints a preset config\n  print-config  Prints the computed starship configuration\n  prompt        Prints the full starship prompt\n  session       Generate random session key\n  statusline    Prints the statusline with a specific profile\n  timings       Prints timings of all active modules\n  toggle        Toggle a given starship module\n  help          Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help     Print help\n  -V, --version  Print version\n\nNOTE:\n    passed arguments: []\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "notes": [],
+  "rootHelp": [
+    {
+      "args": [
+        "--help"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "The cross-shell prompt for astronauts. ☄🌌️\n\nUsage: starship <COMMAND>\n\nCommands:\n  bug-report    Create a pre-populated GitHub issue with information about your configuration\n  completions   Generate starship shell completions for your shell to stdout\n  config        Edit the starship configuration\n  explain       Explains the currently showing modules\n  init          Prints the shell function used to execute starship\n  module        Prints a specific prompt module\n  preset        Prints a preset config\n  print-config  Prints the computed starship configuration\n  prompt        Prints the full starship prompt\n  session       Generate random session key\n  statusline    Prints the statusline with a specific profile\n  timings       Prints timings of all active modules\n  toggle        Toggle a given starship module\n  help          Print this message or the help of the given subcommand(s)\n\nOptions:\n  -h, --help     Print help\n  -V, --version  Print version\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ],
+  "rootHelpMs": 10,
+  "snapshotVersion": "1",
+  "truncated": false,
+  "unknownFlag": {
+    "args": [
+      "--mcpgrader-probe-unknown-flag"
+    ],
+    "durationMs": 10,
+    "exitCode": 2,
+    "stderr": "error: unexpected argument '--mcpgrader-probe-unknown-flag' found\n\nUsage: starship <COMMAND>\n\nFor more information, try '--help'.\n\nNOTE:\n    passed arguments: [\"--mcpgrader-probe-unknown-flag\"]\n",
+    "stderrTruncated": false,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "timedOut": false
+  },
+  "version": [
+    {
+      "args": [
+        "--version"
+      ],
+      "durationMs": 10,
+      "exitCode": 0,
+      "stderr": "",
+      "stderrTruncated": false,
+      "stdout": "starship 1.28.0\nbranch:\ncommit_hash:ba23125\nbuild_time:2026-12-06 14:18:58 +00:00\nbuild_env:rustc 1.100.1 (20ddd0171 2026-11-25),\n",
+      "stdoutTruncated": false,
+      "timedOut": false
+    }
+  ]
+}
