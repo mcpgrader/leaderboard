@@ -1,0 +1,26 @@
+{
+ "detected_version": "2.5.4",
+ "failing_since": null,
+ "grade": "A",
+ "id": "poetry",
+ "kind": "cli",
+ "last_changed": "2026-12-28",
+ "last_checked": "2027-01-02",
+ "last_success": "2027-01-02",
+ "mcpgrader": "0.4.14",
+ "pinned": {
+  "integrity": "sha256:1471f7045aeb59baf819f1e15e2303b6922463863555475eaa2d5beb84748559",
+  "kind": "pypi",
+  "package": "poetry",
+  "version": "2.5.4"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.14 cli -- poetry",
+ "rules": {
+  "rubric": "cli-v2"
+ },
+ "score": 100,
+ "server_version": "Poetry (version 2.5.4)",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:27c4f8f54acb50e00818b1c009699136828e019e576ab9f9dee98ecc5c20718e"
+}

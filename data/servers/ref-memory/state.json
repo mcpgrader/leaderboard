@@ -1,0 +1,28 @@
+{
+ "detected_version": "2.2.5",
+ "failing_since": null,
+ "grade": "A",
+ "id": "ref-memory",
+ "last_changed": "2027-01-02",
+ "last_checked": "2027-01-02",
+ "last_success": "2027-01-02",
+ "mcpgrader": "0.4.14",
+ "pinned": {
+  "integrity": "sha512-mrW2qbWCgxDwj7qaLDK74256CIfvh3dxhpAsLaz+vfnjedCwEeJB9yldpxlRnHVpbYP61R6njRcg+h3L7rcMCA==",
+  "kind": "npm",
+  "package": "@modelcontextprotocol/server-memory",
+  "version": "2.2.5"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.14 -- npx -y @modelcontextprotocol/server-memory@2.2.5",
+ "rules": {
+  "migration": "v4",
+  "performance": "v5",
+  "rubric": "v3",
+  "security": "v6"
+ },
+ "score": 95,
+ "server_version": "2.2.5",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:2b71c76cd1b533c682d6d513147386533ce2074a6328350e6df449d4cfe24dba"
+}

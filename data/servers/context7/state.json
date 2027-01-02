@@ -1,0 +1,28 @@
+{
+ "detected_version": "4.9.22",
+ "failing_since": null,
+ "grade": "A",
+ "id": "context7",
+ "last_changed": "2026-12-31",
+ "last_checked": "2027-01-02",
+ "last_success": "2027-01-02",
+ "mcpgrader": "0.4.14",
+ "pinned": {
+  "integrity": "sha512-7xxz8kurkgTfeKracWBVZMDVT/lm1amgZ3sY5JRW+Zw9++8tJK9Nu+0sT84cisvgorxK1lo9vvnq6nwQgKEMdA==",
+  "kind": "npm",
+  "package": "@upstash/context7-mcp",
+  "version": "4.9.22"
+ },
+ "reproduce": "npx -y mcpgrader@0.4.14 -- npx -y @upstash/context7-mcp@4.9.22",
+ "rules": {
+  "migration": "v4",
+  "performance": "v5",
+  "rubric": "v3",
+  "security": "v6"
+ },
+ "score": 91,
+ "server_version": "4.9.22",
+ "source": "probe",
+ "status": "graded",
+ "tools_hash": "sha256:be204a8d93dae5d75327708f8ff24508b7e369b2b77e0ec3acbfa88c9edaa36f"
+}

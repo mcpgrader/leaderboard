@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "1",
+  "tool": "mcpgrader",
+  "kind": "cli",
+  "experimental": true,
+  "version": "0.4.14",
+  "rubric": "cli-v2",
+  "target": {
+    "command": [
+      "starship"
+    ]
+  },
+  "cli": {
+    "name": "starship",
+    "version": "starship 1.28.0"
+  },
+  "grade": "A",
+  "score": 97,
+  "scoreExact": 96.7,
+  "caps": [],
+  "scores": {
+    "conventions": 100,
+    "quality": 89,
+    "security": 100,
+    "performance": 100
+  },
+  "metrics": {
+    "rootHelpTokens": {
+      "o200k_base": 205,
+      "cl100k_base": 205,
+      "claude_est": 226
+    },
+    "helpTreeTokens": {
+      "o200k_base": 2109,
+      "cl100k_base": 2102,
+      "claude_est": 2312
+    },
+    "rootHelpMs": 10,
+    "commandsProbed": 13,
+    "commandsDiscovered": 12,
+    "commandsSkipped": 0,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "id": "CLI103",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "init",
+      "message": "1 of 2 listed options have no description: --print-full-init",
+      "fix": "Describe every option and flag in the help list.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 11
+    },
+    {
+      "id": "CLI103",
+      "severity": "warn",
+      "category": "quality",
+      "tool": "statusline",
+      "message": "1 of 11 listed options have no description: --profile <PROFILE>",
+      "fix": "Describe every option and flag in the help list.",
+      "specUrl": "https://clig.dev/#help",
+      "jsonPointer": null,
+      "deduction": 0
+    },
+    {
+      "id": "CLI302",
+      "severity": "info",
+      "category": "performance",
+      "tool": "starship",
+      "message": "Help tree: 2,109 tokens (o200k) across 13 commands probed. Most expensive: prompt (325), statusline (303), module (299), timings (267), explain (266)",
+      "fix": null,
+      "specUrl": null,
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI401",
+      "severity": "info",
+      "category": "quality",
+      "tool": "starship",
+      "message": "No JSON output option found in the probed help (`--json`, `--format json`, `--output json`)",
+      "fix": "Offer `--json` (or `--format json`) so agents can read results without scraping text.",
+      "specUrl": "https://clig.dev/#output",
+      "jsonPointer": null
+    },
+    {
+      "id": "CLI403",
+      "severity": "info",
+      "category": "quality",
+      "tool": "starship",
+      "message": "No machine-readable description of the command tree (a `schema`, `describe`, `spec` or `manifest` command, or `--help-json`)",
+      "fix": "Offer a command that prints the command tree as JSON, so agents need not parse help text.",
+      "specUrl": null,
+      "jsonPointer": null
+    }
+  ],
+  "commands": [
+    {
+      "path": [],
+      "description": "The cross-shell prompt for astronauts. ☄🌌\\u{fe0f}",
+      "tokens": 205,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "bug-report"
+      ],
+      "description": "Create a pre-populated GitHub issue with information about your configuration",
+      "tokens": 33,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "config"
+      ],
+      "description": "Edit the starship configuration",
+      "tokens": 53,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "explain"
+      ],
+      "description": "Explains the currently showing modules",
+      "tokens": 266,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "init"
+      ],
+      "description": "Prints the shell function used to execute starship",
+      "tokens": 49,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 80
+    },
+    {
+      "path": [
+        "module"
+      ],
+      "description": "Prints a specific prompt module",
+      "tokens": 299,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "preset"
+      ],
+      "description": "Prints a preset config",
+      "tokens": 158,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "print-config"
+      ],
+      "description": "Prints the computed starship configuration",
+      "tokens": 62,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "prompt"
+      ],
+      "description": "Prints the full starship prompt",
+      "tokens": 325,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "session"
+      ],
+      "description": "Generate random session key",
+      "tokens": 23,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "statusline"
+      ],
+      "description": "Prints the statusline with a specific profile",
+      "tokens": 303,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 80
+    },
+    {
+      "path": [
+        "timings"
+      ],
+      "description": "Prints timings of all active modules",
+      "tokens": 267,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    },
+    {
+      "path": [
+        "toggle"
+      ],
+      "description": "Toggle a given starship module",
+      "tokens": 66,
+      "framework": "clap",
+      "confidence": "high",
+      "quality": 100
+    }
+  ],
+  "skipped": [],
+  "probeErrors": [],
+  "probeNotes": [],
+  "source": "snapshot",
+  "snapshotVersion": "1",
+  "snapshotMcpgraderVersion": "0.4.14"
+}
